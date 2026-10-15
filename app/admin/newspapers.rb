@@ -17,7 +17,7 @@ ActiveAdmin.register Newspaper do
       f.input :site_id,
               label: 'Medio',
               as: :select,
-              collection: proc { Site.all.map { |t| [t.name, t.id] } },
+              collection: Site.all.map { |t| [t.name, t.id] },
               input_html: { required: true }
       f.input :cover, as: :file, label: 'Tapa'
       f.input :backcover, as: :file, label: 'Contra Tapa'
