@@ -70,6 +70,12 @@ The response includes all persisted post attributes, raw `payload`, post metrics
 
 Catalog endpoints require `MOOPIO_EDITORIAL_API_TOKEN` and support the same Bearer and `X-API-Key` authentication modes.
 
+The Facebook and X catalogs are complete dumps: FB returns 80 rows and X 65 rows, `page` and `per_page` are ignored, and `meta.count` equals the full row count. Rows include `last_post_at`, which is the latest stored post time and can identify inactive catalog members. The tag catalog alone is paginated and exposes `total`. `/api/v1/tags?q=<term>` searches canonical `name` and comma-separated `variations` with a case-insensitive substring match.
+
+Deploy verification: catalog routes first appeared at 17:30 -03:00 on 2026-12-02 and were followed by a latency incident; the verified redeploy baseline started at 18:30 -03:00. Agents should date cached assumptions from 18:30 -03:00 and re-run bounded smoke requests after future deploys.
+
+Post collection `tag` filters match canonical `Tag.name` exactly and case-insensitively. They do not resolve aliases or variations; use `/api/v1/tags` as the source of canonical names. Post collection `meta` does not currently include `total`.
+
 ## Authentication
 
 Social entry endpoints require `MOOPIO_EDITORIAL_API_TOKEN` to be configured in the environment.

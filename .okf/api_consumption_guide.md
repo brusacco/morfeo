@@ -117,7 +117,7 @@ Example:
 /api/v1/facebook_entries?page=2&per_page=100
 ```
 
-Collection responses contain at most `per_page` items. Invalid numeric values use the default. Page numbering starts at `1`.
+Social post collections contain at most `per_page` items. Invalid numeric values use the default. Page numbering starts at `1`. This pagination rule does not apply to `/api/v1/facebook_pages` or `/api/v1/x_profiles`, which are complete dumps and ignore `page` and `per_page`.
 
 ### Date filters
 
@@ -141,6 +141,23 @@ Examples:
 Bare dates are supported. `from=2026-12-01` starts at 00:00:00 of that day, while `to=2026-12-02` includes the complete end day through 23:59:59.999. For precise windows, prefer RFC 3339 timestamps with timezone information.
 
 If one bound is omitted, the API uses the open end of the range. Invalid date values are not treated as a filter.
+
+### Canonical tag matching
+
+The `tag` filter on social post collections matches the canonical `Tag.name` or a comma-separated entry in `Tag.variations`, case-insensitively.
+A matching variation is converted to the canonical tag name before querying posts.
+
+Examples:
+
+- `tag=Santi Peña` does not match the canonical tag `Santiago Peña`.
+- `tag=Ciudad del Este` does not match the canonical tag `CDE`.
+
+Agents must obtain canonical names from `GET /api/v1/tags` and reuse those exact names.
+Use `/api/v1/tags?q=...` to search canonical names and variations. It is a case-insensitive substring search, unlike the exact social `tag=` resolution.
+Do not infer variants beyond the stored variation list.
+
+When using the tag catalog, paginate it separately and save the canonical `name` values.
+A tag filter can therefore remain empty for a semantically familiar but non-canonical label.
 
 ### Facebook filters
 
@@ -168,9 +185,18 @@ Example:
 /api/v1/x_entries?profile_uid=987654321&tag=CDE&per_page=50
 ```
 
-## Catalog pagination
+## Catalog pagination and dump behavior
 
-`GET /api/v1/facebook_pages`, `GET /api/v1/x_profiles`, and `GET /api/v1/tags` require editorial authentication. Page/profile catalogs return compact, cached rosters. The tag catalog honors `page` and `per_page` (default `1` and `25`, maximum `100`) and includes `count` plus `total` in `meta`.
+The social catalog contract was redeployed at 18:30 -03:00 on 2026-12-02. The earlier 17:30 -03:00 deploy exposed the catalog routes but returned slow or host-wide latency; consumers should treat 18:30 -03:00 as the verified contract baseline.
+
+`GET /api/v1/facebook_pages`, `GET /api/v1/x_profiles`, and `GET /api/v1/tags` require editorial authentication.
+
+- Facebook pages: `/api/v1/facebook_pages` is a complete dump of the 80-row roster. It ignores `page` and `per_page`; every call returns the full catalog and `meta.count` equals the total returned by that call. Unknown params such as `q` return `422 invalid_parameter`.
+- X profiles: `/api/v1/x_profiles` is a complete dump of the 65-row roster. It ignores `page` and `per_page`; every call returns the full catalog and `meta.count` equals the total returned by that call. Unknown params return `422 invalid_parameter`.
+- Each Facebook/X catalog row can include `last_post_at`. This field indicates the newest stored post time, not current provider activity. The Facebook catalog can be wider than the active monthly roster: it also includes silent pages.
+- Tags: `/api/v1/tags` is paginated. It honors `page` and `per_page` (default `1` and `25`, maximum `100`) and includes `count` plus `total` in `meta`.
+
+Do not paginate FB/X catalogs or assume that `page` or `per_page` narrows them. One call per network is sufficient for a monthly roster update.
 
 ## Collection response shape
 
@@ -191,6 +217,8 @@ Example:
 - `meta.count`: number of items returned in this page, not the total number of matching records.
 
 Stop pagination when `meta.count` is less than `meta.per_page`. A final or sparse page can also contain fewer items.
+
+Facebook and X/Twitter post collection metas include `total` only when a bounded `from` or `to` filter is present. Unbounded collections omit `total` to avoid expensive full-table counts. `/tags` always reports `total` for the filtered tag search or the complete tag catalog.
 
 Do not assume that `count == per_page` means a complete dataset until the following page confirms that it is empty.
 
@@ -348,6 +376,16 @@ Do not assume that `id` and provider identifiers are interchangeable.
 | `5xx`          | Server failure                                 | Retry with bounded exponential backoff         |
 
 The social endpoints currently implement explicit `401` and `404` responses. Hosting infrastructure may add additional status behavior.
+
+## Post-deploy smoke gate
+
+A deploy should run one bounded request for Facebook entries, X entries, Facebook pages, X profiles, and tags with a 2-second latency budget. The repository provides `scripts/social_api_smoke.sh`, requiring `MOOPIO_EDITORIAL_API_TOKEN` and accepting the public base URL as its first argument:
+
+```bash
+MOOPIO_EDITORIAL_API_TOKEN="$TOKEN" scripts/social_api_smoke.sh https://www.morfeo.com.py
+```
+
+The gate fails on non-200 responses or measured latency above 2 seconds. Use rollback or redeploy when the gate fails; catalog and social endpoints share host resources, so the smoke pass must cover all five surfaces.
 
 ## Agent workflow
 

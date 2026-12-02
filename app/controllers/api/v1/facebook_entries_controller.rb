@@ -6,15 +6,22 @@ module Api
       include ApiTokenAuthenticatable
 
       before_action :authenticate_editorial_api_token!
+      before_action :validate_collection_parameters
 
       def index
         entries = FacebookEntry.includes(:tags, :entry, page: :site).recent
         entries = entries.where(posted_at: start_time..end_time) if params[:from].present? || params[:to].present?
         entries = entries.for_page(params[:page_uid]) if params[:page_uid].present?
-        entries = entries.tagged_with(params[:tag], any: true) if params[:tag].present?
+        if params[:tag].present?
+          canonical_tag = canonical_tag_name(params[:tag])
+          entries = canonical_tag.present? ? entries.tagged_with(canonical_tag, any: true) : entries.none
+        end
 
+        bounded_total = entries.count(:id) if params[:from].present? || params[:to].present?
         entries = entries.limit(per_page).offset(offset)
-        render json: { data: entries.map { |entry| facebook_entry_json(entry) }, meta: pagination_meta(entries) }
+        meta = pagination_meta(entries)
+        meta[:total] = bounded_total if bounded_total
+        render json: { data: entries.map { |entry| facebook_entry_json(entry) }, meta: meta }
       end
 
       def show
@@ -25,6 +32,10 @@ module Api
       end
 
       private
+
+      def validate_collection_parameters
+        reject_unknown_api_parameters!(:page, :per_page, :from, :to, :page_uid, :tag)
+      end
 
       def per_page
         [[strict_integer(params[:per_page], 25), 1].max, 100].min

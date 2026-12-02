@@ -114,6 +114,39 @@ RSpec.describe 'Api::V1 social entries', type: :request do
     expect(JSON.parse(response.body)['data']).to include(hash_including('name' => 'SIN'))
   end
 
+  it 'searches the tag catalog by canonical name or variations' do
+    create(:tag, name: 'Santiago Pena', variations: 'Santi Pena, Santi')
+
+    get '/api/v1/tags?q=Santi Pena', headers: { 'Authorization' => 'Bearer test-editorial-token' }, as: :json
+
+    body = JSON.parse(response.body)
+    expect(response).to have_http_status(:ok)
+    expect(body['data']).to include(hash_including('name' => 'Santiago Pena'))
+    expect(body['meta']['total']).to be >= 1
+  end
+
+  it 'rejects unknown query parameters on social collections and catalogs' do
+    get '/api/v1/facebook_entries?q=abc', headers: { 'Authorization' => 'Bearer test-editorial-token' }, as: :json
+    expect(response).to have_http_status(:unprocessable_entity)
+    expect(JSON.parse(response.body)['error']).to eq('invalid_parameter')
+
+    get '/api/v1/tags?name=Santiago', headers: { 'Authorization' => 'Bearer test-editorial-token' }, as: :json
+    expect(response).to have_http_status(:unprocessable_entity)
+
+    get '/api/v1/facebook_pages?q=abc', headers: { 'Authorization' => 'Bearer test-editorial-token' }, as: :json
+    expect(response).to have_http_status(:unprocessable_entity)
+  end
+
+  it 'matches social tag filters by canonical names or variations' do
+    create(:tag, name: 'Santiago Pena', variations: 'Santi Pena, San Pe')
+
+    get '/api/v1/x_entries',
+        params: { tag: 'Santi Pena' },
+        headers: { 'Authorization' => 'Bearer test-editorial-token' },
+        as: :json
+    expect(response).to have_http_status(:ok)
+  end
+
   it 'paginates the tag catalog using page and per_page' do
     3.times { |index| create(:tag, name: "TEST#{index}") }
 
@@ -125,6 +158,19 @@ RSpec.describe 'Api::V1 social entries', type: :request do
     expect(body['data'].length).to eq(1)
     expect(body['meta']).to include('page' => 2, 'per_page' => 2, 'count' => 1)
     expect(body['meta']['total']).to be >= 3
+  end
+
+  it 'includes total only for bounded Facebook collections' do
+    get '/api/v1/facebook_entries', headers: { 'Authorization' => 'Bearer test-editorial-token' }, as: :json
+    unbounded_meta = JSON.parse(response.body)['meta']
+    expect(unbounded_meta).not_to have_key('total')
+
+    get '/api/v1/facebook_entries',
+        params: { from: '2026-12-02', to: '2026-12-02' },
+        headers: { 'Authorization' => 'Bearer test-editorial-token' },
+        as: :json
+    bounded_meta = JSON.parse(response.body)['meta']
+    expect(bounded_meta).to have_key('total')
   end
 
   it 'reports omitted Twitter metrics as null and reported zero as zero' do

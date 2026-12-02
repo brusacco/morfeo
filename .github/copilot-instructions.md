@@ -67,4 +67,5 @@ Documentation is mandatory after every code or documentation change:
 - [Caching strategy](../.okf/caching_strategy.md)
 - [PDF report generation](../.okf/pdf_report_generation.md)
 
-4. Run `okf lint <bundle-dir>` (normally `okf lint .okf`) before completing the task. Resolve any introduced warnings.
+4. Quote every YAML frontmatter scalar that could contain YAML-significant text, especially `: `.
+5. Run `okf validate <bundle-dir>` immediately after frontmatter edits, then `okf lint <bundle-dir>` (normally `.okf`) before completing the task. Resolve every introduced warning.

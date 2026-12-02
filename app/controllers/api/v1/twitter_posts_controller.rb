@@ -6,15 +6,22 @@ module Api
       include ApiTokenAuthenticatable
 
       before_action :authenticate_editorial_api_token!
+      before_action :validate_collection_parameters
 
       def index
         posts = TwitterPost.includes(:tags, :entry, twitter_profile: :site).recent
         posts = posts.where(posted_at: start_time..end_time) if params[:from].present? || params[:to].present?
         posts = posts.for_profile(params[:profile_uid]) if params[:profile_uid].present?
-        posts = posts.tagged_with(params[:tag], any: true) if params[:tag].present?
+        if params[:tag].present?
+          canonical_tag = canonical_tag_name(params[:tag])
+          posts = canonical_tag.present? ? posts.tagged_with(canonical_tag, any: true) : posts.none
+        end
 
+        bounded_total = posts.count(:id) if params[:from].present? || params[:to].present?
         posts = posts.limit(per_page).offset(offset)
-        render json: { data: posts.map { |post| twitter_post_json(post) }, meta: pagination_meta(posts) }
+        meta = pagination_meta(posts)
+        meta[:total] = bounded_total if bounded_total
+        render json: { data: posts.map { |post| twitter_post_json(post) }, meta: meta }
       end
 
       def show
@@ -25,6 +32,10 @@ module Api
       end
 
       private
+
+      def validate_collection_parameters
+        reject_unknown_api_parameters!(:page, :per_page, :from, :to, :profile_uid, :tag)
+      end
 
       def per_page
         [[strict_integer(params[:per_page], 25), 1].max, 100].min
@@ -55,13 +66,21 @@ module Api
       def provider_metric(payload, path)
         return unless payload.is_a?(Hash)
 
-        payload.dig(*path)&.to_i
+        strict_provider_integer(payload.dig(*path))
       end
 
       def provider_legacy_metric(payload, key)
         return unless payload.is_a?(Hash)
 
-        payload.dig('legacy', key)&.to_i
+        strict_provider_integer(payload.dig('legacy', key))
+      end
+
+      def strict_provider_integer(value)
+        return if value.nil?
+
+        Integer(value)
+      rescue ArgumentError, TypeError
+        nil
       end
 
       def twitter_post_json(post)

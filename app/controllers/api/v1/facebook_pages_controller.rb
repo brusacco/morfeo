@@ -6,6 +6,7 @@ module Api
       include ApiTokenAuthenticatable
 
       before_action :authenticate_editorial_api_token!
+      before_action :validate_catalog_parameters
 
       def index
         data =
@@ -20,6 +21,10 @@ module Api
       end
 
       private
+
+      def validate_catalog_parameters
+        reject_unknown_api_parameters!
+      end
 
       def page_json(page, last_post)
         {

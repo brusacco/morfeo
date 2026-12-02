@@ -73,6 +73,27 @@ module ApiTokenAuthenticatable
     default
   end
 
+  def reject_unknown_api_parameters!(*allowed)
+    unknown = request.query_parameters.keys.map(&:to_s) - allowed.map(&:to_s)
+    return if unknown.empty?
+
+    render json: {
+             error: 'invalid_parameter',
+             message: "Unknown query parameter(s): #{unknown.join(', ')}"
+           },
+           status: :unprocessable_entity
+  end
+
+  def canonical_tag_name(value)
+    return if value.blank?
+
+    normalized = value.to_s.strip
+    Tag.all.find do |tag|
+      names = [tag.name, *tag.variations.to_s.split(',').map(&:strip)]
+      names.compact.any? { |name| name.casecmp?(normalized) }
+    end&.name
+  end
+
   def pagination_meta(count)
     {
       page: current_page,

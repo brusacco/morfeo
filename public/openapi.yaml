@@ -16,6 +16,45 @@ components:
       type: apiKey
       in: header
       name: X-API-Key
+  schemas:
+    FacebookPageCatalogItem:
+      type: object
+      required: [uid, name, username, followers, last_post_at]
+      properties:
+        uid: { type: string }
+        name: { type: string }
+        username: { type: string }
+        followers: { type: integer }
+        last_post_at: { type: string, format: date-time, nullable: true }
+    XProfileCatalogItem:
+      type: object
+      required: [uid, name, username, followers, last_post_at]
+      properties:
+        uid: { type: string }
+        name: { type: string }
+        username: { type: string }
+        followers: { type: integer }
+        last_post_at: { type: string, format: date-time, nullable: true }
+    TagCatalogItem:
+      type: object
+      required: [name, variations, entries_count]
+      properties:
+        name: { type: string }
+        variations: { type: string, nullable: true }
+        entries_count: { type: integer }
+    CountMeta:
+      type: object
+      required: [count]
+      properties:
+        count: { type: integer }
+    TagCatalogMeta:
+      type: object
+      required: [page, per_page, count, total]
+      properties:
+        page: { type: integer, minimum: 1 }
+        per_page: { type: integer, minimum: 1, maximum: 100 }
+        count: { type: integer }
+        total: { type: integer }
 paths:
   /api/v1/entries/search:
     get:
@@ -247,25 +286,49 @@ paths:
   /api/v1/facebook_pages:
     get:
       operationId: listFacebookPages
-      summary: Catalog Facebook pages available to the editorial API.
+      summary: Complete dump of Facebook pages available to the editorial API; page and per_page are ignored.
       security:
         - EditorialBearer: []
         - EditorialApiKey: []
       responses:
         "200":
-          description: Page catalog
+          description: Complete page catalog dump
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/FacebookPageCatalogItem"
+                  meta:
+                    $ref: "#/components/schemas/CountMeta"
         "401":
           description: Missing or invalid editorial API token
   /api/v1/x_profiles:
     get:
       operationId: listXProfiles
-      summary: Catalog X/Twitter profiles available to the editorial API.
+      summary: Complete dump of X/Twitter profiles available to the editorial API; page and per_page are ignored.
       security:
         - EditorialBearer: []
         - EditorialApiKey: []
       responses:
         "200":
-          description: Profile catalog
+          description: Complete X profile catalog dump
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/XProfileCatalogItem"
+                  meta:
+                    $ref: "#/components/schemas/CountMeta"
         "401":
           description: Missing or invalid editorial API token
   /api/v1/tags:
@@ -276,6 +339,11 @@ paths:
         - EditorialBearer: []
         - EditorialApiKey: []
       parameters:
+        - in: query
+          name: q
+          description: Case-insensitive substring search over canonical tag names and variations.
+          schema:
+            type: string
         - in: query
           name: page
           schema:
@@ -291,6 +359,18 @@ paths:
             default: 25
       responses:
         "200":
-          description: Tag catalog
+          description: Paginated tag catalog
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/TagCatalogItem"
+                  meta:
+                    $ref: "#/components/schemas/TagCatalogMeta"
         "401":
           description: Missing or invalid editorial API token

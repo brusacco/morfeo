@@ -11,11 +11,21 @@ module Api
         authenticate_editorial_api_token!
         return if performed?
 
+        reject_unknown_api_parameters!(:page, :per_page, :q)
+        return if performed?
+
         scope = Tag.order(:name)
+        if params[:q].present?
+          term = "%#{params[:q].strip.downcase}%"
+          scope = scope.where('LOWER(name) LIKE :term OR LOWER(variations) LIKE :term', term: term)
+        end
+
         total = scope.count
         tags = scope.limit(per_page).offset(offset)
         render json: {
-          data: tags.map { |tag| { name: tag.name, entries_count: tag.taggings_count } },
+          data: tags.map do |tag|
+            { name: tag.name, variations: tag.variations, entries_count: tag.taggings_count }
+          end,
           meta: {
             page: current_page,
             per_page: per_page,

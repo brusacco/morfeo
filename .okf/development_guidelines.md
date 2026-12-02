@@ -50,6 +50,7 @@ Access requires an enabled topic and an assignment to the current user.
 - SQLite is used in development; MySQL is the production database.
 - Redis backs caching and operational state.
 - Scheduled rake tasks, defined in `config/schedule.rb`, perform most background processing.
+- After an API deployment, run `scripts/social_api_smoke.sh` against the deployed host with `MOOPIO_EDITORIAL_API_TOKEN`. Fail or roll back when a Facebook/X collection or catalog exceeds the 2-second smoke budget or does not return 200.
 - When modifying schedules, crawlers, reports, or cache keys, consult the corresponding architecture concept before changing code.
 
 # Security and Operations
@@ -66,9 +67,10 @@ After every code or documentation change, before completing the task:
 
 1. Identify the relevant OKF concept for the affected model, route, service contract, scheduled task, crawler, cache, report, API, or integration.
 2. Update that concept with the new behavior, business rules, interfaces, response shapes, configuration, and operational implications.
-3. Add a concise material-change entry to `log.md` when the change affects architecture, data contracts, workflows, security, or behavior.
-4. Keep `copilot-instructions.md` concise and link to the relevant OKF concept instead of duplicating implementation details.
-5. Run `okf lint .okf` and resolve every warning introduced by the documentation update.
+3. Quote every YAML frontmatter scalar that contains `: ` or another YAML-significant character. Do not rely on scalar parsing for titles, descriptions, names, sources, or log-related values.
+4. Add a concise material-change entry to `log.md` when the change affects architecture, data contracts, workflows, security, or behavior.
+5. Keep `copilot-instructions.md` concise and link to the relevant OKF concept instead of duplicating implementation details.
+6. Run `okf validate .okf` immediately after every frontmatter edit, then run `okf lint .okf` and resolve every warning introduced by the documentation update.
 
 Documentation synchronization is not optional. A change is not complete until the relevant OKF content and `log.md` entry are updated and the bundle passes lint.
 
