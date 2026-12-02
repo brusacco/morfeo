@@ -60,7 +60,17 @@ Access requires an enabled topic and an assignment to the current user.
 
 # Documentation Ownership
 
-Update this bundle when code changes alter a model, route, service contract, scheduled task, crawler, caching behavior, or report workflow. Keep `copilot-instructions.md` concise and link to the relevant OKF concept instead of duplicating implementation details.
+## Mandatory change workflow
+
+After every code or documentation change, before completing the task:
+
+1. Identify the relevant OKF concept for the affected model, route, service contract, scheduled task, crawler, cache, report, API, or integration.
+2. Update that concept with the new behavior, business rules, interfaces, response shapes, configuration, and operational implications.
+3. Add a concise material-change entry to `log.md` when the change affects architecture, data contracts, workflows, security, or behavior.
+4. Keep `copilot-instructions.md` concise and link to the relevant OKF concept instead of duplicating implementation details.
+5. Run `okf lint .okf` and resolve every warning introduced by the documentation update.
+
+Documentation synchronization is not optional. A change is not complete until the relevant OKF content and `log.md` entry are updated and the bundle passes lint.
 
 # Related
 

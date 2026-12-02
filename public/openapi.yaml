@@ -5,6 +5,17 @@ info:
     version: "v1"
 servers:
     - url: http://localhost:6500
+security:
+    - EditorialBearer: []
+components:
+    securitySchemes:
+        EditorialBearer:
+            type: http
+            scheme: bearer
+        EditorialApiKey:
+            type: apiKey
+            in: header
+            name: X-API-Key
 paths:
     /api/v1/entries/search:
         get:
@@ -105,3 +116,109 @@ paths:
             responses:
                 "200":
                     description: OK
+    /api/v1/facebook_entries:
+        get:
+            operationId: listFacebookEntries
+            summary: List Facebook posts.
+            parameters:
+                - in: query
+                  name: page_uid
+                  schema:
+                      type: string
+                - in: query
+                  name: tag
+                  schema:
+                      type: string
+                - in: query
+                  name: from
+                  schema:
+                      type: string
+                      format: date-time
+                - in: query
+                  name: to
+                  schema:
+                      type: string
+                      format: date-time
+                - in: query
+                  name: page
+                  schema:
+                      type: integer
+                      minimum: 1
+                      default: 1
+                - in: query
+                  name: per_page
+                  schema:
+                      type: integer
+                      minimum: 1
+                      maximum: 100
+                      default: 25
+            responses:
+                "200":
+                    description: OK
+                "401":
+                    description: Missing or invalid editorial API token
+    /api/v1/facebook_entries/{id}:
+        get:
+            operationId: showFacebookEntry
+            summary: Show a Facebook post.
+            parameters:
+                - in: path
+                  name: id
+                  required: true
+                  schema:
+                      type: integer
+            responses:
+                "200":
+                    description: OK
+                "401":
+                    description: Missing or invalid editorial API token
+                "404":
+                    description: Facebook entry not found
+    /api/v1/x_entries:
+        get:
+            operationId: listXEntries
+            summary: List X/Twitter posts.
+            parameters:
+                - in: query
+                  name: profile_uid
+                  schema:
+                      type: string
+                - in: query
+                  name: tag
+                  schema:
+                      type: string
+                - in: query
+                  name: page
+                  schema:
+                      type: integer
+                      minimum: 1
+                      default: 1
+                - in: query
+                  name: per_page
+                  schema:
+                      type: integer
+                      minimum: 1
+                      maximum: 100
+                      default: 25
+            responses:
+                "200":
+                    description: OK
+                "401":
+                    description: Missing or invalid editorial API token
+    /api/v1/x_entries/{id}:
+        get:
+            operationId: showXEntry
+            summary: Show an X/Twitter post.
+            parameters:
+                - in: path
+                  name: id
+                  required: true
+                  schema:
+                      type: integer
+            responses:
+                "200":
+                    description: OK
+                "401":
+                    description: Missing or invalid editorial API token
+                "404":
+                    description: X/Twitter post not found

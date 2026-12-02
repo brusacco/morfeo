@@ -54,7 +54,11 @@ docker-compose up
 
 ## Documentation Maintenance
 
-Update the relevant `.okf` concept whenever a change affects models, routes, services, scheduled tasks, crawler behavior, caching, or report generation. Start with [`../.okf/index.md`](../.okf/index.md), then use the relevant area:
+Documentation is mandatory after every code or documentation change:
+
+1. Update the relevant `.okf` concept for models, routes, services, scheduled tasks, crawler behavior, caching, report generation, APIs, integrations, security, or configuration.
+2. Add a material change entry to [`../.okf/log.md`](../.okf/log.md) when it affects architecture, data contracts, workflows, security, or behavior.
+3. Start with [`../.okf/index.md`](../.okf/index.md), then use the relevant area:
 
 - [Business rules](../.okf/business_rules/)
 - [Report infrastructure](../.okf/digital_reports/)
@@ -62,3 +66,5 @@ Update the relevant `.okf` concept whenever a change affects models, routes, ser
 - [Scheduled tasks](../.okf/scheduled_tasks.md)
 - [Caching strategy](../.okf/caching_strategy.md)
 - [PDF report generation](../.okf/pdf_report_generation.md)
+
+4. Run `okf lint <bundle-dir>` (normally `okf lint .okf`) before completing the task. Resolve any introduced warnings.

@@ -7,6 +7,7 @@ tags:
   - rest
   - endpoints
   - authentication
+timestamp: 2026-12-02T00:00:00Z
 ---
 
 # API
@@ -35,9 +36,29 @@ Morfeo exposes a REST API at `/api/v1/` for programmatic access to entries, site
 - `GET /api/v1/entries` - List entries with filtering
 - `GET /api/v1/entries/:id` - Show entry details
 
+### Facebook entries
+
+- `GET /api/v1/facebook_entries` - List Facebook posts
+- `GET /api/v1/facebook_entries/:id` - Show a Facebook post
+
+Supported query parameters: `page_uid`, `tag`, `from`, `to`, `page`, and `per_page`.
+The response includes persisted entry attributes, raw `payload` and `attachments_raw`, attachment dimensions, all reaction/comment/share/view metrics, sentiment and controversy fields, tags, the complete Facebook page and its site, and the linked news entry when present.
+
+### X/Twitter entries
+
+- `GET /api/v1/x_entries` - List X posts
+- `GET /api/v1/x_entries/:id` - Show an X post
+- `GET /api/v1/twitter_posts` - Canonical Twitter posts route
+- `GET /api/v1/twitter_entries` - Compatible Twitter alias
+
+Supported query parameters: `profile_uid`, `tag`, `from`, `to`, `page`, and `per_page`.
+The response includes all persisted post attributes, raw `payload`, post metrics and interaction totals, tweet type flags, tags, the complete X/Twitter profile and its site, and the linked news entry when present.
+
 ## Authentication
 
-API authentication uses [describe auth mechanism - check API controllers].
+Social entry endpoints require `MOOPIO_EDITORIAL_API_TOKEN` to be configured in the environment.
+Send it as `Authorization: Bearer <token>` or `X-API-Key: <token>`.
+Missing or invalid credentials return `401` with `error: unauthorized`.
 
 ## Response Format
 

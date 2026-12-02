@@ -1,0 +1,123 @@
+# frozen_string_literal: true
+
+module Api
+  module V1
+    class FacebookEntriesController < ApplicationController
+      include ApiTokenAuthenticatable
+
+      before_action :authenticate_editorial_api_token!
+
+      def index
+        entries = FacebookEntry.includes(:tags, :entry, page: :site).recent
+        entries = entries.where(posted_at: start_time..end_time) if params[:from].present? || params[:to].present?
+        entries = entries.for_page(params[:page_uid]) if params[:page_uid].present?
+        entries = entries.tagged_with(params[:tag], any: true) if params[:tag].present?
+
+        entries = entries.limit(per_page).offset(offset)
+        render json: {
+          data: entries.map { |entry| facebook_entry_json(entry) },
+          meta: pagination_meta(entries)
+        }
+      end
+
+      def show
+        entry = FacebookEntry.includes(:tags, :entry, page: :site).find(params[:id])
+        render json: { data: facebook_entry_json(entry) }
+      rescue ActiveRecord::RecordNotFound
+        render json: { error: 'not_found', message: 'Facebook entry not found' }, status: :not_found
+      end
+
+      private
+
+      def start_time
+        params[:from].present? ? Time.zone.parse(params[:from]) : Time.zone.at(0)
+      rescue ArgumentError
+        Time.zone.at(0)
+      end
+
+      def end_time
+        params[:to].present? ? Time.zone.parse(params[:to]) : Time.zone.now
+      rescue ArgumentError
+        Time.zone.now
+      end
+
+      def per_page
+        [[strict_integer(params[:per_page], 25), 1].max, 100].min
+      end
+
+      def offset
+        (current_page - 1) * per_page
+      end
+
+      def current_page
+        [strict_integer(params[:page], 1), 1].max
+      end
+
+      def strict_integer(value, default)
+        Integer(value, 10)
+      rescue ArgumentError, TypeError
+        default
+      end
+
+      def pagination_meta(entries)
+        {
+          page: current_page,
+          per_page: per_page,
+          count: entries.length
+        }
+      end
+
+      def facebook_entry_json(entry)
+        {
+          id: entry.id,
+          facebook_post_id: entry.facebook_post_id,
+          permalink_url: entry.permalink_url,
+          message: entry.message,
+          posted_at: entry.posted_at,
+          fetched_at: entry.fetched_at,
+          attachment: {
+            type: entry.attachment_type,
+            title: entry.attachment_title,
+            description: entry.attachment_description,
+            url: entry.attachment_url,
+            target_url: entry.attachment_target_url,
+            media_src: entry.attachment_media_src,
+            media_width: entry.attachment_media_width,
+            media_height: entry.attachment_media_height,
+            raw: entry.attachments_raw
+          },
+          stats: {
+            reactions: entry.reactions_total_count,
+            reactions_like: entry.reactions_like_count,
+            reactions_love: entry.reactions_love_count,
+            reactions_wow: entry.reactions_wow_count,
+            reactions_haha: entry.reactions_haha_count,
+            reactions_sad: entry.reactions_sad_count,
+            reactions_angry: entry.reactions_angry_count,
+            reactions_thankful: entry.reactions_thankful_count,
+            comments: entry.comments_count,
+            shares: entry.share_count,
+            views: entry.views_count,
+            total_interactions: entry.total_interactions
+          },
+          sentiment: {
+            score: entry.sentiment_score,
+            label: entry.sentiment_label,
+            positive_pct: entry.sentiment_positive_pct,
+            negative_pct: entry.sentiment_negative_pct,
+            neutral_pct: entry.sentiment_neutral_pct,
+            controversy_index: entry.controversy_index,
+            emotional_intensity: entry.emotional_intensity
+          },
+          payload: entry.payload,
+          attributes: entry.attributes,
+          tags: entry.tags.map(&:attributes),
+          page: entry.page.attributes.merge(
+            site: entry.page.site&.attributes
+          ),
+          linked_entry: entry.entry&.attributes
+        }
+      end
+    end
+  end
+end

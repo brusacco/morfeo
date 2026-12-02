@@ -1,5 +1,10 @@
 # Change Log
 
+## 2026-12-02
+
+- Exposed Facebook and X/Twitter social entries through authenticated `/api/v1` endpoints. Added the shared `MOOPIO_EDITORIAL_API_TOKEN` authentication concern, supporting both `Authorization: Bearer <token>` and `X-API-Key: <token>`. Facebook responses include persisted attributes, raw payload/attachments, metrics, sentiment, page/site, tags, and linked entries. X/Twitter responses include persisted attributes, raw payload, metrics, profile/site, tags, and linked entries.
+- Established OKF documentation synchronization as a mandatory end-of-change workflow: update the relevant concept, add material changes to `log.md`, and run `okf lint .okf` before completion.
+
 ## 2026-09-27
 
 - `rake entities:extract[limit]` now skips entries that already have entities

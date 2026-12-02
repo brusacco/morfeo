@@ -84,6 +84,11 @@ Rails.application.routes.draw do
       get 'sites/popular', to: 'sites#popular', as: 'popular_sites_news'
       get 'sites/latest', to: 'sites#latest', as: 'latest_sites_news'
       get 'sites/search', to: 'sites#search', as: 'search_sites_news'
+
+      resources :facebook_entries, only: [:index, :show]
+      resources :twitter_posts, only: [:index, :show]
+      resources :x_entries, only: [:index, :show], controller: 'twitter_posts'
+      resources :twitter_entries, only: [:index, :show], controller: 'twitter_posts'
     end
   end
 end
