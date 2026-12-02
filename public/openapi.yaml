@@ -1,224 +1,224 @@
 openapi: 3.0.1
 info:
-    title: Moopio News
-    description: Get current and historical News from Paraguay.
-    version: "v1"
+  title: Moopio News
+  description: Get current and historical News from Paraguay.
+  version: "v1"
 servers:
-    - url: http://localhost:6500
+  - url: http://localhost:6500
 security:
-    - EditorialBearer: []
+  - EditorialBearer: []
 components:
-    securitySchemes:
-        EditorialBearer:
-            type: http
-            scheme: bearer
-        EditorialApiKey:
-            type: apiKey
-            in: header
-            name: X-API-Key
+  securitySchemes:
+    EditorialBearer:
+      type: http
+      scheme: bearer
+    EditorialApiKey:
+      type: apiKey
+      in: header
+      name: X-API-Key
 paths:
-    /api/v1/entries/search:
-        get:
-            operationId: searchNews
-            summary: Search news from Paraguay and return them in a JSON format.
-            parameters:
-                - in: query
-                  name: query
-                  schema:
-                      type: string
-                  description: Query string for the search of the news
-            responses:
-                "200":
-                    description: OK
-    /api/v1/entries/similar:
-        get:
-            operationId: similarNews
-            summary: Search for similar news from Paraguay and return them in a JSON format, using the json url field of the news entry.
-            parameters:
-                - in: query
-                  name: url
-                  schema:
-                      type: string
-                  description: Use the URL field of a news to search for similar news.
-            responses:
-                "200":
-                    description: OK      
-    /api/v1/entries/show:
-        get:
-            operationId: showNews
-            summary: Show a specific news, need to provided the id of the news, can be taken form the json id field.
-            parameters:
-                - in: query
-                  name: id
-                  schema:
-                      type: integer
-                  description: This is the id of the news to be shown.
-            responses:
-                "200":
-                    description: OK                                           
-    /api/v1/entries/popular:
-        get:
-            operationId: popularNews
-            summary: Get popular news from Paraguay and return them in a JSON format.
-            responses:
-                "200":
-                    description: OK
-    /api/v1/entries/latest:
-            get:
-                operationId: latestNews
-                summary: Get the latest news from Paraguay and return them in a JSON format.
-                responses:
-                    "200":
-                        description: OK
-    /api/v1/tags/latest:
-            get:
-                operationId: popularTags
-                summary: Get popular tags from Paraguay news and return them in a JSON format.
-                responses:
-                    "200":
-                        description: OK                        
-    /api/v1/topics/popular:
-        get:
-            operationId: popularTopicNews
-            summary: Get popular news from a specific Topic from Paraguayan news and return them in a JSON format.
-            parameters:
-                - in: query
-                  name: query
-                  schema:
-                      type: string
-                  description: Query string for the search of a topic to get popular news form it.
-            responses:
-                "200":
-                    description: OK
-    /api/v1/sites/popular:
-        get:
-            operationId: popularSiteNews
-            summary: Get popular news from a specific Site from Paraguayan news and return them in a JSON format.
-            parameters:
-                - in: query
-                  name: query
-                  schema:
-                      type: string
-                  description: Query string for the search of a Site to get popular news form it.
-            responses:
-                "200":
-                    description: OK
-    /api/v1/sites/latest:
-        get:
-            operationId: latestSiteNews
-            summary: Get popular news from a specific Site from Paraguayan news and return them in a JSON format.
-            parameters:
-                - in: query
-                  name: query
-                  schema:
-                      type: string
-                  description: Query string for the search of a Site to get latest news form it.
-            responses:
-                "200":
-                    description: OK
-    /api/v1/facebook_entries:
-        get:
-            operationId: listFacebookEntries
-            summary: List Facebook posts.
-            parameters:
-                - in: query
-                  name: page_uid
-                  schema:
-                      type: string
-                - in: query
-                  name: tag
-                  schema:
-                      type: string
-                - in: query
-                  name: from
-                  schema:
-                      type: string
-                      format: date-time
-                - in: query
-                  name: to
-                  schema:
-                      type: string
-                      format: date-time
-                - in: query
-                  name: page
-                  schema:
-                      type: integer
-                      minimum: 1
-                      default: 1
-                - in: query
-                  name: per_page
-                  schema:
-                      type: integer
-                      minimum: 1
-                      maximum: 100
-                      default: 25
-            responses:
-                "200":
-                    description: OK
-                "401":
-                    description: Missing or invalid editorial API token
-    /api/v1/facebook_entries/{id}:
-        get:
-            operationId: showFacebookEntry
-            summary: Show a Facebook post.
-            parameters:
-                - in: path
-                  name: id
-                  required: true
-                  schema:
-                      type: integer
-            responses:
-                "200":
-                    description: OK
-                "401":
-                    description: Missing or invalid editorial API token
-                "404":
-                    description: Facebook entry not found
-    /api/v1/x_entries:
-        get:
-            operationId: listXEntries
-            summary: List X/Twitter posts.
-            parameters:
-                - in: query
-                  name: profile_uid
-                  schema:
-                      type: string
-                - in: query
-                  name: tag
-                  schema:
-                      type: string
-                - in: query
-                  name: page
-                  schema:
-                      type: integer
-                      minimum: 1
-                      default: 1
-                - in: query
-                  name: per_page
-                  schema:
-                      type: integer
-                      minimum: 1
-                      maximum: 100
-                      default: 25
-            responses:
-                "200":
-                    description: OK
-                "401":
-                    description: Missing or invalid editorial API token
-    /api/v1/x_entries/{id}:
-        get:
-            operationId: showXEntry
-            summary: Show an X/Twitter post.
-            parameters:
-                - in: path
-                  name: id
-                  required: true
-                  schema:
-                      type: integer
-            responses:
-                "200":
-                    description: OK
-                "401":
-                    description: Missing or invalid editorial API token
-                "404":
-                    description: X/Twitter post not found
+  /api/v1/entries/search:
+    get:
+      operationId: searchNews
+      summary: Search news from Paraguay and return them in a JSON format.
+      parameters:
+        - in: query
+          name: query
+          schema:
+            type: string
+          description: Query string for the search of the news
+      responses:
+        "200":
+          description: OK
+  /api/v1/entries/similar:
+    get:
+      operationId: similarNews
+      summary: Search for similar news from Paraguay and return them in a JSON format, using the json url field of the news entry.
+      parameters:
+        - in: query
+          name: url
+          schema:
+            type: string
+          description: Use the URL field of a news to search for similar news.
+      responses:
+        "200":
+          description: OK
+  /api/v1/entries/show:
+    get:
+      operationId: showNews
+      summary: Show a specific news, need to provided the id of the news, can be taken form the json id field.
+      parameters:
+        - in: query
+          name: id
+          schema:
+            type: integer
+          description: This is the id of the news to be shown.
+      responses:
+        "200":
+          description: OK
+  /api/v1/entries/popular:
+    get:
+      operationId: popularNews
+      summary: Get popular news from Paraguay and return them in a JSON format.
+      responses:
+        "200":
+          description: OK
+  /api/v1/entries/latest:
+    get:
+      operationId: latestNews
+      summary: Get the latest news from Paraguay and return them in a JSON format.
+      responses:
+        "200":
+          description: OK
+  /api/v1/tags/latest:
+    get:
+      operationId: popularTags
+      summary: Get popular tags from Paraguay news and return them in a JSON format.
+      responses:
+        "200":
+          description: OK
+  /api/v1/topics/popular:
+    get:
+      operationId: popularTopicNews
+      summary: Get popular news from a specific Topic from Paraguayan news and return them in a JSON format.
+      parameters:
+        - in: query
+          name: query
+          schema:
+            type: string
+          description: Query string for the search of a topic to get popular news form it.
+      responses:
+        "200":
+          description: OK
+  /api/v1/sites/popular:
+    get:
+      operationId: popularSiteNews
+      summary: Get popular news from a specific Site from Paraguayan news and return them in a JSON format.
+      parameters:
+        - in: query
+          name: query
+          schema:
+            type: string
+          description: Query string for the search of a Site to get popular news form it.
+      responses:
+        "200":
+          description: OK
+  /api/v1/sites/latest:
+    get:
+      operationId: latestSiteNews
+      summary: Get popular news from a specific Site from Paraguayan news and return them in a JSON format.
+      parameters:
+        - in: query
+          name: query
+          schema:
+            type: string
+          description: Query string for the search of a Site to get latest news form it.
+      responses:
+        "200":
+          description: OK
+  /api/v1/facebook_entries:
+    get:
+      operationId: listFacebookEntries
+      summary: List Facebook posts.
+      parameters:
+        - in: query
+          name: page_uid
+          schema:
+            type: string
+        - in: query
+          name: tag
+          schema:
+            type: string
+        - in: query
+          name: from
+          schema:
+            type: string
+            format: date-time
+        - in: query
+          name: to
+          schema:
+            type: string
+            format: date-time
+        - in: query
+          name: page
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - in: query
+          name: per_page
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 25
+      responses:
+        "200":
+          description: OK
+        "401":
+          description: Missing or invalid editorial API token
+  /api/v1/facebook_entries/{id}:
+    get:
+      operationId: showFacebookEntry
+      summary: Show a Facebook post.
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+        "401":
+          description: Missing or invalid editorial API token
+        "404":
+          description: Facebook entry not found
+  /api/v1/x_entries:
+    get:
+      operationId: listXEntries
+      summary: List X/Twitter posts.
+      parameters:
+        - in: query
+          name: profile_uid
+          schema:
+            type: string
+        - in: query
+          name: tag
+          schema:
+            type: string
+        - in: query
+          name: page
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - in: query
+          name: per_page
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 25
+      responses:
+        "200":
+          description: OK
+        "401":
+          description: Missing or invalid editorial API token
+  /api/v1/x_entries/{id}:
+    get:
+      operationId: showXEntry
+      summary: Show an X/Twitter post.
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+        "401":
+          description: Missing or invalid editorial API token
+        "404":
+          description: X/Twitter post not found

@@ -14,10 +14,7 @@ module Api
         posts = posts.tagged_with(params[:tag], any: true) if params[:tag].present?
 
         posts = posts.limit(per_page).offset(offset)
-        render json: {
-          data: posts.map { |post| twitter_post_json(post) },
-          meta: pagination_meta(posts)
-        }
+        render json: { data: posts.map { |post| twitter_post_json(post) }, meta: pagination_meta(posts) }
       end
 
       def show
@@ -92,9 +89,7 @@ module Api
           payload: post.payload,
           attributes: post.attributes,
           tags: post.tags.map(&:attributes),
-          profile: post.twitter_profile.attributes.merge(
-            site: post.twitter_profile.site&.attributes
-          ),
+          profile: post.twitter_profile.attributes.merge(site: post.twitter_profile.site&.attributes),
           linked_entry: post.entry&.attributes
         }
       end

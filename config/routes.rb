@@ -18,7 +18,7 @@ Rails.application.routes.draw do
   get '/tag/:id/report', to: 'tag#report', as: 'report'
   get '/tag/:id/pdf', to: 'tag#pdf', as: 'tag_pdf'
   get '/tag/:id/comments', to: 'tag#comments', as: 'tag_comments'
-  
+
   resources :tags, only: [] do
     get 'entries_data', to: 'tag#entries_data', on: :collection
   end
@@ -85,10 +85,10 @@ Rails.application.routes.draw do
       get 'sites/latest', to: 'sites#latest', as: 'latest_sites_news'
       get 'sites/search', to: 'sites#search', as: 'search_sites_news'
 
-      resources :facebook_entries, only: [:index, :show]
-      resources :twitter_posts, only: [:index, :show]
-      resources :x_entries, only: [:index, :show], controller: 'twitter_posts'
-      resources :twitter_entries, only: [:index, :show], controller: 'twitter_posts'
+      resources :facebook_entries, only: %i[index show]
+      resources :twitter_posts, only: %i[index show]
+      resources :x_entries, only: %i[index show], controller: 'twitter_posts'
+      resources :twitter_entries, only: %i[index show], controller: 'twitter_posts'
     end
   end
 end

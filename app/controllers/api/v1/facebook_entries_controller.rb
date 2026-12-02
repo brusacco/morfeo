@@ -14,10 +14,7 @@ module Api
         entries = entries.tagged_with(params[:tag], any: true) if params[:tag].present?
 
         entries = entries.limit(per_page).offset(offset)
-        render json: {
-          data: entries.map { |entry| facebook_entry_json(entry) },
-          meta: pagination_meta(entries)
-        }
+        render json: { data: entries.map { |entry| facebook_entry_json(entry) }, meta: pagination_meta(entries) }
       end
 
       def show
@@ -112,9 +109,7 @@ module Api
           payload: entry.payload,
           attributes: entry.attributes,
           tags: entry.tags.map(&:attributes),
-          page: entry.page.attributes.merge(
-            site: entry.page.site&.attributes
-          ),
+          page: entry.page.attributes.merge(site: entry.page.site&.attributes),
           linked_entry: entry.entry&.attributes
         }
       end

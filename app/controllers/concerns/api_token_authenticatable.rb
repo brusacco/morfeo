@@ -26,8 +26,9 @@ module ApiTokenAuthenticatable
 
   def render_unauthorized
     render json: {
-      error: 'unauthorized',
-      message: 'A valid MOOPIO_EDITORIAL_API_TOKEN is required'
-    }, status: :unauthorized
+             error: 'unauthorized',
+             message: 'A valid MOOPIO_EDITORIAL_API_TOKEN is required'
+           },
+           status: :unauthorized
   end
 end

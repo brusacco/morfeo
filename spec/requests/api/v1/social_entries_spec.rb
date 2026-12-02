@@ -4,7 +4,7 @@ require 'rails_helper'
 
 RSpec.describe 'Api::V1 social entries', type: :request do
   around do |example|
-    original_token = ENV['MOOPIO_EDITORIAL_API_TOKEN']
+    original_token = ENV.fetch('MOOPIO_EDITORIAL_API_TOKEN', nil)
     ENV['MOOPIO_EDITORIAL_API_TOKEN'] = 'test-editorial-token'
     example.run
   ensure
