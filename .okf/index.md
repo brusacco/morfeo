@@ -25,6 +25,7 @@ Morfeo is a Rails 7 news monitoring system that crawls websites, extracts articl
 - [Services](services.md) - Service object architecture for business logic and data aggregation
 - [Development Guidelines](development_guidelines.md) - Durable Rails development conventions and workflow
 - [API](api.md) - REST API v1 endpoints for entries, sites, tags, and topics
+- [API Consumption Guide for Agents](api_consumption_guide.md) - Complete agent-oriented authentication, pagination, payload, error, and security guide
 - [Admin Interface](admin_interface.md) - ActiveAdmin-based admin panel for managing all entities
 - [Presenters](presenters.md) - Presenter layer for formatting data for views and PDF generation
 

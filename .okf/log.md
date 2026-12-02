@@ -2,6 +2,7 @@
 
 ## 2026-12-02
 
+- Added a complete agent consumption guide at `.okf/api_consumption_guide.md`. It documents authentication, Facebook/X routes and aliases, all collection filters and pagination rules, normalized and raw payload fields, identifiers, status handling, deduplication, retries, data-quality rules, security, and reproducible curl examples.
 - Exposed Facebook and X/Twitter social entries through authenticated `/api/v1` endpoints. Added the shared `MOOPIO_EDITORIAL_API_TOKEN` authentication concern, supporting both `Authorization: Bearer <token>` and `X-API-Key: <token>`. Facebook responses include persisted attributes, raw payload/attachments, metrics, sentiment, page/site, tags, and linked entries. X/Twitter responses include persisted attributes, raw payload, metrics, profile/site, tags, and linked entries.
 - Established OKF documentation synchronization as a mandatory end-of-change workflow: update the relevant concept, add material changes to `log.md`, and run `okf lint .okf` before completion.
 

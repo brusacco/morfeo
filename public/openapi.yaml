@@ -188,6 +188,16 @@ paths:
           schema:
             type: string
         - in: query
+          name: from
+          schema:
+            type: string
+            format: date-time
+        - in: query
+          name: to
+          schema:
+            type: string
+            format: date-time
+        - in: query
           name: page
           schema:
             type: integer

@@ -92,7 +92,7 @@ Errors return appropriate HTTP status codes with JSON error objects:
 
 ## OpenAPI Specification
 
-The API specification is available at `/openapi.yaml`.
+The API specification is available at `/openapi.yaml`. Agents should also read [API Consumption Guide for Agents](api_consumption_guide.md) for operational pagination, payload interpretation, identifier, retry, and security rules.
 
 # External APIs Used
 
