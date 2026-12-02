@@ -114,6 +114,19 @@ RSpec.describe 'Api::V1 social entries', type: :request do
     expect(JSON.parse(response.body)['data']).to include(hash_including('name' => 'SIN'))
   end
 
+  it 'paginates the tag catalog using page and per_page' do
+    3.times { |index| create(:tag, name: "TEST#{index}") }
+
+    get '/api/v1/tags?page=2&per_page=2', headers: { 'Authorization' => 'Bearer test-editorial-token' }, as: :json
+
+    body = JSON.parse(response.body)
+    expect(response).to have_http_status(:ok)
+    expect(body['meta']).to include('page' => 2, 'per_page' => 2)
+    expect(body['data'].length).to eq(1)
+    expect(body['meta']).to include('page' => 2, 'per_page' => 2, 'count' => 1)
+    expect(body['meta']['total']).to be >= 3
+  end
+
   it 'reports omitted Twitter metrics as null and reported zero as zero' do
     profile = TwitterProfile.create!(uid: 'profile-metrics', name: 'Metrics', username: 'metrics')
     omitted = TwitterPost.create!(

@@ -66,7 +66,7 @@ The response includes all persisted post attributes, raw `payload`, post metrics
 
 - `GET /api/v1/facebook_pages` - Facebook page UID, name, username, follower count, and latest stored post time
 - `GET /api/v1/x_profiles` - X/Twitter profile UID, name, username, follower count, and latest stored post time
-- `GET /api/v1/tags` - Valid crawler tag codes
+- `GET /api/v1/tags` - Valid crawler tag codes, paginated with `page`, `per_page`, `count`, and `total`
 
 Catalog endpoints require `MOOPIO_EDITORIAL_API_TOKEN` and support the same Bearer and `X-API-Key` authentication modes.
 

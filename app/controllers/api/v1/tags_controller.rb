@@ -11,10 +11,17 @@ module Api
         authenticate_editorial_api_token!
         return if performed?
 
-        tags = Tag.order(:name)
+        scope = Tag.order(:name)
+        total = scope.count
+        tags = scope.limit(per_page).offset(offset)
         render json: {
           data: tags.map { |tag| { name: tag.name, entries_count: tag.taggings_count } },
-          meta: { count: tags.length }
+          meta: {
+            page: current_page,
+            per_page: per_page,
+            count: tags.length,
+            total: total
+          }
         }
       end
 

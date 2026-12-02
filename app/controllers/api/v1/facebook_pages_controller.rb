@@ -8,14 +8,20 @@ module Api
       before_action :authenticate_editorial_api_token!
 
       def index
-        pages = Page.includes(:facebook_entries).order(:name)
-        render json: { data: pages.map { |page| page_json(page) }, meta: { count: pages.length } }
+        data =
+          Rails.cache.fetch('api:v1:facebook_pages:v1', expires_in: 10.minutes, race_condition_ttl: 1.minute) do
+            last_posts = FacebookEntry.group(:page_id).maximum(:posted_at)
+            Page.order(:name).map do |page|
+              page_json(page, last_posts[page.id])
+            end
+          end
+
+        render json: { data: data, meta: { count: data.length } }
       end
 
       private
 
-      def page_json(page)
-        last_post = page.facebook_entries.maximum(:posted_at)
+      def page_json(page, last_post)
         {
           uid: page.uid,
           name: page.name,

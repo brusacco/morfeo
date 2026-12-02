@@ -54,4 +54,31 @@ module ApiTokenAuthenticatable
   def end_time
     parse_api_date(params[:to], bound: :to) || Time.zone.now
   end
+
+  def per_page
+    [[strict_integer(params[:per_page], 25), 1].max, 100].min
+  end
+
+  def offset
+    (current_page - 1) * per_page
+  end
+
+  def current_page
+    [strict_integer(params[:page], 1), 1].max
+  end
+
+  def strict_integer(value, default)
+    Integer(value, 10)
+  rescue ArgumentError, TypeError
+    default
+  end
+
+  def pagination_meta(count)
+    {
+      page: current_page,
+      per_page: per_page,
+      count: count,
+      total: 0
+    }
+  end
 end

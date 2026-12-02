@@ -3,6 +3,7 @@
 ## 2026-12-02
 
 - Fixed editorial social API issues found by the Moopio agent: bare `to` dates now include the full end day, unknown `/api/v1/*` routes return JSON 404, `/openapi.yaml` is served with YAML content, and page/profile/tag catalogs are available under `/api/v1/facebook_pages`, `/api/v1/x_profiles`, and `/api/v1/tags`.
+- Optimized Facebook and X catalog endpoints to avoid loading every social post and use 10-minute cached aggregate lookups. Paginated `/api/v1/tags` by `page` and `per_page`, with `count` and `total` metadata. This addresses catalog timeouts and host-wide DB load risk.
 - X/Twitter `views` and `bookmarks` now return `null` when omitted by the provider and `0` only when provider data explicitly reports zero. Updated OpenAPI and agent examples to use real crawler tags and shell-expanded curl headers.
 - Added request regressions for inclusive date-only bounds, JSON unknown routes, OpenAPI publication, catalogs, and provider metric provenance.
 

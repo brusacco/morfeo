@@ -168,6 +168,10 @@ Example:
 /api/v1/x_entries?profile_uid=987654321&tag=CDE&per_page=50
 ```
 
+## Catalog pagination
+
+`GET /api/v1/facebook_pages`, `GET /api/v1/x_profiles`, and `GET /api/v1/tags` require editorial authentication. Page/profile catalogs return compact, cached rosters. The tag catalog honors `page` and `per_page` (default `1` and `25`, maximum `100`) and includes `count` plus `total` in `meta`.
+
 ## Collection response shape
 
 ```json
