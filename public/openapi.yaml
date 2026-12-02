@@ -220,7 +220,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/InvalidParameterError'
+                $ref: "#/components/schemas/InvalidParameterError"
   /api/v1/facebook_entries/{id}:
     get:
       operationId: showFacebookEntry
@@ -290,7 +290,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/InvalidParameterError'
+                $ref: "#/components/schemas/InvalidParameterError"
   /api/v1/x_entries/{id}:
     get:
       operationId: showXEntry
@@ -337,7 +337,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/InvalidParameterError'
+                $ref: "#/components/schemas/InvalidParameterError"
   /api/v1/x_profiles:
     get:
       operationId: listXProfiles
@@ -367,7 +367,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/InvalidParameterError'
+                $ref: "#/components/schemas/InvalidParameterError"
   /api/v1/tags:
     get:
       operationId: listTagCatalog
@@ -416,4 +416,4 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/InvalidParameterError'
+                $ref: "#/components/schemas/InvalidParameterError"
