@@ -41,12 +41,25 @@ components:
       properties:
         name: { type: string }
         variations: { type: string, nullable: true }
-        entries_count: { type: integer }
+        entries_count:
+          type: integer
+          description: Public API tag usage count. This field replaced the former taggings_count field name.
     CountMeta:
       type: object
       required: [count]
       properties:
         count: { type: integer }
+    InvalidParameterError:
+      type: object
+      required: [error, message]
+      properties:
+        error:
+          type: string
+          enum: [invalid_parameter]
+          example: invalid_parameter
+        message:
+          type: string
+          example: "Unknown query parameter(s): name"
     TagCatalogMeta:
       type: object
       required: [page, per_page, count, total]
@@ -202,6 +215,12 @@ paths:
           description: OK
         "401":
           description: Missing or invalid editorial API token
+        "422":
+          description: Unknown collection query parameter
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvalidParameterError'
   /api/v1/facebook_entries/{id}:
     get:
       operationId: showFacebookEntry
@@ -266,6 +285,12 @@ paths:
           description: OK
         "401":
           description: Missing or invalid editorial API token
+        "422":
+          description: Unknown collection query parameter
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvalidParameterError'
   /api/v1/x_entries/{id}:
     get:
       operationId: showXEntry
@@ -307,6 +332,12 @@ paths:
                     $ref: "#/components/schemas/CountMeta"
         "401":
           description: Missing or invalid editorial API token
+        "422":
+          description: Unknown catalog query parameter
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvalidParameterError'
   /api/v1/x_profiles:
     get:
       operationId: listXProfiles
@@ -331,6 +362,12 @@ paths:
                     $ref: "#/components/schemas/CountMeta"
         "401":
           description: Missing or invalid editorial API token
+        "422":
+          description: Unknown catalog query parameter
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvalidParameterError'
   /api/v1/tags:
     get:
       operationId: listTagCatalog
@@ -374,3 +411,9 @@ paths:
                     $ref: "#/components/schemas/TagCatalogMeta"
         "401":
           description: Missing or invalid editorial API token
+        "422":
+          description: Unknown tag catalog query parameter
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvalidParameterError'
