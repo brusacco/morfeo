@@ -64,6 +64,11 @@ Rails.application.routes.draw do
     end
   end
 
+  get '/openapi.yaml',
+      to: lambda { |_env|
+        [200, { 'Content-Type' => 'application/yaml' }, [File.read(Rails.public_path.join('openapi.yaml'))]]
+      }
+
   # ChatGPT API definition routes
   namespace :api do
     namespace :v1 do
@@ -76,6 +81,7 @@ Rails.application.routes.draw do
       get 'tags/popular', to: 'tags#popular', as: 'popular_tags'
       get 'tags/latest', to: 'tags#latest', as: 'latest_tags'
       get 'tags/search', to: 'tags#search', as: 'search_tags'
+      get 'tags', to: 'tags#index', as: 'tag_catalog'
 
       get 'topics/popular', to: 'topics#popular', as: 'popular_topics'
       get 'topics/latest', to: 'topics#latest', as: 'latest_topics'
@@ -86,9 +92,13 @@ Rails.application.routes.draw do
       get 'sites/search', to: 'sites#search', as: 'search_sites_news'
 
       resources :facebook_entries, only: %i[index show]
+      resources :facebook_pages, only: %i[index]
+      resources :x_profiles, only: %i[index]
       resources :twitter_posts, only: %i[index show]
       resources :x_entries, only: %i[index show], controller: 'twitter_posts'
       resources :twitter_entries, only: %i[index show], controller: 'twitter_posts'
+
+      match '*path', to: 'not_found#index', via: :all
     end
   end
 end

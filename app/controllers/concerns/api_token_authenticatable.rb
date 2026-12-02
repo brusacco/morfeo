@@ -31,4 +31,27 @@ module ApiTokenAuthenticatable
            },
            status: :unauthorized
   end
+
+  def parse_api_date(value, bound:)
+    return if value.blank?
+
+    if value.match?(/\A\d{4}-\d{2}-\d{2}\z/)
+      date = Date.strptime(value, '%Y-%m-%d')
+      return date.beginning_of_day.in_time_zone if bound == :from
+
+      date.end_of_day.in_time_zone
+    else
+      Time.zone.parse(value)
+    end
+  rescue ArgumentError, TypeError
+    nil
+  end
+
+  def start_time
+    parse_api_date(params[:from], bound: :from) || Time.zone.at(0)
+  end
+
+  def end_time
+    parse_api_date(params[:to], bound: :to) || Time.zone.now
+  end
 end

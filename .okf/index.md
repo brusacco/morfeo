@@ -15,6 +15,7 @@ Morfeo is a Rails 7 news monitoring system that crawls websites, extracts articl
 - [Instagram Reports](instagram_reports/) - Instagram analytics dashboard infrastructure
 - [Caching Strategy](caching_strategy.md) - Multi-layer caching architecture for fast report generation
 - [Aggregator Services](aggregator_services.md) - Dashboard data aggregation services
+- [General Dashboard](general_dashboard.md) - Cross-channel executive reporting across Digital, Facebook, X/Twitter, and Instagram
 - [PDF Report Generation](pdf_report_generation.md) - PDF report generation system
 - [Twitter Account Management](twitter_account_management.md) - Multi-account Twitter API authentication with rate limit rotation
 - [Scheduled Tasks](scheduled_tasks.md) - Complete documentation of all cron-scheduled rake tasks

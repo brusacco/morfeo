@@ -13,4 +13,9 @@ The Version model is used by the PaperTrail gem to track changes to models over 
 
 # Usage
 
-Models that need versioning include `has_paper_trail` (e.g., Topic). Each change creates a new Version record with the serialized object state.
+Models that need versioning include `has_paper_trail` (e.g., [Topic](topic.md)). Each change creates a new Version record with the serialized object state.
+
+# Related Concepts
+
+- [Admin Interface](../admin_interface.md) - Displays version records for audit review
+- [Topic](topic.md) - Example of a versioned domain model

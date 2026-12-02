@@ -26,18 +26,6 @@ module Api
 
       private
 
-      def start_time
-        params[:from].present? ? Time.zone.parse(params[:from]) : Time.zone.at(0)
-      rescue ArgumentError
-        Time.zone.at(0)
-      end
-
-      def end_time
-        params[:to].present? ? Time.zone.parse(params[:to]) : Time.zone.now
-      rescue ArgumentError
-        Time.zone.now
-      end
-
       def per_page
         [[strict_integer(params[:per_page], 25), 1].max, 100].min
       end
@@ -64,6 +52,18 @@ module Api
         }
       end
 
+      def provider_metric(payload, path)
+        return unless payload.is_a?(Hash)
+
+        payload.dig(*path)&.to_i
+      end
+
+      def provider_legacy_metric(payload, key)
+        return unless payload.is_a?(Hash)
+
+        payload.dig('legacy', key)&.to_i
+      end
+
       def twitter_post_json(post)
         {
           id: post.id,
@@ -82,8 +82,8 @@ module Api
             retweets: post.retweet_count,
             replies: post.reply_count,
             quotes: post.quote_count,
-            views: post.views_count,
-            bookmarks: post.bookmark_count,
+            views: provider_metric(post.payload, %w[views count]),
+            bookmarks: provider_legacy_metric(post.payload, 'bookmark_count'),
             interactions: post.total_interactions
           },
           payload: post.payload,

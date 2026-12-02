@@ -35,4 +35,108 @@ RSpec.describe 'Api::V1 social entries', type: :request do
 
     expect(response).to have_http_status(:ok)
   end
+
+  it 'includes the whole end day when to is a bare date' do
+    site = Site.create!(name: 'Test Site', url: 'https://example.test')
+    Page.insert_all!(
+      [
+        {
+          uid: 'date-page',
+          name: 'Date Page',
+          username: 'date-page',
+          followers: 0,
+          site_id: site.id,
+          created_at: Time.current,
+          updated_at: Time.current
+        }
+      ]
+    )
+    page = Page.find_by!(uid: 'date-page')
+    post = FacebookEntry.create!(
+      page: page,
+      facebook_post_id: 'date-only-end-day',
+      posted_at: Time.zone.parse('2026-12-02 23:30:00'),
+      message: 'End-of-day post'
+    )
+
+    get '/api/v1/facebook_entries',
+        params: { from: '2026-12-02', to: '2026-12-02' },
+        headers: { 'Authorization' => 'Bearer test-editorial-token' },
+        as: :json
+
+    expect(response).to have_http_status(:ok)
+    expect(JSON.parse(response.body)['data'].map { |entry| entry['id'] }).to include(post.id)
+  end
+
+  it 'returns JSON for unknown API routes' do
+    get '/api/v1/nonexistent', headers: { 'Authorization' => 'Bearer test-editorial-token' }, as: :json
+
+    expect(response).to have_http_status(:not_found)
+    expect(response.media_type).to eq('application/json')
+    expect(JSON.parse(response.body)).to eq('error' => 'not_found', 'message' => 'unknown route')
+  end
+
+  it 'publishes the OpenAPI document at /openapi.yaml' do
+    get '/openapi.yaml'
+
+    expect(response).to have_http_status(:ok)
+    expect(response.media_type).to eq('text/yaml')
+  end
+
+  it 'returns page, profile and tag catalogs' do
+    site = Site.create!(name: 'Catalog Site', url: 'https://catalog.example.test')
+    Page.insert_all!(
+      [
+        {
+          uid: 'catalog-page',
+          name: 'Catalog Page',
+          username: 'catalog-page',
+          followers: 10,
+          site_id: site.id,
+          created_at: Time.current,
+          updated_at: Time.current
+        }
+      ]
+    )
+    profile = TwitterProfile.create!(uid: 'profile-1', name: 'Test profile', username: 'testprofile')
+    create(:tag, name: 'SIN')
+
+    headers = { 'Authorization' => 'Bearer test-editorial-token' }
+    get '/api/v1/facebook_pages', headers: headers, as: :json
+    expect(response).to have_http_status(:ok)
+
+    get '/api/v1/x_profiles', headers: headers, as: :json
+    expect(response).to have_http_status(:ok)
+    expect(JSON.parse(response.body)['data'].first['uid']).to eq(profile.uid)
+
+    get '/api/v1/tags', headers: headers, as: :json
+    expect(response).to have_http_status(:ok)
+    expect(JSON.parse(response.body)['data']).to include(hash_including('name' => 'SIN'))
+  end
+
+  it 'reports omitted Twitter metrics as null and reported zero as zero' do
+    profile = TwitterProfile.create!(uid: 'profile-metrics', name: 'Metrics', username: 'metrics')
+    omitted = TwitterPost.create!(
+      twitter_profile: profile,
+      tweet_id: 'omitted-metrics',
+      posted_at: Time.zone.now,
+      text: 'Omitted',
+      payload: { 'legacy' => {} }
+    )
+    reported_zero = TwitterPost.create!(
+      twitter_profile: profile,
+      tweet_id: 'zero-metrics',
+      posted_at: Time.zone.now,
+      text: 'Zero',
+      payload: { 'views' => { 'count' => '0' }, 'legacy' => { 'bookmark_count' => 0 } }
+    )
+
+    get '/api/v1/x_entries', headers: { 'Authorization' => 'Bearer test-editorial-token' }, as: :json
+
+    data = JSON.parse(response.body)['data'].index_by { |post| post['id'] }
+    expect(data[omitted.id]['stats']['views']).to be_nil
+    expect(data[omitted.id]['stats']['bookmarks']).to be_nil
+    expect(data[reported_zero.id]['stats']['views']).to eq(0)
+    expect(data[reported_zero.id]['stats']['bookmarks']).to eq(0)
+  end
 end

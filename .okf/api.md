@@ -16,25 +16,33 @@ Morfeo exposes a REST API at `/api/v1/` for programmatic access to entries, site
 
 ## Endpoints
 
-### Topics
-
-- `GET /api/v1/topics` - List topics
-- `GET /api/v1/topics/:id` - Show topic details
-
-### Sites
-
-- `GET /api/v1/sites` - List monitored sites
-- `GET /api/v1/sites/:id` - Show site details
-
-### Tags
-
-- `GET /api/v1/tags` - List tags
-- `GET /api/v1/tags/:id` - Show tag details
+The API is route-oriented and does not expose generic CRUD resources for topics, sites, or tags.
 
 ### Entries
 
-- `GET /api/v1/entries` - List entries with filtering
-- `GET /api/v1/entries/:id` - Show entry details
+- `GET /api/v1/entries/show?id=:id` - Find one entry by Morfeo ID
+- `GET /api/v1/entries/popular` - Popular entries from the last day
+- `GET /api/v1/entries/latest` - Latest entries
+- `GET /api/v1/entries/search?query=:tag` - Entries associated with a tag name
+- `GET /api/v1/entries/similar?url=:url` - Entries similar by tags to the entry matching the URL
+
+### Topics
+
+- `GET /api/v1/topics/popular` - Most popular topics
+- `GET /api/v1/topics/latest` - Latest topics
+- `GET /api/v1/topics/search?query=:term` - Topic name search
+
+### Sites
+
+- `GET /api/v1/sites/popular` - Most popular monitored news sites
+- `GET /api/v1/sites/latest` - Latest monitored news sites
+- `GET /api/v1/sites/search?query=:term` - News-site search
+
+### Tags
+
+- `GET /api/v1/tags/popular` - Most popular tags
+- `GET /api/v1/tags/latest` - Latest tags
+- `GET /api/v1/tags/search?query=:term` - Tag name search
 
 ### Facebook entries
 
@@ -53,6 +61,14 @@ The response includes persisted entry attributes, raw `payload` and `attachments
 
 Supported query parameters: `profile_uid`, `tag`, `from`, `to`, `page`, and `per_page`.
 The response includes all persisted post attributes, raw `payload`, post metrics and interaction totals, tweet type flags, tags, the complete X/Twitter profile and its site, and the linked news entry when present.
+
+### Catalog endpoints
+
+- `GET /api/v1/facebook_pages` - Facebook page UID, name, username, follower count, and latest stored post time
+- `GET /api/v1/x_profiles` - X/Twitter profile UID, name, username, follower count, and latest stored post time
+- `GET /api/v1/tags` - Valid crawler tag codes
+
+Catalog endpoints require `MOOPIO_EDITORIAL_API_TOKEN` and support the same Bearer and `X-API-Key` authentication modes.
 
 ## Authentication
 
@@ -88,7 +104,11 @@ Errors return appropriate HTTP status codes with JSON error objects:
 
 ## Rate Limiting
 
-[Document rate limiting if applicable]
+Morfeo does not currently implement application-level rate limiting for `/api/v1` routes. Hosting infrastructure or a reverse proxy may enforce limits independently. Clients should therefore implement bounded retries for `429` and `5xx` responses and honor `Retry-After` when it is present.
+
+## Route and date behavior
+
+Unknown routes below `/api/v1` return `404` with `{"error":"not_found","message":"unknown route"}` and `application/json`. Bare date values are supported: `from` starts at 00:00:00 and `to` ends at 23:59:59.999 of the requested day.
 
 ## OpenAPI Specification
 

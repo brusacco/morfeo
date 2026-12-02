@@ -2,6 +2,13 @@
 
 ## 2026-12-02
 
+- Fixed editorial social API issues found by the Moopio agent: bare `to` dates now include the full end day, unknown `/api/v1/*` routes return JSON 404, `/openapi.yaml` is served with YAML content, and page/profile/tag catalogs are available under `/api/v1/facebook_pages`, `/api/v1/x_profiles`, and `/api/v1/tags`.
+- X/Twitter `views` and `bookmarks` now return `null` when omitted by the provider and `0` only when provider data explicitly reports zero. Updated OpenAPI and agent examples to use real crawler tags and shell-expanded curl headers.
+- Added request regressions for inclusive date-only bounds, JSON unknown routes, OpenAPI publication, catalogs, and provider metric provenance.
+
+- Completed a full structural and semantic OKF audit across 71 concepts. Documented the General Dashboard as a dedicated cross-channel concept and updated the API route inventory. Validation and lint remain conformant, with no loose concepts, stubs, or orphan findings.
+- Added the missing `Tagging` model concept and indexed it under polymorphic join models. Connected `Admin Interface` and `Version` to the knowledge graph and added timestamps to `Admin Interface`, `Background Jobs`, `Controllers`, and `Services`.
+- Corrected API documentation to match the real route families. The API exposes entry/topic/site/tag search and popular/latest actions rather than generic CRUD show/index routes; social resources retain authenticated collection/show routes and aliases.
 - Added a complete agent consumption guide at `.okf/api_consumption_guide.md`. It documents authentication, Facebook/X routes and aliases, all collection filters and pagination rules, normalized and raw payload fields, identifiers, status handling, deduplication, retries, data-quality rules, security, and reproducible curl examples.
 - Exposed Facebook and X/Twitter social entries through authenticated `/api/v1` endpoints. Added the shared `MOOPIO_EDITORIAL_API_TOKEN` authentication concern, supporting both `Authorization: Bearer <token>` and `X-API-Key: <token>`. Facebook responses include persisted attributes, raw payload/attachments, metrics, sentiment, page/site, tags, and linked entries. X/Twitter responses include persisted attributes, raw payload, metrics, profile/site, tags, and linked entries.
 - Established OKF documentation synchronization as a mandatory end-of-change workflow: update the relevant concept, add material changes to `log.md`, and run `okf lint .okf` before completion.

@@ -8,6 +8,7 @@ tags:
   - activejob
   - background-processing
   - async
+timestamp: 2026-12-02T00:00:00Z
 ---
 
 # Background Jobs

@@ -4,7 +4,7 @@ info:
   description: Get current and historical News from Paraguay.
   version: "v1"
 servers:
-  - url: http://localhost:6500
+  - url: https://www.morfeo.com.py
 security:
   - EditorialBearer: []
 components:
@@ -133,12 +133,18 @@ paths:
           name: from
           schema:
             type: string
-            format: date-time
+            anyOf:
+              - format: date-time
+              - format: date
+          description: Inclusive lower bound. Bare dates start at 00:00:00.
         - in: query
           name: to
           schema:
             type: string
-            format: date-time
+            anyOf:
+              - format: date-time
+              - format: date
+          description: Inclusive upper bound. Bare dates include the complete end day.
         - in: query
           name: page
           schema:
@@ -191,12 +197,18 @@ paths:
           name: from
           schema:
             type: string
-            format: date-time
+            anyOf:
+              - format: date-time
+              - format: date
+          description: Inclusive lower bound. Bare dates start at 00:00:00.
         - in: query
           name: to
           schema:
             type: string
-            format: date-time
+            anyOf:
+              - format: date-time
+              - format: date
+          description: Inclusive upper bound. Bare dates include the complete end day.
         - in: query
           name: page
           schema:
@@ -232,3 +244,39 @@ paths:
           description: Missing or invalid editorial API token
         "404":
           description: X/Twitter post not found
+  /api/v1/facebook_pages:
+    get:
+      operationId: listFacebookPages
+      summary: Catalog Facebook pages available to the editorial API.
+      security:
+        - EditorialBearer: []
+        - EditorialApiKey: []
+      responses:
+        "200":
+          description: Page catalog
+        "401":
+          description: Missing or invalid editorial API token
+  /api/v1/x_profiles:
+    get:
+      operationId: listXProfiles
+      summary: Catalog X/Twitter profiles available to the editorial API.
+      security:
+        - EditorialBearer: []
+        - EditorialApiKey: []
+      responses:
+        "200":
+          description: Profile catalog
+        "401":
+          description: Missing or invalid editorial API token
+  /api/v1/tags:
+    get:
+      operationId: listTagCatalog
+      summary: Catalog valid crawler tag codes.
+      security:
+        - EditorialBearer: []
+        - EditorialApiKey: []
+      responses:
+        "200":
+          description: Tag catalog
+        "401":
+          description: Missing or invalid editorial API token

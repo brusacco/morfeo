@@ -43,6 +43,7 @@ Domain models that represent the core entities of the Morfeo platform.
 - [EntryTopic](entry_topic.md) - Join model for Entry-Topic many-to-many relationship
 - [EntryTitleTopic](entry_title_topic.md) - Join model for Entry-Topic title-tag relationship
 - [UserTopic](user_topic.md) - Join model for User-Topic many-to-many relationship
+- [Tagging](tagging.md) - Polymorphic join record for taggable content such as entries
 
 ## Instagram Models
 

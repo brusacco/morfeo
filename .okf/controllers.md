@@ -9,6 +9,7 @@ tags:
   - controllers
   - authorization
   - caching
+timestamp: 2026-12-02T00:00:00Z
 ---
 
 # Controllers

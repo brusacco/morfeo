@@ -7,6 +7,7 @@ tags:
   - activeadmin
   - management
   - dashboard
+timestamp: 2026-12-02T00:00:00Z
 ---
 
 # Admin Interface
@@ -64,3 +65,9 @@ Admin authentication uses Devise with the `AdminUser` model, separate from front
 ## Customization
 
 Admin resources are defined in `app/admin/` with custom filters, actions, and views as needed.
+
+## Related Concepts
+
+- [Models](models/index.md) - Domain records managed by the admin interface
+- [Controllers](controllers.md) - Application authorization and request conventions
+- [Development Guidelines](development_guidelines.md) - Durable documentation and Rails workflow

@@ -26,18 +26,6 @@ module Api
 
       private
 
-      def start_time
-        params[:from].present? ? Time.zone.parse(params[:from]) : Time.zone.at(0)
-      rescue ArgumentError
-        Time.zone.at(0)
-      end
-
-      def end_time
-        params[:to].present? ? Time.zone.parse(params[:to]) : Time.zone.now
-      rescue ArgumentError
-        Time.zone.now
-      end
-
       def per_page
         [[strict_integer(params[:per_page], 25), 1].max, 100].min
       end

@@ -106,10 +106,10 @@ The three X/Twitter route families return the same payload and behavior. Prefer 
 
 ### Shared pagination
 
-| Parameter | Type | Default | Rules |
-|---|---|---:|---|
-| `page` | integer | `1` | Minimum `1` |
-| `per_page` | integer | `25` | Minimum `1`, maximum `100` |
+| Parameter  | Type    | Default | Rules                      |
+| ---------- | ------- | ------: | -------------------------- |
+| `page`     | integer |     `1` | Minimum `1`                |
+| `per_page` | integer |    `25` | Minimum `1`, maximum `100` |
 
 Example:
 
@@ -123,10 +123,10 @@ Collection responses contain at most `per_page` items. Invalid numeric values us
 
 Both Facebook and X/Twitter collections support:
 
-| Parameter | Format | Meaning |
-|---|---|---|
-| `from` | ISO 8601 date-time | Inclusive lower bound for `posted_at` |
-| `to` | ISO 8601 date-time | Inclusive upper bound for `posted_at` |
+| Parameter | Format             | Meaning                               |
+| --------- | ------------------ | ------------------------------------- |
+| `from`    | ISO 8601 date-time | Inclusive lower bound for `posted_at` |
+| `to`      | ISO 8601 date-time | Inclusive upper bound for `posted_at` |
 
 Examples:
 
@@ -138,32 +138,34 @@ Examples:
 ?from=2026-12-01&to=2026-12-02
 ```
 
-If one bound is omitted, the API uses the open end of the range. Invalid date values are not treated as a filter. Prefer RFC 3339 timestamps with timezone information.
+Bare dates are supported. `from=2026-12-01` starts at 00:00:00 of that day, while `to=2026-12-02` includes the complete end day through 23:59:59.999. For precise windows, prefer RFC 3339 timestamps with timezone information.
+
+If one bound is omitted, the API uses the open end of the range. Invalid date values are not treated as a filter.
 
 ### Facebook filters
 
-| Parameter | Type | Meaning |
-|---|---|---|
-| `page_uid` | string | Filter by the Facebook page UID |
-| `tag` | string | Include posts associated with the named tag |
+| Parameter  | Type   | Meaning                                     |
+| ---------- | ------ | ------------------------------------------- |
+| `page_uid` | string | Filter by the Facebook page UID             |
+| `tag`      | string | Include posts associated with the named tag |
 
 Example:
 
 ```text
-/api/v1/facebook_entries?page_uid=123456789&tag=Economía&from=2026-12-01T00:00:00Z
+/api/v1/facebook_entries?page_uid=123456789&tag=SIN&from=2026-12-01T00:00:00Z
 ```
 
 ### X/Twitter filters
 
-| Parameter | Type | Meaning |
-|---|---|---|
-| `profile_uid` | string | Filter by the X/Twitter profile UID |
-| `tag` | string | Include posts associated with the named tag |
+| Parameter     | Type   | Meaning                                     |
+| ------------- | ------ | ------------------------------------------- |
+| `profile_uid` | string | Filter by the X/Twitter profile UID         |
+| `tag`         | string | Include posts associated with the named tag |
 
 Example:
 
 ```text
-/api/v1/x_entries?profile_uid=987654321&tag=Política&per_page=50
+/api/v1/x_entries?profile_uid=987654321&tag=CDE&per_page=50
 ```
 
 ## Collection response shape
@@ -332,14 +334,14 @@ Do not assume that `id` and provider identifiers are interchangeable.
 
 ## HTTP status handling
 
-| Status | Meaning | Agent action |
-|---|---|---|
-| `200` | Request succeeded | Parse and validate `data` |
-| `401` | Missing or invalid API token | Stop; verify server environment and secret |
-| `404` | Morfeo item ID not found | Report stale or incorrect ID |
+| Status         | Meaning                                        | Agent action                                   |
+| -------------- | ---------------------------------------------- | ---------------------------------------------- |
+| `200`          | Request succeeded                              | Parse and validate `data`                      |
+| `401`          | Missing or invalid API token                   | Stop; verify server environment and secret     |
+| `404`          | Morfeo item ID not found                       | Report stale or incorrect ID                   |
 | `422` or `400` | Invalid request, if returned by infrastructure | Inspect parameters and log the server response |
-| `429` | Rate limited, if enabled by hosting or proxy | Honor `Retry-After` and back off |
-| `5xx` | Server failure | Retry with bounded exponential backoff |
+| `429`          | Rate limited, if enabled by hosting or proxy   | Honor `Retry-After` and back off               |
+| `5xx`          | Server failure                                 | Retry with bounded exponential backoff         |
 
 The social endpoints currently implement explicit `401` and `404` responses. Hosting infrastructure may add additional status behavior.
 
@@ -384,19 +386,19 @@ Keep normalized fields and raw provider fields when needed. Record when a metric
 
 ```bash
 curl --fail-with-body \
-  -H 'Authorization: Bearer $MOOPIO_EDITORIAL_API_TOKEN' \
+  -H "Authorization: Bearer $MOOPIO_EDITORIAL_API_TOKEN" \
   'https://<morfeo-host>/api/v1/facebook_entries?from=2026-12-01T00:00:00Z&to=2026-12-02T23:59:59Z&page=1&per_page=100'
 ```
 
 ```bash
 curl --fail-with-body \
-  -H 'X-API-Key: $MOOPIO_EDITORIAL_API_TOKEN' \
-  'https://<morfeo-host>/api/v1/x_entries?tag=Economía&page=1&per_page=100'
+  -H "X-API-Key: $MOOPIO_EDITORIAL_API_TOKEN" \
+  'https://<morfeo-host>/api/v1/x_entries?tag=CDE&page=1&per_page=100'
 ```
 
 ```bash
 curl --fail-with-body \
-  -H 'Authorization: Bearer $MOOPIO_EDITORIAL_API_TOKEN' \
+  -H "Authorization: Bearer $MOOPIO_EDITORIAL_API_TOKEN" \
   'https://<morfeo-host>/api/v1/facebook_entries/123'
 ```
 
@@ -407,7 +409,8 @@ The examples assume the shell environment exports `MOOPIO_EDITORIAL_API_TOKEN` w
 - `posted_at` is the post publication time stored by Morfeo.
 - `fetched_at` is the collection time and is not publication time.
 - `payload` and `attachments_raw` may contain provider-specific structures.
-- `views` and related provider metrics may have partial coverage.
+- `views` and `bookmarks` are `null` when the provider omitted the metric and `0` when the provider reported a real zero. Do not infer reach or engagement from `null` or `0` without this provenance check.
+- Valid tag values are crawler codes, not topic words. Discover them from `GET /api/v1/tags`; Facebook/X also expose valid pages and profiles at `GET /api/v1/facebook_pages` and `GET /api/v1/x_profiles`.
 - `sentiment` and engagement-derived fields require checking provenance and methodology before publication.
 - `linked_entry` may be absent; absence means no Morfeo news entry is currently linked, not that no external news exists.
 - Timestamps should be interpreted in their explicit timezone and normalized to UTC for analytical storage.

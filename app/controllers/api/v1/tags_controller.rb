@@ -3,7 +3,20 @@
 module Api
   module V1
     class TagsController < ApplicationController
+      include ApiTokenAuthenticatable
+
       before_action :set_default_response_format
+
+      def index
+        authenticate_editorial_api_token!
+        return if performed?
+
+        tags = Tag.order(:name)
+        render json: {
+          data: tags.map { |tag| { name: tag.name, entries_count: tag.taggings_count } },
+          meta: { count: tags.length }
+        }
+      end
 
       def popular
         entries = Entry.where(total_count: 1..).a_day_ago.order(total_count: :desc).limit(50)

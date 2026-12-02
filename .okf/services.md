@@ -8,6 +8,7 @@ tags:
   - business-logic
   - service-object
   - aggregation
+timestamp: 2026-12-02T00:00:00Z
 ---
 
 # Services

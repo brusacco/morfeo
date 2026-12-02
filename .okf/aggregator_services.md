@@ -3,7 +3,7 @@ type: Architecture
 title: Aggregator Services
 description: Dashboard data aggregation services for all platform analytics
 tags: [services, aggregation, dashboards, performance]
-timestamp: 2026-09-26T00:00:00Z
+timestamp: 2026-12-02T00:00:00Z
 ---
 
 # Overview
