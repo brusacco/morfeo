@@ -56,9 +56,10 @@ docker-compose up
 
 Documentation is mandatory after every code or documentation change:
 
-1. Update the relevant `.okf` concept for models, routes, services, scheduled tasks, crawler behavior, caching, report generation, APIs, integrations, security, or configuration.
-2. Add a material change entry to [`../.okf/log.md`](../.okf/log.md) when it affects architecture, data contracts, workflows, security, or behavior.
-3. Start with [`../.okf/index.md`](../.okf/index.md), then use the relevant area:
+1. After every code change, update RDoc/YARD comments for affected classes, modules, constants, methods, parameters, return values, exceptions, and side effects. Run `ruby scripts/document_ruby_yard.rb` as the baseline pass and `bundle exec yardoc` or `rake documentation:generate` to verify and regenerate the YARD documentation under `doc/yard`.
+2. Update the relevant `.okf` concept for models, routes, services, scheduled tasks, crawler behavior, caching, report generation, APIs, integrations, security, or configuration.
+3. Add a material change entry to [`../.okf/log.md`](../.okf/log.md) when it affects architecture, data contracts, workflows, security, or behavior.
+4. Start with [`../.okf/index.md`](../.okf/index.md), then use the relevant area:
 
 - [Business rules](../.okf/business_rules/)
 - [Report infrastructure](../.okf/digital_reports/)
@@ -67,5 +68,5 @@ Documentation is mandatory after every code or documentation change:
 - [Caching strategy](../.okf/caching_strategy.md)
 - [PDF report generation](../.okf/pdf_report_generation.md)
 
-4. Quote every YAML frontmatter scalar that could contain YAML-significant text, especially `: `.
-5. Run `okf validate <bundle-dir>` immediately after frontmatter edits, then `okf lint <bundle-dir>` (normally `.okf`) before completing the task. Resolve every introduced warning.
+5. Quote every YAML frontmatter scalar that could contain YAML-significant text, especially `: `.
+6. Run `okf validate <bundle-dir>` immediately after frontmatter edits, then `okf lint <bundle-dir>` (normally `.okf`) before completing the task. Resolve every introduced warning.

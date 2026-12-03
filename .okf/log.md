@@ -2,6 +2,7 @@
 
 ## 2026-12-02
 
+- Made RDoc/YARD documentation after every code change mandatory for repository agents. Updated `.github/copilot-instructions.md` and the Development Guidelines concept to require YARD baseline generation and HTML verification before task completion.
 - Added YARD/RDoc baseline documentation across application, library, and configuration Ruby sources. Added YARD to development dependencies, `.yardopts`, `scripts/document_ruby_yard.rb`, and `rake documentation:{annotate,generate}` tasks. YARD now reports 100% documented for discovered files, modules, classes, constants, attributes, and methods; HTML is generated in `doc/yard`.
 - Fixed editorial social API issues found by the Moopio agent: bare `to` dates now include the full end day, unknown `/api/v1/*` routes return JSON 404, `/openapi.yaml` is served with YAML content, and page/profile/tag catalogs are available under `/api/v1/facebook_pages`, `/api/v1/x_profiles`, and `/api/v1/tags`.
 - Optimized Facebook and X catalog endpoints to avoid loading every social post and use 10-minute cached aggregate lookups. Paginated `/api/v1/tags` by `page` and `per_page`, with `count` and `total` metadata. This addresses catalog timeouts and host-wide DB load risk.

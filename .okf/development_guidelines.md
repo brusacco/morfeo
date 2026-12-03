@@ -71,12 +71,13 @@ Keep YARD tags next to public and protected methods when the signature or contra
 
 After every code or documentation change, before completing the task:
 
-1. Identify the relevant OKF concept for the affected model, route, service contract, scheduled task, crawler, cache, report, API, or integration.
-2. Update that concept with the new behavior, business rules, interfaces, response shapes, configuration, and operational implications.
-3. Quote every YAML frontmatter scalar that contains `: ` or another YAML-significant character. Do not rely on scalar parsing for titles, descriptions, names, sources, or log-related values.
-4. Add a concise material-change entry to `log.md` when the change affects architecture, data contracts, workflows, security, or behavior.
-5. Keep `copilot-instructions.md` concise and link to the relevant OKF concept instead of duplicating implementation details.
-6. Run `okf validate .okf` immediately after every frontmatter edit, then run `okf lint .okf` and resolve every warning introduced by the documentation update.
+1. Update RDoc/YARD documentation after every code change. Document affected classes, modules, constants, methods, parameters, return values, exceptions, and side effects. Run `ruby scripts/document_ruby_yard.rb` as the baseline pass and `bundle exec yardoc` or `rake documentation:generate` before completing the task.
+2. Identify the relevant OKF concept for the affected model, route, service contract, scheduled task, crawler, cache, report, API, or integration.
+3. Update that concept with the new behavior, business rules, interfaces, response shapes, configuration, and operational implications.
+4. Quote every YAML frontmatter scalar that contains `: ` or another YAML-significant character. Do not rely on scalar parsing for titles, descriptions, names, sources, or log-related values.
+5. Add a concise material-change entry to `log.md` when the change affects architecture, data contracts, workflows, security, or behavior.
+6. Keep `copilot-instructions.md` concise and link to the relevant OKF concept instead of duplicating implementation details.
+7. Run `okf validate .okf` immediately after every frontmatter edit, then run `okf lint .okf` and resolve every warning introduced by the documentation update.
 
 Documentation synchronization is not optional. A change is not complete until the relevant OKF content and `log.md` entry are updated and the bundle passes lint.
 
