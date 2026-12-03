@@ -424,9 +424,10 @@ class TwitterPost < ApplicationRecord
     when Hash
       payload
     when String
-      normalized_payload = payload.gsub(/\\u\{([0-9a-fA-F]+)\}/) do
-        [Regexp.last_match(1).to_i(16)].pack('U')
-      end
+      normalized_payload =
+        payload.gsub(/\\u\{([0-9a-fA-F]+)\}/) do
+          [Regexp.last_match(1).to_i(16)].pack('U')
+        end
 
       if normalized_payload.include?('=>')
         JSON.parse(normalized_payload.gsub('=>', ':'))

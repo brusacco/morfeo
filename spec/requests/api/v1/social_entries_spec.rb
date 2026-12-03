@@ -254,7 +254,10 @@ RSpec.describe 'Api::V1 social entries', type: :request do
       quote_count: 14
     )
 
-    get '/api/v1/x_entries', params: { per_page: 100 }, headers: { 'Authorization' => 'Bearer test-editorial-token' }, as: :json
+    get '/api/v1/x_entries',
+        params: { per_page: 100 },
+        headers: { 'Authorization' => 'Bearer test-editorial-token' },
+        as: :json
 
     expect(response).to have_http_status(:ok)
     row = JSON.parse(response.body)['data'].find { |item| item['id'] == post.id }
