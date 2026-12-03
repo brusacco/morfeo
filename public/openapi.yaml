@@ -68,6 +68,74 @@ components:
         per_page: { type: integer, minimum: 1, maximum: 100 }
         count: { type: integer }
         total: { type: integer }
+    CompactFacebookPage:
+      type: object
+      required: [id, uid, name, username, followers]
+      properties:
+        id: { type: integer }
+        uid: { type: string }
+        name: { type: string, nullable: true }
+        username: { type: string, nullable: true }
+        followers: { type: integer, nullable: true }
+    CompactXProfile:
+      type: object
+      required: [id, uid, name, username, followers, verified]
+      properties:
+        id: { type: integer }
+        uid: { type: string }
+        name: { type: string, nullable: true }
+        username: { type: string, nullable: true }
+        followers: { type: integer, nullable: true }
+        verified: { type: boolean, nullable: true }
+    XStats:
+      type: object
+      required: [favorites, retweets, replies, quotes, views, bookmarks, interactions]
+      properties:
+        favorites: { type: integer, nullable: true }
+        retweets: { type: integer, nullable: true }
+        replies: { type: integer, nullable: true }
+        quotes: { type: integer, nullable: true }
+        views: { type: integer, nullable: true }
+        bookmarks: { type: integer, nullable: true }
+        interactions: { type: integer }
+    FacebookEntryListItem:
+      type: object
+      required: [id, facebook_post_id, posted_at, fetched_at, message, permalink_url, attachment, stats, sentiment, tags, page, linked_entry]
+      properties:
+        id: { type: integer }
+        facebook_post_id: { type: string }
+        posted_at: { type: string, format: date-time, nullable: true }
+        fetched_at: { type: string, format: date-time, nullable: true }
+        message: { type: string, nullable: true }
+        permalink_url: { type: string, nullable: true }
+        attachment:
+          type: object
+          description: Compact attachment metadata. The raw attachment mirror is omitted from listings and returned by show.
+        stats: { type: object }
+        sentiment: { type: object }
+        tags: { type: array, items: { type: object } }
+        page: { $ref: "#/components/schemas/CompactFacebookPage" }
+        linked_entry:
+          type: object
+          nullable: true
+          description: Complete linked editorial entry object when present.
+    XEntryListItem:
+      type: object
+      required: [id, tweet_id, posted_at, fetched_at, text, permalink_url, stats, tags, profile, linked_entry]
+      properties:
+        id: { type: integer }
+        tweet_id: { type: string }
+        posted_at: { type: string, format: date-time, nullable: true }
+        fetched_at: { type: string, format: date-time, nullable: true }
+        text: { type: string, nullable: true }
+        permalink_url: { type: string, nullable: true }
+        stats: { $ref: "#/components/schemas/XStats" }
+        tags: { type: array, items: { type: object } }
+        profile: { $ref: "#/components/schemas/CompactXProfile" }
+        linked_entry:
+          type: object
+          nullable: true
+          description: Complete linked editorial entry object when present.
 paths:
   /api/v1/entries/search:
     get:
@@ -212,7 +280,19 @@ paths:
             default: 25
       responses:
         "200":
-          description: OK
+          description: Compact Facebook entry listing; payload, attributes, page.site and attachment.raw are omitted.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/FacebookEntryListItem"
+                  meta:
+                    type: object
         "401":
           description: Missing or invalid editorial API token
         "422":
@@ -233,7 +313,21 @@ paths:
             type: integer
       responses:
         "200":
-          description: OK
+          description: Complete Facebook entry, including payload, attributes and attachments_raw.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    allOf:
+                      - $ref: "#/components/schemas/FacebookEntryListItem"
+                      - type: object
+                        required: [payload, attributes, attachment]
+                        properties:
+                          payload: { type: object, nullable: true }
+                          attributes: { type: object }
         "401":
           description: Missing or invalid editorial API token
         "404":
@@ -282,7 +376,19 @@ paths:
             default: 25
       responses:
         "200":
-          description: OK
+          description: Compact X/Twitter entry listing; payload and attributes are omitted.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/XEntryListItem"
+                  meta:
+                    type: object
         "401":
           description: Missing or invalid editorial API token
         "422":
@@ -303,7 +409,21 @@ paths:
             type: integer
       responses:
         "200":
-          description: OK
+          description: Complete X/Twitter entry, including payload and attributes.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    allOf:
+                      - $ref: "#/components/schemas/XEntryListItem"
+                      - type: object
+                        required: [payload, attributes]
+                        properties:
+                          payload: { type: object, nullable: true }
+                          attributes: { type: object }
         "401":
           description: Missing or invalid editorial API token
         "404":

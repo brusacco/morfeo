@@ -76,3 +76,7 @@ yarn-debug.log*
 !/public/images/instagram/.gitkeep
 
 /config/master.key
+
+# Generated YARD documentation and cache
+/doc/yard/
+/.yardoc/

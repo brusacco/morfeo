@@ -198,4 +198,114 @@ RSpec.describe 'Api::V1 social entries', type: :request do
     expect(data[reported_zero.id]['stats']['views']).to eq(0)
     expect(data[reported_zero.id]['stats']['bookmarks']).to eq(0)
   end
+
+  it 'returns normalized X counters from attributes and payload in list stats' do
+    profile = TwitterProfile.create!(uid: 'profile-stats', name: 'Stats', username: 'stats')
+    post = TwitterPost.create!(
+      twitter_profile: profile,
+      tweet_id: 'normalized-stats',
+      posted_at: Time.zone.now,
+      text: 'Stats',
+      favorite_count: 11,
+      retweet_count: 12,
+      reply_count: 13,
+      quote_count: 14,
+      views_count: 15,
+      bookmark_count: 16,
+      payload: {
+        'legacy' => {
+          'favorite_count' => 11,
+          'retweet_count' => 12,
+          'reply_count' => 13,
+          'quote_count' => 14,
+          'bookmark_count' => 16
+        },
+        'views' => { 'count' => '15' }
+      }
+    )
+
+    get '/api/v1/x_entries', headers: { 'Authorization' => 'Bearer test-editorial-token' }, as: :json
+
+    stats = JSON.parse(response.body)['data'].find { |row| row['id'] == post.id }.fetch('stats')
+    expect(stats).to include(
+      'favorites' => 11,
+      'retweets' => 12,
+      'replies' => 13,
+      'quotes' => 14,
+      'views' => 15,
+      'bookmarks' => 16,
+      'interactions' => 50
+    )
+  end
+
+  it 'removes raw mirrors and site data from Facebook and X listings' do
+    site = Site.create!(name: 'Compact Site', url: 'https://compact.example.test')
+    page = Page.create!(site: site, uid: 'compact-page', name: 'Compact Page', username: 'compact', followers: 99)
+    facebook_entry = FacebookEntry.create!(
+      page: page,
+      facebook_post_id: 'compact-facebook',
+      posted_at: Time.zone.now,
+      message: 'Facebook compact',
+      attachments_raw: { 'raw' => 'kept-in-db' },
+      payload: { 'raw' => 'facebook-payload' }
+    )
+    profile = TwitterProfile.create!(
+      uid: 'compact-profile', name: 'Compact Profile', username: 'compact-profile', followers: 88,
+      verified: true, site: site
+    )
+    twitter_post = TwitterPost.create!(
+      twitter_profile: profile,
+      tweet_id: 'compact-x',
+      posted_at: Time.zone.now,
+      text: 'X compact',
+      payload: { 'raw' => 'x-payload', 'legacy' => {} }
+    )
+
+    headers = { 'Authorization' => 'Bearer test-editorial-token' }
+    get '/api/v1/facebook_entries', headers: headers, as: :json
+    facebook_row = JSON.parse(response.body)['data'].find { |row| row['id'] == facebook_entry.id }
+    expect(facebook_row).not_to have_key('payload')
+    expect(facebook_row).not_to have_key('attributes')
+    expect(facebook_row['attachment']).not_to have_key('raw')
+    expect(facebook_row['page'].keys).to contain_exactly('id', 'uid', 'name', 'username', 'followers')
+
+    get '/api/v1/x_entries', headers: headers, as: :json
+    x_row = JSON.parse(response.body)['data'].find { |row| row['id'] == twitter_post.id }
+    expect(x_row).not_to have_key('payload')
+    expect(x_row).not_to have_key('attributes')
+    expect(x_row['profile'].keys).to contain_exactly('id', 'uid', 'name', 'username', 'followers', 'verified')
+  end
+
+  it 'keeps complete raw mirrors available through Facebook and X show endpoints' do
+    site = Site.create!(name: 'Show Site', url: 'https://show.example.test')
+    page = Page.create!(site: site, uid: 'show-page', name: 'Show Page', username: 'show', followers: 50)
+    facebook_entry = FacebookEntry.create!(
+      page: page,
+      facebook_post_id: 'show-facebook',
+      posted_at: Time.zone.now,
+      message: 'Facebook show',
+      attachments_raw: { 'raw' => 'facebook-attachment' },
+      payload: { 'raw' => 'facebook-payload' }
+    )
+    profile = TwitterProfile.create!(uid: 'show-profile', name: 'Show Profile', username: 'show-profile', site: site)
+    twitter_post = TwitterPost.create!(
+      twitter_profile: profile,
+      tweet_id: 'show-x',
+      posted_at: Time.zone.now,
+      text: 'X show',
+      payload: { 'raw' => 'x-payload', 'legacy' => {} }
+    )
+
+    headers = { 'Authorization' => 'Bearer test-editorial-token' }
+    get "/api/v1/facebook_entries/#{facebook_entry.id}", headers: headers, as: :json
+    facebook_row = JSON.parse(response.body).fetch('data')
+    expect(facebook_row['payload']).to eq('raw' => 'facebook-payload')
+    expect(facebook_row['attributes']).to be_a(Hash)
+    expect(facebook_row['attachment']['raw']).to eq('raw' => 'facebook-attachment')
+
+    get "/api/v1/x_entries/#{twitter_post.id}", headers: headers, as: :json
+    x_row = JSON.parse(response.body).fetch('data')
+    expect(x_row['payload']).to eq('raw' => 'x-payload', 'legacy' => {})
+    expect(x_row['attributes']).to be_a(Hash)
+  end
 end

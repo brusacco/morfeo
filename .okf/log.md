@@ -1,5 +1,10 @@
 # Change Log
 
+## 2026-12-03
+
+- Compacted Facebook and X/Twitter social entry listings to reduce response size. Collections now omit `payload`, persisted `attributes`, Facebook `attachment.raw`, `page.site`, and `profile.site`; page/profile objects are reduced to consumer-stable fields while `linked_entry` remains the complete editorial join object. Show endpoints preserve complete payload, attributes, raw attachment data, and profile/page mirrors.
+- Normalized X/Twitter `stats` counters from provider payload or persisted attributes, preserving `null` for omitted provider metrics and `0` for explicit zero values. Updated request regressions and OpenAPI schemas for compact listings and complete show responses.
+
 ## 2026-12-02
 
 - Made RDoc/YARD documentation after every code change mandatory for repository agents. Updated `.github/copilot-instructions.md` and the Development Guidelines concept to require YARD baseline generation and HTML verification before task completion.

@@ -50,7 +50,7 @@ The API is route-oriented and does not expose generic CRUD resources for topics,
 - `GET /api/v1/facebook_entries/:id` - Show a Facebook post
 
 Supported query parameters: `page_uid`, `tag`, `from`, `to`, `page`, and `per_page`.
-The response includes persisted entry attributes, raw `payload` and `attachments_raw`, attachment dimensions, all reaction/comment/share/view metrics, sentiment and controversy fields, tags, the complete Facebook page and its site, and the linked news entry when present.
+Collection responses are compact: they include stable post identifiers, text, dates, normalized attachment metadata, metrics, sentiment, tags, a compact page `{id, uid, name, username, followers}`, and the complete linked news entry. Collection responses omit `payload`, persisted `attributes`, `page.site`, and `attachment.raw`. Show responses include `payload`, persisted `attributes`, attachment `raw`, and the complete page/site mirror.
 
 ### X/Twitter entries
 
@@ -60,7 +60,7 @@ The response includes persisted entry attributes, raw `payload` and `attachments
 - `GET /api/v1/twitter_entries` - Compatible Twitter alias
 
 Supported query parameters: `profile_uid`, `tag`, `from`, `to`, `page`, and `per_page`.
-The response includes all persisted post attributes, raw `payload`, post metrics and interaction totals, tweet type flags, tags, the complete X/Twitter profile and its site, and the linked news entry when present.
+Collection responses are compact: they include stable post identifiers, text, dates, normalized provider metrics, tags, a compact profile `{id, uid, name, username, followers, verified}`, and the complete linked news entry. Collection responses omit `payload`, persisted `attributes`, and `profile.site`. Show responses include `payload`, persisted `attributes`, and the complete profile/site mirror. X/Twitter `stats` is normalized from provider payload or persisted counters: provider omissions are `null`, while an explicitly reported `0` remains `0`.
 
 ### Catalog endpoints
 

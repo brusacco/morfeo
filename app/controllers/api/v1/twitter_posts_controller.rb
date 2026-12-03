@@ -34,7 +34,7 @@ module Api
         posts = posts.limit(per_page).offset(offset)
         meta = pagination_meta(posts)
         meta[:total] = bounded_total if bounded_total
-        render json: { data: posts.map { |post| twitter_post_json(post) }, meta: meta }
+        render json: { data: posts.map { |post| twitter_post_json(post, compact: true) }, meta: meta }
       end
 
       # Performs show behavior.
@@ -138,8 +138,8 @@ module Api
       #
       # @param post [Object] argument supplied to the operation.
       # @return [Object] operation result.
-      def twitter_post_json(post)
-        {
+      def twitter_post_json(post, compact: false)
+        json = {
           id: post.id,
           tweet_id: post.tweet_id,
           permalink_url: post.permalink_url || post.tweet_url,
@@ -151,20 +151,33 @@ module Api
           type: post.post_type,
           is_retweet: post.is_retweet,
           is_quote: post.is_quote,
-          stats: {
-            favorites: post.favorite_count,
-            retweets: post.retweet_count,
-            replies: post.reply_count,
-            quotes: post.quote_count,
-            views: provider_metric(post.payload, %w[views count]),
-            bookmarks: provider_legacy_metric(post.payload, 'bookmark_count'),
-            interactions: post.total_interactions
-          },
-          payload: post.payload,
-          attributes: post.attributes,
+          stats: begin
+            normalized_metrics = post.normalized_metrics
+            normalized_metrics.merge(
+              interactions: normalized_metrics.values_at(:favorites, :retweets, :replies, :quotes).compact.sum
+            )
+          end,
           tags: post.tags.map(&:attributes),
-          profile: post.twitter_profile.attributes.merge(site: post.twitter_profile.site&.attributes),
+          profile: compact ? compact_twitter_profile(post.twitter_profile) : post.twitter_profile.attributes.merge(site: post.twitter_profile.site&.attributes),
           linked_entry: post.entry&.attributes
+        }
+        json[:payload] = post.payload unless compact
+        json[:attributes] = post.attributes unless compact
+        json
+      end
+
+      # Performs compact twitter profile behavior.
+      #
+      # @param profile [Object] argument supplied to the operation.
+      # @return [Object] operation result.
+      def compact_twitter_profile(profile)
+        {
+          id: profile.id,
+          uid: profile.uid,
+          name: profile.name,
+          username: profile.username,
+          followers: profile.followers,
+          verified: profile.verified
         }
       end
     end

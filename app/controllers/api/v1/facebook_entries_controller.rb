@@ -34,7 +34,7 @@ module Api
         entries = entries.limit(per_page).offset(offset)
         meta = pagination_meta(entries)
         meta[:total] = bounded_total if bounded_total
-        render json: { data: entries.map { |entry| facebook_entry_json(entry) }, meta: meta }
+        render json: { data: entries.map { |entry| facebook_entry_json(entry, compact: true) }, meta: meta }
       end
 
       # Performs show behavior.
@@ -104,8 +104,8 @@ module Api
       #
       # @param entry [Object] argument supplied to the operation.
       # @return [Object] operation result.
-      def facebook_entry_json(entry)
-        {
+      def facebook_entry_json(entry, compact: false)
+        json = {
           id: entry.id,
           facebook_post_id: entry.facebook_post_id,
           permalink_url: entry.permalink_url,
@@ -120,9 +120,10 @@ module Api
             target_url: entry.attachment_target_url,
             media_src: entry.attachment_media_src,
             media_width: entry.attachment_media_width,
-            media_height: entry.attachment_media_height,
-            raw: entry.attachments_raw
-          },
+            media_height: entry.attachment_media_height
+          }.tap do |attachment|
+            attachment[:raw] = entry.attachments_raw unless compact
+          end,
           stats: {
             reactions: entry.reactions_total_count,
             reactions_like: entry.reactions_like_count,
@@ -146,11 +147,26 @@ module Api
             controversy_index: entry.controversy_index,
             emotional_intensity: entry.emotional_intensity
           },
-          payload: entry.payload,
-          attributes: entry.attributes,
           tags: entry.tags.map(&:attributes),
-          page: entry.page.attributes.merge(site: entry.page.site&.attributes),
+          page: compact ? compact_facebook_page(entry.page) : entry.page.attributes.merge(site: entry.page.site&.attributes),
           linked_entry: entry.entry&.attributes
+        }
+        json[:payload] = entry.payload unless compact
+        json[:attributes] = entry.attributes unless compact
+        json
+      end
+
+      # Performs compact facebook page behavior.
+      #
+      # @param page [Object] argument supplied to the operation.
+      # @return [Object] operation result.
+      def compact_facebook_page(page)
+        {
+          id: page.id,
+          uid: page.uid,
+          name: page.name,
+          username: page.username,
+          followers: page.followers
         }
       end
     end

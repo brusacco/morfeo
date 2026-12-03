@@ -230,7 +230,7 @@ Do not assume that `count == per_page` means a complete dataset until the follow
 }
 ```
 
-The item payload uses the same post object shape as an element in `data` for collection calls.
+The collection item is compact. `show` responses at `/api/v1/facebook_entries/:id` and `/api/v1/x_entries/:id` additionally return provider/data mirrors.
 
 ## Facebook response object
 
@@ -290,13 +290,12 @@ Field groups:
 
 - `id`: Morfeo record ID used by `show`.
 - `facebook_post_id`: provider's external Facebook post ID.
-- `attachment`: normalized attachment fields plus raw attachment data.
+- `attachment`: normalized attachment fields. Collection responses omit `attachment.raw`; show responses include it.
 - `stats`: normalized engagement metrics.
 - `sentiment`: stored sentiment and controversy analysis.
-- `payload`: original provider payload when available.
-- `attributes`: complete persisted Facebook entry database attributes.
+- `payload` and `attributes`: omitted from collection responses; available in show responses as provider/data mirrors.
 - `tags`: complete persisted tag objects associated with the post.
-- `page`: complete persisted Facebook page fields plus `site` when available.
+- `page`: compact collection object `{id, uid, name, username, followers}`. Show responses may include the complete page and `site` mirror.
 - `linked_entry`: complete persisted Morfeo news entry when the post is linked, otherwise `null`.
 
 Treat `payload` and `attributes` as provider/data mirrors that may evolve. Prefer stable normalized fields (`id`, `facebook_post_id`, `posted_at`, `stats`, `page`) for application logic.
@@ -342,10 +341,10 @@ Field groups:
 - `permalink_url`: stored URL or URL derived from the profile username and tweet ID.
 - `type`: derived display category, for example `Tweet`, `Retweet`, `Quote`, `Video`, `Imagen`, or `Link`.
 - `stats.interactions`: sum of favorites, retweets, replies, and quotes.
-- `payload`: original provider payload when available.
-- `attributes`: complete persisted Twitter post database attributes.
+- `stats`: provider counters normalized to `null` when omitted and `0` only when explicitly reported as zero.
+- `payload` and `attributes`: omitted from collection responses; available in show responses as provider/data mirrors.
 - `tags`: complete persisted tag objects associated with the post.
-- `profile`: complete persisted X/Twitter profile fields plus `site` when available.
+- `profile`: compact collection object `{id, uid, name, username, followers, verified}`. Show responses may include the complete profile and `site` mirror.
 - `linked_entry`: complete persisted Morfeo news entry when the post is linked, otherwise `null`.
 
 View and bookmark fields may be unavailable or zero depending on provider data coverage. A zero value does not prove an observation; treat it as provider-reported or unknown according to the stored data and do not claim external reach without corroboration.

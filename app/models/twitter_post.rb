@@ -149,6 +149,22 @@ class TwitterPost < ApplicationRecord
     favorite_count + retweet_count + reply_count + quote_count
   end
 
+  # Returns normalized provider engagement metrics for API serialization.
+  #
+  # @return [Hash] normalized metric values; omitted provider counters are null.
+  def normalized_metrics
+    parsed_payload = parse_payload
+
+    {
+      favorites: normalized_legacy_metric(parsed_payload, 'favorite_count', favorite_count),
+      retweets: normalized_legacy_metric(parsed_payload, 'retweet_count', retweet_count),
+      replies: normalized_legacy_metric(parsed_payload, 'reply_count', reply_count),
+      quotes: normalized_legacy_metric(parsed_payload, 'quote_count', quote_count),
+      views: normalized_payload_metric(parsed_payload, views_count, %w[views count]),
+      bookmarks: normalized_legacy_metric(parsed_payload, 'bookmark_count', bookmark_count)
+    }
+  end
+
   # Performs words behavior.
   #
   # @return [Object] operation result.
@@ -350,6 +366,51 @@ class TwitterPost < ApplicationRecord
   end
 
   private
+
+  # Returns a legacy payload counter only when the provider supplied it.
+  # Performs normalized legacy metric behavior.
+  #
+  # @param parsed_payload [Object] argument supplied to the operation.
+  # @param key [Object] argument supplied to the operation.
+  # @param column_value [Object] argument supplied to the operation.
+  # @return [Object] operation result.
+  def normalized_legacy_metric(parsed_payload, key, column_value)
+    if parsed_payload.is_a?(Hash)
+      legacy = parsed_payload['legacy']
+      return strict_metric_integer(legacy[key]) if legacy.is_a?(Hash) && legacy.key?(key)
+
+      nil
+    elsif column_value.present? && column_value != 0
+      strict_metric_integer(column_value)
+    end
+  end
+
+  # Returns a nested payload counter only when the provider supplied it.
+  # Performs normalized payload metric behavior.
+  #
+  # @param parsed_payload [Object] argument supplied to the operation.
+  # @param column_value [Object] argument supplied to the operation.
+  # @param path [Object] argument supplied to the operation.
+  # @return [Object] operation result.
+  def normalized_payload_metric(parsed_payload, column_value, path)
+    if parsed_payload.is_a?(Hash)
+      return strict_metric_integer(parsed_payload.dig(*path)) if parsed_payload.dig(*path).present? || parsed_payload.dig(*path) == 0
+
+      nil
+    elsif column_value.present? && column_value != 0
+      strict_metric_integer(column_value)
+    end
+  end
+
+  # Performs strict metric integer behavior.
+  #
+  # @param value [Object] argument supplied to the operation.
+  # @return [Object] operation result.
+  def strict_metric_integer(value)
+    Integer(value)
+  rescue ArgumentError, TypeError
+    nil
+  end
 
   # Parse payload handling different formats
   # Performs parse payload behavior.
