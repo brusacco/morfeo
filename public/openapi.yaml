@@ -89,7 +89,8 @@ components:
         verified: { type: boolean, nullable: true }
     XStats:
       type: object
-      required: [favorites, retweets, replies, quotes, views, bookmarks, interactions]
+      required:
+        [favorites, retweets, replies, quotes, views, bookmarks, interactions]
       properties:
         favorites: { type: integer, nullable: true }
         retweets: { type: integer, nullable: true }
@@ -100,7 +101,21 @@ components:
         interactions: { type: integer }
     FacebookEntryListItem:
       type: object
-      required: [id, facebook_post_id, posted_at, fetched_at, message, permalink_url, attachment, stats, sentiment, tags, page, linked_entry]
+      required:
+        [
+          id,
+          facebook_post_id,
+          posted_at,
+          fetched_at,
+          message,
+          permalink_url,
+          attachment,
+          stats,
+          sentiment,
+          tags,
+          page,
+          linked_entry,
+        ]
       properties:
         id: { type: integer }
         facebook_post_id: { type: string }
@@ -121,7 +136,19 @@ components:
           description: Complete linked editorial entry object when present.
     XEntryListItem:
       type: object
-      required: [id, tweet_id, posted_at, fetched_at, text, permalink_url, stats, tags, profile, linked_entry]
+      required:
+        [
+          id,
+          tweet_id,
+          posted_at,
+          fetched_at,
+          text,
+          permalink_url,
+          stats,
+          tags,
+          profile,
+          linked_entry,
+        ]
       properties:
         id: { type: integer }
         tweet_id: { type: string }

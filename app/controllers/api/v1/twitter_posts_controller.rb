@@ -1,4 +1,5 @@
 # frozen_string_literal: true
+
 # File: Twitter Posts Controller
 #
 # Defines the twitter posts controller implementation.

@@ -1,4 +1,5 @@
 # frozen_string_literal: true
+
 # File: Twitter Post
 #
 # Defines the twitter post implementation.
@@ -394,7 +395,9 @@ class TwitterPost < ApplicationRecord
   # @return [Object] operation result.
   def normalized_payload_metric(parsed_payload, column_value, path)
     if parsed_payload.is_a?(Hash)
-      return strict_metric_integer(parsed_payload.dig(*path)) if parsed_payload.dig(*path).present? || parsed_payload.dig(*path) == 0
+      if parsed_payload.dig(*path).present? || parsed_payload.dig(*path) == 0
+        return strict_metric_integer(parsed_payload.dig(*path))
+      end
 
       nil
     elsif column_value.present? && column_value != 0

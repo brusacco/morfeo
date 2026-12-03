@@ -1,4 +1,5 @@
 # frozen_string_literal: true
+
 # File: Facebook Entries Controller
 #
 # Defines the facebook entries controller implementation.

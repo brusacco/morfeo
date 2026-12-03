@@ -226,7 +226,8 @@ RSpec.describe 'Api::V1 social entries', type: :request do
 
     get '/api/v1/x_entries', headers: { 'Authorization' => 'Bearer test-editorial-token' }, as: :json
 
-    stats = JSON.parse(response.body)['data'].find { |row| row['id'] == post.id }.fetch('stats')
+    stats = JSON.parse(response.body)['data'].find { |row| row['id'] == post.id }
+                .fetch('stats')
     expect(stats).to include(
       'favorites' => 11,
       'retweets' => 12,
@@ -250,8 +251,12 @@ RSpec.describe 'Api::V1 social entries', type: :request do
       payload: { 'raw' => 'facebook-payload' }
     )
     profile = TwitterProfile.create!(
-      uid: 'compact-profile', name: 'Compact Profile', username: 'compact-profile', followers: 88,
-      verified: true, site: site
+      uid: 'compact-profile',
+      name: 'Compact Profile',
+      username: 'compact-profile',
+      followers: 88,
+      verified: true,
+      site: site
     )
     twitter_post = TwitterPost.create!(
       twitter_profile: profile,
