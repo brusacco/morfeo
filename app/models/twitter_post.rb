@@ -424,15 +424,18 @@ class TwitterPost < ApplicationRecord
     when Hash
       payload
     when String
-      if payload.include?('=>')
-        # Ruby inspected hash string - convert to proper JSON first
-        json_string = payload.gsub('=>', ':')
-        JSON.parse(json_string)
+      normalized_payload = payload.gsub(/\\u\{([0-9a-fA-F]+)\}/) do
+        [Regexp.last_match(1).to_i(16)].pack('U')
+      end
+
+      if normalized_payload.include?('=>')
+        JSON.parse(normalized_payload.gsub('=>', ':'))
       else
-        # JSON string
-        JSON.parse(payload)
+        JSON.parse(normalized_payload)
       end
     end
+  rescue JSON::ParserError, EncodingError, ArgumentError
+    nil
   end
 
   # Extract image from Twitter card (link preview)

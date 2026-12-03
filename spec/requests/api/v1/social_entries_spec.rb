@@ -239,6 +239,28 @@ RSpec.describe 'Api::V1 social entries', type: :request do
     )
   end
 
+  it 'returns 200 for an X listing when a payload string contains an astral Unicode escape' do
+    profile = TwitterProfile.create!(uid: 'profile-astral', name: 'Astral', username: 'astral')
+    payload = '{"legacy":{"favorite_count":11,"retweet_count":12,"reply_count":13,"quote_count":14},"text":"\\u{1FAE9}"}'
+    post = TwitterPost.create!(
+      twitter_profile: profile,
+      tweet_id: 'astral-emoji',
+      posted_at: Time.zone.now,
+      text: 'Astral emoji 🫩',
+      payload: payload,
+      favorite_count: 11,
+      retweet_count: 12,
+      reply_count: 13,
+      quote_count: 14
+    )
+
+    get '/api/v1/x_entries', params: { per_page: 100 }, headers: { 'Authorization' => 'Bearer test-editorial-token' }, as: :json
+
+    expect(response).to have_http_status(:ok)
+    row = JSON.parse(response.body)['data'].find { |item| item['id'] == post.id }
+    expect(row).to include('stats' => include('favorites' => 11, 'retweets' => 12, 'replies' => 13, 'quotes' => 14))
+  end
+
   it 'removes raw mirrors and site data from Facebook and X listings' do
     site = Site.create!(name: 'Compact Site', url: 'https://compact.example.test')
     page = Page.create!(site: site, uid: 'compact-page', name: 'Compact Page', username: 'compact', followers: 99)
