@@ -1,5 +1,11 @@
 # frozen_string_literal: true
+# File: Aggregator Service
+#
+# Defines the aggregator service implementation.
+#
 
+# FacebookDashboardServices provides application behavior for this part of Morfeo.
+#
 module FacebookDashboardServices
   # Service for aggregating Facebook dashboard data
   # Handles data loading, caching, and calculations for Facebook topic dashboards
@@ -12,6 +18,12 @@ module FacebookDashboardServices
     # Cache expiration time for dashboard data
     CACHE_EXPIRATION = 30.minutes
 
+    # Performs initialize behavior.
+    #
+    # @param topic [Object] argument supplied to the operation.
+    # @param top_posts_limit: 20 [Object] argument supplied to the operation.
+    # @param days_range: DAYS_RANGE [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def initialize(topic:, top_posts_limit: 20, days_range: DAYS_RANGE)
       @topic = topic
       @top_posts_limit = top_posts_limit
@@ -24,6 +36,9 @@ module FacebookDashboardServices
       @facebook_data_cache = nil # Memoization
     end
 
+    # Performs call behavior.
+    #
+    # @return [Object] operation result.
     def call
       snapshot =
         fetch_cached_with_race_protection(cache_key, expires_in: CACHE_EXPIRATION) do
@@ -35,14 +50,23 @@ module FacebookDashboardServices
 
     private
 
+    # Performs cache key behavior.
+    #
+    # @return [Object] operation result.
     def cache_key
       "facebook_dashboard:v6:topic:#{@topic.id}:payload:#{cache_date_range}"
     end
 
+    # Performs cache date range behavior.
+    #
+    # @return [Object] operation result.
     def cache_date_range
       "#{@start_time.to_date.iso8601}:#{@end_time.to_date.iso8601}"
     end
 
+    # Performs build dashboard snapshot behavior.
+    #
+    # @return [Object] operation result.
     def build_dashboard_snapshot
       {
         facebook_data: facebook_data.except(:entries, :top_posts),
@@ -53,6 +77,10 @@ module FacebookDashboardServices
       }
     end
 
+    # Performs attach post relations behavior.
+    #
+    # @param snapshot [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def attach_post_relations(snapshot)
       posts = facebook_entries
 
@@ -60,10 +88,16 @@ module FacebookDashboardServices
     end
 
     # Memoized facebook data to avoid reloading entries multiple times
+    # Performs facebook data behavior.
+    #
+    # @return [Object] operation result.
     def facebook_data
       @facebook_data_cache ||= load_facebook_data
     end
 
+    # Performs facebook entries behavior.
+    #
+    # @return [Object] operation result.
     def facebook_entries
       @facebook_entries ||= FacebookEntry.for_topic(
         @topic,
@@ -73,6 +107,9 @@ module FacebookDashboardServices
       )
     end
 
+    # Performs load facebook data behavior.
+    #
+    # @return [Object] operation result.
     def load_facebook_data
       return empty_facebook_data if @tag_names.empty?
 
@@ -95,6 +132,10 @@ module FacebookDashboardServices
       }
     end
 
+    # Performs calculate chart data behavior.
+    #
+    # @param entries [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def calculate_chart_data(entries)
       {
         chart_posts: FacebookEntry.grouped_counts(entries),
@@ -102,6 +143,10 @@ module FacebookDashboardServices
       }
     end
 
+    # Performs calculate statistics behavior.
+    #
+    # @param entries [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def calculate_statistics(entries)
       total_posts, total_interactions, total_views = entries.except(:includes).reorder(nil).pluck(
         Arel.sql('COUNT(*)'),
@@ -123,12 +168,20 @@ module FacebookDashboardServices
     end
 
     # Use database ORDER BY for efficiency (single query)
+    # Performs top posts behavior.
+    #
+    # @param entries [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def top_posts(entries)
       entries.reorder(
         Arel.sql('(facebook_entries.reactions_total_count + facebook_entries.comments_count + facebook_entries.share_count) DESC')
       ).limit(@top_posts_limit)
     end
 
+    # Performs calculate text analysis behavior.
+    #
+    # @param entries [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def calculate_text_analysis(entries)
       FacebookEntry.text_occurrences(entries).merge(
         positive_words: parse_word_list(@topic.positive_words),
@@ -136,6 +189,10 @@ module FacebookDashboardServices
       )
     end
 
+    # Performs calculate tag data behavior.
+    #
+    # @param entries [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def calculate_tag_data(entries)
       tag_counts = entries.tag_counts_on(:tags).order(count: :desc).limit(20)
 
@@ -153,6 +210,9 @@ module FacebookDashboardServices
       }
     end
 
+    # Performs load pages data behavior.
+    #
+    # @return [Object] operation result.
     def load_pages_data
       entries = facebook_data[:entries]
       return empty_pages_data if entries.empty?
@@ -163,6 +223,10 @@ module FacebookDashboardServices
       pages_data.merge(site_data)
     end
 
+    # Performs calculate pages metrics behavior.
+    #
+    # @param entries [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def calculate_pages_metrics(entries)
       rows = entries.except(:includes).reorder(nil).left_joins(:page).group('pages.id', 'pages.name').pluck(
         Arel.sql('pages.id'),
@@ -188,6 +252,10 @@ module FacebookDashboardServices
       }
     end
 
+    # Performs calculate site metrics behavior.
+    #
+    # @param entries [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def calculate_site_metrics(entries)
       rows = entries.except(:includes).joins(page: :site).reorder(nil).group('sites.id', 'sites.name').pluck(
         Arel.sql('sites.id'),
@@ -207,6 +275,9 @@ module FacebookDashboardServices
       }
     end
 
+    # Performs load temporal intelligence behavior.
+    #
+    # @return [Object] operation result.
     def load_temporal_intelligence
       optimal_time = safe_call { @topic.facebook_optimal_publishing_time(start_time: @start_time, end_time: @end_time) }
       trend_velocity = safe_call do
@@ -246,6 +317,9 @@ module FacebookDashboardServices
       }
     end
 
+    # Performs load sentiment analysis behavior.
+    #
+    # @return [Object] operation result.
     def load_sentiment_analysis
       sentiment_summary =
         safe_call do
@@ -260,6 +334,10 @@ module FacebookDashboardServices
       result
     end
 
+    # Performs extract sentiment data behavior.
+    #
+    # @param sentiment_summary [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def extract_sentiment_data(sentiment_summary)
       return {} unless sentiment_summary
 
@@ -276,10 +354,17 @@ module FacebookDashboardServices
 
     # Helper methods
 
+    # Performs parse word list behavior.
+    #
+    # @param word_string [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def parse_word_list(word_string)
       word_string.present? ? word_string.split(',').map(&:strip) : []
     end
 
+    # Performs safe call behavior.
+    #
+    # @return [Object] operation result.
     def safe_call
       yield
     rescue StandardError => e
@@ -290,10 +375,16 @@ module FacebookDashboardServices
 
     # Default values for missing data
 
+    # Performs default velocity behavior.
+    #
+    # @return [Object] operation result.
     def default_velocity
       { velocity_percent: 0, direction: 'stable' }
     end
 
+    # Performs default sentiment trend behavior.
+    #
+    # @return [Object] operation result.
     def default_sentiment_trend
       {
         trend: 'stable',
@@ -304,6 +395,9 @@ module FacebookDashboardServices
       }
     end
 
+    # Performs empty facebook data behavior.
+    #
+    # @return [Object] operation result.
     def empty_facebook_data
       {
         tag_list: [],
@@ -326,6 +420,9 @@ module FacebookDashboardServices
       }
     end
 
+    # Performs empty pages data behavior.
+    #
+    # @return [Object] operation result.
     def empty_pages_data
       {
         pages_count: [],
@@ -339,6 +436,9 @@ module FacebookDashboardServices
     # ========================================
     # VIRAL CONTENT DETECTION
     # ========================================
+    # Performs detect viral content behavior.
+    #
+    # @return [Object] operation result.
     def detect_viral_content
       return [] if @tag_names.empty?
 
@@ -387,6 +487,10 @@ module FacebookDashboardServices
       end
     end
 
+    # Performs calculate median behavior.
+    #
+    # @param sorted_array [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def calculate_median(sorted_array)
       size = sorted_array.size
       if size.odd?

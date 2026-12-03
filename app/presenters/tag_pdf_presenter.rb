@@ -1,4 +1,8 @@
 # frozen_string_literal: true
+# File: Tag Pdf Presenter
+#
+# Defines the tag pdf presenter implementation.
+#
 
 # Presenter for Tag PDF generation
 # Encapsulates all view logic and calculations for tag PDF reports

@@ -1,4 +1,8 @@
 # frozen_string_literal: true
+# File: Charts Helper
+#
+# Defines the charts helper implementation.
+#
 
 # ChartsHelper
 #
@@ -51,6 +55,11 @@ module ChartsHelper
   # Renders a clickable column chart (alias for render_clickable_chart)
   #
   # @see #render_clickable_chart
+  # Performs render column chart behavior.
+  #
+  # @param data [Object] argument supplied to the operation.
+  # @param *options [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def render_column_chart(data, **options)
     render_clickable_chart(data, type: :column, **options)
   end

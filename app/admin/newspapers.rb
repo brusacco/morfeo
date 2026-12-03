@@ -1,3 +1,7 @@
+# File: Newspapers
+#
+# Defines the newspapers implementation.
+#
 ActiveAdmin.register Newspaper do
   menu parent: 'Entries Listing', label: 'Portadas'
   filter :date, label: 'Fecha'

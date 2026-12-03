@@ -1,5 +1,11 @@
 # frozen_string_literal: true
+# File: Tag Controller
+#
+# Defines the tag controller implementation.
+#
 
+# TagController provides application behavior for this part of Morfeo.
+#
 class TagController < ApplicationController
   include TagAuthorizable
 
@@ -18,6 +24,9 @@ class TagController < ApplicationController
                   { tag_id: c.params[:id], user_id: c.current_user.id, days_range: c.params[:days_range] }
                 }
 
+  # Performs entries data behavior.
+  #
+  # @return [Object] operation result.
   def entries_data
     tag_id = params[:tag_id]
     date_filter = params[:date]
@@ -62,11 +71,18 @@ class TagController < ApplicationController
            layout: false
   end
 
+  # Performs validate polarity behavior.
+  #
+  # @param polarity [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def validate_polarity(polarity)
     valid_polarities = %w[neutral positive negative 0 1 2]
     valid_polarities.include?(polarity) ? polarity : nil
   end
 
+  # Performs show behavior.
+  #
+  # @return [Object] operation result.
   def show
     # @tag is set by set_tag before_action
     # Authorization checked by authorize_tag_access!
@@ -148,6 +164,9 @@ class TagController < ApplicationController
     load_temporal_intelligence_data
   end
 
+  # Performs comments behavior.
+  #
+  # @return [Object] operation result.
   def comments
     # @tag is set by set_tag before_action
     # Authorization checked by authorize_tag_access!
@@ -163,6 +182,9 @@ class TagController < ApplicationController
     @tm = TextMood.new(language: 'es', normalize_score: true)
   end
 
+  # Performs report behavior.
+  #
+  # @return [Object] operation result.
   def report
     # @tag is set by set_tag before_action
     # Authorization checked by authorize_tag_access!
@@ -184,6 +206,9 @@ class TagController < ApplicationController
     render layout: false
   end
 
+  # Performs pdf behavior.
+  #
+  # @return [Object] operation result.
   def pdf
     # Get days_range from params, default to DAYS_RANGE if not provided or invalid
     @days_range = params[:days_range].presence&.to_i || DAYS_RANGE || 7
@@ -236,6 +261,9 @@ class TagController < ApplicationController
     render layout: false
   end
 
+  # Performs search behavior.
+  #
+  # @return [Object] operation result.
   def search
     query = params[:query].strip
     @tags = Tag.where('name LIKE?', "%#{query}%")
@@ -243,17 +271,29 @@ class TagController < ApplicationController
 
   private
 
+  # Performs set tag behavior.
+  #
+  # @return [Object] operation result.
   def set_tag
     @tag = Tag.find(params[:id])
   rescue ActiveRecord::RecordNotFound
     redirect_to root_path, alert: 'Tag no encontrado.'
   end
 
+  # Performs safe percentage behavior.
+  #
+  # @param numerator [Object] argument supplied to the operation.
+  # @param denominator [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def safe_percentage(numerator, denominator)
     denominator.positive? ? (Float(numerator) / denominator * 100).round(0) : 0
   end
 
   # Assignment methods for PDF data
+  # Performs assign tag data behavior.
+  #
+  # @param data [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def assign_tag_data(data)
     @tag_name = data[:tag_name]
     @entries = data[:entries]
@@ -277,20 +317,38 @@ class TagController < ApplicationController
 
     @entries = Struct.new(:relation, :by_site_count, :by_site_sum, :by_site_id, :total_sum) do
       # Delegate most methods to the original relation
+      # Performs method missing behavior.
+      #
+      # @param method [Object] argument supplied to the operation.
+      # @param ... [Object] argument supplied to the operation.
+      # @return [Object] operation result.
       def method_missing(method, ...)
         relation.send(method, ...)
       end
 
+      # Performs respond to missing? behavior.
+      #
+      # @param method [Object] argument supplied to the operation.
+      # @param include_private [Object] argument supplied to the operation.
+      # @return [Object] operation result.
       def respond_to_missing?(method, include_private = false)
         relation.respond_to?(method, include_private) || super
       end
 
       # Override group to return pre-calculated data
+      # Performs group behavior.
+      #
+      # @param column [Object] argument supplied to the operation.
+      # @return [Object] operation result.
       def group(column)
         TagController::GroupProxy.new(by_site_count, by_site_sum, by_site_id, column)
       end
 
       # Override sum to return pre-calculated total when called directly
+      # Performs sum behavior.
+      #
+      # @param field [Object] argument supplied to the operation.
+      # @return [Object] operation result.
       def sum(field = nil)
         if [:total_count, 'total_count'].include?(field)
           total_sum
@@ -301,6 +359,10 @@ class TagController < ApplicationController
     end.new(entries_original, by_site_count, by_site_sum, by_site_id, total_sum)
   end
 
+  # Performs assign chart data behavior.
+  #
+  # @param data [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def assign_chart_data(data)
     @chart_entries_counts = data[:chart_entries_counts]
     @chart_entries_sums = data[:chart_entries_sums]
@@ -325,18 +387,33 @@ class TagController < ApplicationController
     )
   end
 
+  # Performs create chart object behavior.
+  #
+  # @param count_data [Object] argument supplied to the operation.
+  # @param sum_data [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def create_chart_object(count_data, sum_data)
     Struct.new(:count_data, :sum_data) do
+      # Performs count behavior.
+      #
+      # @return [Object] operation result.
       def count(*)
         count_data
       end
 
+      # Performs sum behavior.
+      #
+      # @return [Object] operation result.
       def sum(*)
         sum_data
       end
     end.new(count_data, sum_data)
   end
 
+  # Performs assign percentages behavior.
+  #
+  # @param data [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def assign_percentages(data)
     @percentage_positives = data[:percentage_positives]
     @percentage_negatives = data[:percentage_negatives]
@@ -348,6 +425,10 @@ class TagController < ApplicationController
     @negatives = data[:negatives]
   end
 
+  # Performs assign tags and words behavior.
+  #
+  # @param data [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def assign_tags_and_words(data)
     @word_occurrences = data[:word_occurrences]
     @bigram_occurrences = data[:bigram_occurrences]
@@ -365,6 +446,13 @@ class TagController < ApplicationController
   class GroupProxy
     attr_reader :count_data, :sum_data, :id_data, :column
 
+    # Performs initialize behavior.
+    #
+    # @param count_data [Object] argument supplied to the operation.
+    # @param sum_data [Object] argument supplied to the operation.
+    # @param id_data [Object] argument supplied to the operation.
+    # @param column [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def initialize(count_data, sum_data, id_data, column)
       @count_data = count_data
       @sum_data = sum_data
@@ -372,15 +460,25 @@ class TagController < ApplicationController
       @column = column
     end
 
+    # Performs count behavior.
+    #
+    # @return [Object] operation result.
     def count(*)
       column == 'sites.id' ? id_data : count_data
     end
 
+    # Performs sum behavior.
+    #
+    # @param _field [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def sum(_field)
       sum_data
     end
   end
 
+  # Performs load temporal intelligence data behavior.
+  #
+  # @return [Object] operation result.
   def load_temporal_intelligence_data
     begin
       @temporal_summary = calculate_temporal_summary
@@ -439,6 +537,9 @@ class TagController < ApplicationController
     end
   end
 
+  # Performs calculate temporal summary behavior.
+  #
+  # @return [Object] operation result.
   def calculate_temporal_summary
     return if @entries.empty?
 
@@ -449,6 +550,9 @@ class TagController < ApplicationController
     }
   end
 
+  # Performs calculate optimal publishing time behavior.
+  #
+  # @return [Object] operation result.
   def calculate_optimal_publishing_time
     return if @entries.empty?
 
@@ -475,6 +579,9 @@ class TagController < ApplicationController
     best || time_stats.max_by { |s| s[:avg_engagement] }
   end
 
+  # Performs calculate trend velocity behavior.
+  #
+  # @return [Object] operation result.
   def calculate_trend_velocity
     recent_entries = @entries.where('published_at >= ?', 24.hours.ago)
     previous_entries = @entries.where('published_at >= ? AND published_at < ?', 48.hours.ago, 24.hours.ago)
@@ -518,6 +625,9 @@ class TagController < ApplicationController
     }
   end
 
+  # Performs calculate engagement velocity behavior.
+  #
+  # @return [Object] operation result.
   def calculate_engagement_velocity
     recent_entries = @entries.where('published_at >= ?', 24.hours.ago)
     previous_entries = @entries.where('published_at >= ? AND published_at < ?', 48.hours.ago, 24.hours.ago)
@@ -561,6 +671,9 @@ class TagController < ApplicationController
     }
   end
 
+  # Performs calculate content half life behavior.
+  #
+  # @return [Object] operation result.
   def calculate_content_half_life
     return if @entries.empty?
 
@@ -585,6 +698,9 @@ class TagController < ApplicationController
     }
   end
 
+  # Performs calculate peak hours behavior.
+  #
+  # @return [Object] operation result.
   def calculate_peak_hours
     return {} if @entries.empty?
 
@@ -599,6 +715,9 @@ class TagController < ApplicationController
     end
   end
 
+  # Performs calculate peak days behavior.
+  #
+  # @return [Object] operation result.
   def calculate_peak_days
     return {} if @entries.empty?
 
@@ -616,6 +735,9 @@ class TagController < ApplicationController
           .to_h
   end
 
+  # Performs calculate heatmap data behavior.
+  #
+  # @return [Object] operation result.
   def calculate_heatmap_data
     return [] if @entries.empty?
 

@@ -1,4 +1,8 @@
 # frozen_string_literal: true
+# File: Boot
+#
+# Defines the boot implementation.
+#
 
 ENV['BUNDLE_GEMFILE'] ||= File.expand_path('../Gemfile', __dir__)
 

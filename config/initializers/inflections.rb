@@ -1,4 +1,8 @@
 # frozen_string_literal: true
+# File: Inflections
+#
+# Defines the inflections implementation.
+#
 
 # Be sure to restart your server when you modify this file.
 

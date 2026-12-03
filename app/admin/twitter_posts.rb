@@ -1,4 +1,8 @@
 # frozen_string_literal: true
+# File: Twitter Posts
+#
+# Defines the twitter posts implementation.
+#
 
 ActiveAdmin.register TwitterPost do
   menu parent: 'Entries Listing', label: 'Twitter Posts'

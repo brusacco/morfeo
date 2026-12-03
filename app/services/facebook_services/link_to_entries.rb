@@ -1,5 +1,11 @@
 # frozen_string_literal: true
+# File: Link To Entries
+#
+# Defines the link to entries implementation.
+#
 
+# FacebookServices provides application behavior for this part of Morfeo.
+#
 module FacebookServices
   # Links FacebookEntries to Entries by matching URLs
   #
@@ -18,12 +24,21 @@ module FacebookServices
   #   end
   #
   class LinkToEntries < ApplicationService
+    # BATCH_SIZE stores configuration or implementation state.
+    #
     BATCH_SIZE = 1000
 
+    # Performs initialize behavior.
+    #
+    # @param scope: FacebookEntry.where(entry_id: nil) [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def initialize(scope: FacebookEntry.where(entry_id: nil))
       @scope = scope
     end
 
+    # Performs call behavior.
+    #
+    # @return [Object] operation result.
     def call
       linked_count = 0
       processed_count = 0
@@ -89,6 +104,9 @@ module FacebookServices
 
     # Build a hash of all Entry URLs with their variations for fast lookup
     # Returns: { "https://site.com/article" => entry_id, "http://site.com/article" => entry_id, ... }
+    # Performs build entry url map behavior.
+    #
+    # @return [Object] operation result.
     def build_entry_url_map
       map = {}
       Entry.select(:id, :url).find_each do |entry|
@@ -105,6 +123,11 @@ module FacebookServices
     end
 
     # Find entry ID in the pre-loaded map using URL variations
+    # Performs find entry id in map behavior.
+    #
+    # @param url [Object] argument supplied to the operation.
+    # @param map [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def find_entry_id_in_map(url, map)
       variations = normalize_url(url)
       variations.each do |variation|
@@ -116,6 +139,10 @@ module FacebookServices
 
     # Normalize URL to try different variations for matching
     # Same logic as FacebookEntry model method
+    # Performs normalize url behavior.
+    #
+    # @param url [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def normalize_url(url)
       return [] if url.blank?
 

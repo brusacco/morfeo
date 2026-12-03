@@ -1,4 +1,8 @@
 # frozen_string_literal: true
+# File: Pdf Helper
+#
+# Defines the pdf helper implementation.
+#
 
 # Helper methods for PDF generation
 # Provides utilities for formatting data in PDF reports
@@ -150,16 +154,27 @@ module PdfHelper
   end
 
   # Print-friendly color palette
+  # Performs pdf print colors behavior.
+  #
+  # @return [Object] operation result.
   def pdf_print_colors
     PdfColors::CHART_PALETTE
   end
   
   # Get primary color for report type
+  # Performs pdf primary color behavior.
+  #
+  # @param report_type [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def pdf_primary_color(report_type)
     PdfColors.primary_color(report_type)
   end
   
   # Get sentiment color
+  # Performs pdf sentiment color value behavior.
+  #
+  # @param sentiment [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def pdf_sentiment_color_value(sentiment)
     PdfColors.sentiment_color(sentiment)
   end

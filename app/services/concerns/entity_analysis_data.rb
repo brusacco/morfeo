@@ -1,4 +1,8 @@
 # frozen_string_literal: true
+# File: Entity Analysis Data
+#
+# Defines the entity analysis data implementation.
+#
 
 # Shared entity-analysis loader for the digital dashboard and PDF services.
 #
@@ -19,9 +23,17 @@
 # `build_entity_analysis` is pure (no caching) so the PDF service can call it
 # directly; the aggregator wraps it in `fetch_cached_with_race_protection`.
 module EntityAnalysisData
+  # MAX_ENTITIES stores configuration or implementation state.
+  #
   MAX_ENTITIES = 100
+  # MIN_MENTIONS stores configuration or implementation state.
+  #
   MIN_MENTIONS = 2
 
+  # Performs build entity analysis behavior.
+  #
+  # @param entries [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def build_entity_analysis(entries)
     return { entities: [], types: {} } if entries.nil? || entries.empty?
 
@@ -45,6 +57,10 @@ module EntityAnalysisData
 
   private
 
+  # Performs entity type breakdown behavior.
+  #
+  # @param entities [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def entity_type_breakdown(entities)
     entities.group_by { |e| e[:type] }
             .transform_values do |group|

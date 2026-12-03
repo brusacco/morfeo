@@ -1,8 +1,14 @@
 # frozen_string_literal: true
+# File: Update Profile
+#
+# Defines the update profile implementation.
+#
 
 require 'httparty'
 require 'json'
 
+# InstagramServices provides application behavior for this part of Morfeo.
+#
 module InstagramServices
   # Service to update an Instagram profile with fresh data from API
   # Called automatically by InstagramProfile model after create/update
@@ -11,11 +17,18 @@ module InstagramServices
 
     base_uri 'https://www.influencers.com.py/api/v1'
 
+    # Performs initialize behavior.
+    #
+    # @param username [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def initialize(username)
       @username = username
       @token = ENV['INFLUENCERS_TOKEN']
     end
 
+    # Performs call behavior.
+    #
+    # @return [Object] operation result.
     def call
       return handle_error('Missing INFLUENCERS_TOKEN') if @token.blank?
       return handle_error('Missing username') if @username.blank?
@@ -44,6 +57,10 @@ module InstagramServices
     private
 
     # Format API response data for ActiveRecord update
+    # Performs format profile data behavior.
+    #
+    # @param data [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def format_profile_data(data)
       {
         uid: data['uid'],

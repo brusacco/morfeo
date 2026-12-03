@@ -1,6 +1,18 @@
 # frozen_string_literal: true
+# File: Application Helper
+#
+# Defines the application helper implementation.
+#
 
+# ApplicationHelper provides application behavior for this part of Morfeo.
+#
 module ApplicationHelper
+  # Performs active link to behavior.
+  #
+  # @param name [Object] argument supplied to the operation.
+  # @param options [Object] argument supplied to the operation.
+  # @param html_options [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def active_link_to(name = nil, options = nil, html_options = {}, &)
     active_class = html_options[:active] || 'active aria-current="page"'
     html_options.delete(:active)
@@ -8,10 +20,18 @@ module ApplicationHelper
     link_to(name, options, html_options, &)
   end
 
+  # Performs clean title behavior.
+  #
+  # @param title [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def clean_title(title)
     title.split(' | ').first
   end
 
+  # Performs find max and min occurrences behavior.
+  #
+  # @param word_occurrences [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def find_max_and_min_occurrences(word_occurrences)
     # Check if the input list is empty
     return if word_occurrences.empty?
@@ -36,6 +56,12 @@ module ApplicationHelper
     }
   end
 
+  # Performs normalize to scale behavior.
+  #
+  # @param value [Object] argument supplied to the operation.
+  # @param max_value [Object] argument supplied to the operation.
+  # @param min_value [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def normalize_to_scale(value, max_value, min_value)
     # Ensure that max_value is greater than min_value to avoid division by zero
     # raise ArgumentError, 'max_value must be greater than min_value' if max_value <= min_value
@@ -47,6 +73,12 @@ module ApplicationHelper
     normalized.clamp(1, 10)
   end
 
+  # Performs word color behavior.
+  #
+  # @param good [Object] argument supplied to the operation.
+  # @param bad [Object] argument supplied to the operation.
+  # @param word [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def word_color(good, bad, word)
     if good&.include?(word)
       'green'
@@ -57,6 +89,12 @@ module ApplicationHelper
     end
   end
 
+  # Performs prepare word cloud data behavior.
+  #
+  # @param word_occurrences [Object] argument supplied to the operation.
+  # @param positive_words [Object] argument supplied to the operation.
+  # @param negative_words [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def prepare_word_cloud_data(word_occurrences, positive_words, negative_words)
     return [] if word_occurrences.blank?
 
@@ -72,6 +110,11 @@ module ApplicationHelper
     end
   end
 
+  # Performs safe percentage behavior.
+  #
+  # @param numerator [Object] argument supplied to the operation.
+  # @param denominator [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def safe_percentage(numerator, denominator)
     denominator.positive? ? (Float(numerator) / denominator * 100).round(0) : 0
   end

@@ -1,4 +1,8 @@
 # frozen_string_literal: true
+# File: Schedule
+#
+# Defines the schedule implementation.
+#
 
 set :environment, 'production'
 

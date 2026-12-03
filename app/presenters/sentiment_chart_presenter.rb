@@ -1,4 +1,8 @@
 # frozen_string_literal: true
+# File: Sentiment Chart Presenter
+#
+# Defines the sentiment chart presenter implementation.
+#
 
 # Presenter for sentiment trend charts
 # Encapsulates chart configuration and reduces complexity in views/partials
@@ -19,6 +23,10 @@ class SentimentChartPresenter
   # @option options [String] :controller_name Stimulus controller name (optional)
   # @option options [Integer] :topic_id Topic ID for data reloading (optional)
   # @option options [String] :url_path URL for AJAX data loading (optional)
+  # Performs initialize behavior.
+  #
+  # @param options [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def initialize(options)
     @title = options[:title]
     @icon = options[:icon]

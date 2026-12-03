@@ -1,5 +1,11 @@
 # frozen_string_literal: true
+# File: Aggregator Service
+#
+# Defines the aggregator service implementation.
+#
 
+# GeneralDashboardServices provides application behavior for this part of Morfeo.
+#
 module GeneralDashboardServices
   # Professional aggregation service for CEO-level reporting
   # Combines data from all sources: Digital Media, Facebook, Twitter
@@ -7,6 +13,12 @@ module GeneralDashboardServices
   class AggregatorService < ApplicationService
     attr_reader :topic, :start_date, :end_date
 
+    # Performs initialize behavior.
+    #
+    # @param topic [Object] argument supplied to the operation.
+    # @param start_date: DAYS_RANGE.days.ago.beginning_of_day [Object] argument supplied to the operation.
+    # @param end_date: Time.zone.now.end_of_day [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def initialize(topic:, start_date: DAYS_RANGE.days.ago.beginning_of_day, end_date: Time.zone.now.end_of_day)
       @topic = topic
       @start_date = start_date
@@ -14,6 +26,9 @@ module GeneralDashboardServices
       @tag_names = @topic.tags.pluck(:name) # Cache tag names to avoid multiple pluck calls
     end
 
+    # Performs call behavior.
+    #
+    # @return [Object] operation result.
     def call
       snapshot =
         fetch_cached_with_race_protection(cache_key, expires_in: 30.minutes) do
@@ -25,10 +40,16 @@ module GeneralDashboardServices
 
     private
 
+    # Performs cache key behavior.
+    #
+    # @return [Object] operation result.
     def cache_key
       "general_dashboard:v9:topic:#{topic.id}:payload:#{start_date.to_date.iso8601}:#{end_date.to_date.iso8601}"
     end
 
+    # Performs build dashboard snapshot behavior.
+    #
+    # @return [Object] operation result.
     def build_dashboard_snapshot
       {
         executive_summary: build_executive_summary,
@@ -43,6 +64,10 @@ module GeneralDashboardServices
       }
     end
 
+    # Performs attach content relations behavior.
+    #
+    # @param snapshot [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def attach_content_relations(snapshot)
       snapshot.merge(
         top_content: snapshot.fetch(:top_content).merge(
@@ -58,6 +83,9 @@ module GeneralDashboardServices
     # ========================================
     # EXECUTIVE SUMMARY
     # ========================================
+    # Performs build executive summary behavior.
+    #
+    # @return [Object] operation result.
     def build_executive_summary
       {
         total_mentions: total_mentions,
@@ -79,6 +107,9 @@ module GeneralDashboardServices
     # ========================================
     # CHANNEL PERFORMANCE
     # ========================================
+    # Performs build channel performance behavior.
+    #
+    # @return [Object] operation result.
     def build_channel_performance
       {
         digital: {
@@ -139,6 +170,9 @@ module GeneralDashboardServices
     # ========================================
     # TEMPORAL INTELLIGENCE (Lightweight version)
     # ========================================
+    # Performs build temporal intelligence lightweight behavior.
+    #
+    # @return [Object] operation result.
     def build_temporal_intelligence_lightweight
       {
         digital: nil, # Skip expensive calculations
@@ -154,6 +188,9 @@ module GeneralDashboardServices
       }
     end
 
+    # Performs calculate combined optimal time simple behavior.
+    #
+    # @return [Object] operation result.
     def calculate_combined_optimal_time_simple
       nil
     end
@@ -161,6 +198,9 @@ module GeneralDashboardServices
     # ========================================
     # SENTIMENT ANALYSIS
     # ========================================
+    # Performs build sentiment analysis behavior.
+    #
+    # @return [Object] operation result.
     def build_sentiment_analysis
       {
         overall: {
@@ -181,6 +221,9 @@ module GeneralDashboardServices
     # ========================================
     # REACH ANALYSIS
     # ========================================
+    # Performs build reach analysis behavior.
+    #
+    # @return [Object] operation result.
     def build_reach_analysis
       {
         total_reach: total_reach,
@@ -209,6 +252,9 @@ module GeneralDashboardServices
     # ========================================
     # COMPETITIVE ANALYSIS
     # ========================================
+    # Performs build competitive analysis behavior.
+    #
+    # @return [Object] operation result.
     def build_competitive_analysis
       {
         share_of_voice: share_of_voice,
@@ -234,6 +280,9 @@ module GeneralDashboardServices
     # ========================================
     # TOP CONTENT
     # ========================================
+    # Performs build top content snapshot behavior.
+    #
+    # @return [Object] operation result.
     def build_top_content_snapshot
       {
         trending_topics: trending_topics
@@ -243,6 +292,9 @@ module GeneralDashboardServices
     # ========================================
     # WORD ANALYSIS (Lightweight version)
     # ========================================
+    # Performs build word analysis lightweight behavior.
+    #
+    # @return [Object] operation result.
     def build_word_analysis_lightweight
       {
         top_words: [], # Skip expensive text processing
@@ -258,6 +310,9 @@ module GeneralDashboardServices
     # ========================================
     # RECOMMENDATIONS (AI-powered insights)
     # ========================================
+    # Performs build recommendations behavior.
+    #
+    # @return [Object] operation result.
     def build_recommendations
       {
         best_publishing_time: best_publishing_time_recommendation,
@@ -272,6 +327,9 @@ module GeneralDashboardServices
     # HELPER METHODS - DATA COLLECTION
     # ========================================
 
+    # Performs digital data behavior.
+    #
+    # @return [Object] operation result.
     def digital_data
       @digital_data ||=
         begin
@@ -299,6 +357,9 @@ module GeneralDashboardServices
         end
     end
 
+    # Performs facebook data behavior.
+    #
+    # @return [Object] operation result.
     def facebook_data
       @facebook_data ||=
         begin
@@ -341,6 +402,9 @@ module GeneralDashboardServices
         end
     end
 
+    # Performs twitter data behavior.
+    #
+    # @return [Object] operation result.
     def twitter_data
       @twitter_data ||=
         begin
@@ -391,6 +455,9 @@ module GeneralDashboardServices
         end
     end
 
+    # Performs instagram data behavior.
+    #
+    # @return [Object] operation result.
     def instagram_data
       @instagram_data ||=
         if @tag_names.empty?
@@ -420,22 +487,37 @@ module GeneralDashboardServices
         end
     end
 
+    # Performs total mentions behavior.
+    #
+    # @return [Object] operation result.
     def total_mentions
       digital_data[:count] + facebook_data[:count] + twitter_data[:count] + instagram_data[:count]
     end
 
+    # Performs total interactions behavior.
+    #
+    # @return [Object] operation result.
     def total_interactions
       digital_data[:interactions] + facebook_data[:interactions] + twitter_data[:interactions] + instagram_data[:interactions]
     end
 
+    # Performs reach channel interactions behavior.
+    #
+    # @return [Object] operation result.
     def reach_channel_interactions
       digital_data[:interactions] + facebook_data[:interactions] + twitter_data[:interactions]
     end
 
+    # Performs total reach behavior.
+    #
+    # @return [Object] operation result.
     def total_reach
       digital_data[:reach] + facebook_data[:reach] + twitter_data[:reach]
     end
 
+    # Performs reach estimated? behavior.
+    #
+    # @return [Object] operation result.
     def reach_estimated?
       [digital_data, facebook_data, twitter_data].any? { |data| data[:reach_estimated] }
     end
@@ -449,6 +531,9 @@ module GeneralDashboardServices
     # SENTIMENT CALCULATIONS
     # ========================================
 
+    # Performs average sentiment behavior.
+    #
+    # @return [Object] operation result.
     def average_sentiment
       # Weighted average across all channels
       digital_score = digital_sentiment[:average] * digital_data[:count]
@@ -461,6 +546,9 @@ module GeneralDashboardServices
       ((digital_score + facebook_score + twitter_score) / total).round(2)
     end
 
+    # Performs digital sentiment behavior.
+    #
+    # @return [Object] operation result.
     def digital_sentiment
       @digital_sentiment ||=
         begin
@@ -490,6 +578,9 @@ module GeneralDashboardServices
         end
     end
 
+    # Performs facebook sentiment behavior.
+    #
+    # @return [Object] operation result.
     def facebook_sentiment
       @facebook_sentiment ||=
         begin
@@ -505,31 +596,52 @@ module GeneralDashboardServices
         end
     end
 
+    # Performs twitter sentiment behavior.
+    #
+    # @return [Object] operation result.
     def twitter_sentiment
       # Twitter doesn't have sentiment yet, return neutral
       @twitter_sentiment ||= { average: 0, distribution: {} }
     end
 
+    # Performs instagram sentiment behavior.
+    #
+    # @return [Object] operation result.
     def instagram_sentiment
       @instagram_sentiment ||= { average: 0, distribution: {} }
     end
 
+    # Performs digital sentiment detail behavior.
+    #
+    # @return [Object] operation result.
     def digital_sentiment_detail
       digital_sentiment.merge(channel: 'digital')
     end
 
+    # Performs facebook sentiment detail behavior.
+    #
+    # @return [Object] operation result.
     def facebook_sentiment_detail
       facebook_sentiment.merge(channel: 'facebook')
     end
 
+    # Performs twitter sentiment detail behavior.
+    #
+    # @return [Object] operation result.
     def twitter_sentiment_detail
       twitter_sentiment.merge(channel: 'twitter')
     end
 
+    # Performs instagram sentiment detail behavior.
+    #
+    # @return [Object] operation result.
     def instagram_sentiment_detail
       instagram_sentiment.merge(channel: 'instagram')
     end
 
+    # Performs combined sentiment distribution behavior.
+    #
+    # @return [Object] operation result.
     def combined_sentiment_distribution
       dist = digital_sentiment[:distribution] || {}
       fb_dist = facebook_sentiment[:distribution] || {}
@@ -541,6 +653,9 @@ module GeneralDashboardServices
       }
     end
 
+    # Performs sentiment trend behavior.
+    #
+    # @return [Object] operation result.
     def sentiment_trend
       current_sentiment = average_sentiment
 
@@ -554,6 +669,9 @@ module GeneralDashboardServices
       }
     end
 
+    # Performs overall sentiment confidence behavior.
+    #
+    # @return [Object] operation result.
     def overall_sentiment_confidence
       # Based on sample size
       total = total_mentions
@@ -566,6 +684,9 @@ module GeneralDashboardServices
       end
     end
 
+    # Performs detect sentiment alerts behavior.
+    #
+    # @return [Object] operation result.
     def detect_sentiment_alerts
       alerts = []
 
@@ -607,12 +728,18 @@ module GeneralDashboardServices
     # COMPETITIVE & MARKET ANALYSIS
     # ========================================
 
+    # Performs share of voice behavior.
+    #
+    # @return [Object] operation result.
     def share_of_voice
       return 0 if all_topics_mentions.zero?
 
       (total_mentions.to_f / all_topics_mentions * 100).round(1)
     end
 
+    # Performs all topics mentions behavior.
+    #
+    # @return [Object] operation result.
     def all_topics_mentions
       @all_topics_mentions ||=
         begin
@@ -625,6 +752,9 @@ module GeneralDashboardServices
         end
     end
 
+    # Performs all topics interactions behavior.
+    #
+    # @return [Object] operation result.
     def all_topics_interactions
       @all_topics_interactions ||=
         begin
@@ -636,6 +766,9 @@ module GeneralDashboardServices
         end
     end
 
+    # Performs market position behavior.
+    #
+    # @return [Object] operation result.
     def market_position
       # PERFORMANCE FIX: Disabled expensive N+1 calculation
       # The original implementation created a new service instance for EVERY topic,
@@ -654,6 +787,9 @@ module GeneralDashboardServices
       }
     end
 
+    # Performs growth rate behavior.
+    #
+    # @return [Object] operation result.
     def growth_rate
       # Simplified growth calculation using trend velocities already calculated
       avg_trend = (digital_data[:trend] + facebook_data[:trend] + twitter_data[:trend] + instagram_data[:trend]) / 4.0
@@ -664,6 +800,9 @@ module GeneralDashboardServices
     # TEMPORAL INTELLIGENCE
     # ========================================
 
+    # Performs calculate combined optimal time behavior.
+    #
+    # @return [Object] operation result.
     def calculate_combined_optimal_time
       digital_optimal = topic.optimal_publishing_time
       facebook_optimal = topic.facebook_optimal_publishing_time(start_time: start_date, end_time: end_date)
@@ -676,6 +815,9 @@ module GeneralDashboardServices
       end
     end
 
+    # Performs combined peak hours behavior.
+    #
+    # @return [Object] operation result.
     def combined_peak_hours
       # Aggregate peak hours across all channels
       digital_peaks = topic.peak_publishing_times_by_hour
@@ -696,6 +838,9 @@ module GeneralDashboardServices
               .first(3).to_h
     end
 
+    # Performs combined peak days behavior.
+    #
+    # @return [Object] operation result.
     def combined_peak_days
       # Aggregate peak days across all channels
       digital_peaks = topic.peak_publishing_times_by_day
@@ -716,6 +861,9 @@ module GeneralDashboardServices
               .first(3).to_h
     end
 
+    # Performs overall trend velocity behavior.
+    #
+    # @return [Object] operation result.
     def overall_trend_velocity
       digital_trend =
         begin
@@ -759,6 +907,9 @@ module GeneralDashboardServices
       }
     end
 
+    # Performs overall engagement velocity behavior.
+    #
+    # @return [Object] operation result.
     def overall_engagement_velocity
       digital_eng =
         begin
@@ -806,6 +957,9 @@ module GeneralDashboardServices
     # CONTENT ANALYSIS
     # ========================================
 
+    # Performs top digital entries behavior.
+    #
+    # @return [Object] operation result.
     def top_digital_entries
       topic.report_entries(start_date, end_date)
            .order(total_count: :desc)
@@ -813,6 +967,9 @@ module GeneralDashboardServices
            .includes(:site) # Eager load to avoid N+1
     end
 
+    # Performs top facebook posts behavior.
+    #
+    # @return [Object] operation result.
     def top_facebook_posts
       return FacebookEntry.none if @tag_names.empty?
 
@@ -823,6 +980,9 @@ module GeneralDashboardServices
                    .includes(:page) # Eager load to avoid N+1
     end
 
+    # Performs top tweets behavior.
+    #
+    # @return [Object] operation result.
     def top_tweets
       return TwitterPost.none if @tag_names.empty?
 
@@ -833,6 +993,9 @@ module GeneralDashboardServices
                  .includes(:twitter_profile) # Eager load to avoid N+1
     end
 
+    # Performs top instagram posts behavior.
+    #
+    # @return [Object] operation result.
     def top_instagram_posts
       return InstagramPost.none if @tag_names.empty?
 
@@ -843,6 +1006,9 @@ module GeneralDashboardServices
                    .includes(:instagram_profile)
     end
 
+    # Performs identify viral content behavior.
+    #
+    # @return [Object] operation result.
     def identify_viral_content
       # Content with exceptionally high engagement
       {
@@ -853,6 +1019,9 @@ module GeneralDashboardServices
       }
     end
 
+    # Performs identify viral instagram behavior.
+    #
+    # @return [Object] operation result.
     def identify_viral_instagram
       return [] if instagram_data[:count].zero?
 
@@ -862,6 +1031,9 @@ module GeneralDashboardServices
       top_instagram_posts.select { |post| post.total_interactions > threshold }
     end
 
+    # Performs identify viral digital behavior.
+    #
+    # @return [Object] operation result.
     def identify_viral_digital
       return [] if digital_data[:count].zero?
 
@@ -871,6 +1043,9 @@ module GeneralDashboardServices
       top_digital_entries.select { |e| e.total_count > threshold }
     end
 
+    # Performs identify viral facebook behavior.
+    #
+    # @return [Object] operation result.
     def identify_viral_facebook
       return [] if facebook_data[:count].zero?
 
@@ -882,6 +1057,9 @@ module GeneralDashboardServices
       end
     end
 
+    # Performs identify viral twitter behavior.
+    #
+    # @return [Object] operation result.
     def identify_viral_twitter
       return [] if twitter_data[:count].zero?
 
@@ -891,19 +1069,31 @@ module GeneralDashboardServices
       top_tweets.select { |t| t.total_interactions > threshold }
     end
 
+    # Performs trending topics behavior.
+    #
+    # @return [Object] operation result.
     def trending_topics
       # Get tag distribution
       topic.tags.pluck(:name)
     end
 
+    # Performs combined word occurrences behavior.
+    #
+    # @return [Object] operation result.
     def combined_word_occurrences
       combined_text_occurrences[:word_occurrences]
     end
 
+    # Performs combined bigram occurrences behavior.
+    #
+    # @return [Object] operation result.
     def combined_bigram_occurrences
       combined_text_occurrences[:bigram_occurrences]
     end
 
+    # Performs combined text occurrences behavior.
+    #
+    # @return [Object] operation result.
     def combined_text_occurrences
       @combined_text_occurrences ||=
         begin
@@ -938,6 +1128,9 @@ module GeneralDashboardServices
         end
     end
 
+    # Performs trending terms behavior.
+    #
+    # @return [Object] operation result.
     def trending_terms
       # Words that appeared significantly more in recent period
       current_words = combined_word_occurrences.first(20).to_h
@@ -969,6 +1162,9 @@ module GeneralDashboardServices
     # RECOMMENDATIONS
     # ========================================
 
+    # Performs best publishing time recommendation behavior.
+    #
+    # @return [Object] operation result.
     def best_publishing_time_recommendation
       optimal = calculate_combined_optimal_time
       unless optimal
@@ -986,6 +1182,9 @@ module GeneralDashboardServices
       }
     end
 
+    # Performs best channel recommendation behavior.
+    #
+    # @return [Object] operation result.
     def best_channel_recommendation
       channels = build_channel_performance
       best = channels.max_by { |_key, data| data[:engagement_rate] || 0 }
@@ -996,6 +1195,9 @@ module GeneralDashboardServices
       }
     end
 
+    # Performs content suggestions behavior.
+    #
+    # @return [Object] operation result.
     def content_suggestions
       suggestions = []
 
@@ -1030,6 +1232,9 @@ module GeneralDashboardServices
       suggestions
     end
 
+    # Performs sentiment action items behavior.
+    #
+    # @return [Object] operation result.
     def sentiment_action_items
       actions = []
       alerts = detect_sentiment_alerts
@@ -1041,6 +1246,9 @@ module GeneralDashboardServices
       actions
     end
 
+    # Performs growth opportunities behavior.
+    #
+    # @return [Object] operation result.
     def growth_opportunities
       opportunities = []
 
@@ -1080,28 +1288,49 @@ module GeneralDashboardServices
     # UTILITY METHODS
     # ========================================
 
+    # Performs calculate trend behavior.
+    #
+    # @param current [Object] argument supplied to the operation.
+    # @param previous [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def calculate_trend(current, previous)
       return 0 if previous.zero?
 
       ((current - previous).to_f / previous * 100).round(1)
     end
 
+    # Performs calculate share behavior.
+    #
+    # @param part [Object] argument supplied to the operation.
+    # @param whole [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def calculate_share(part, whole)
       return 0 if whole.zero?
 
       (part.to_f / whole * 100).round(1)
     end
 
+    # Performs calculate engagement rate behavior.
+    #
+    # @param interactions [Object] argument supplied to the operation.
+    # @param reach [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def calculate_engagement_rate(interactions, reach)
       return 0 if reach.zero?
 
       (interactions.to_f / reach * 100).round(2)
     end
 
+    # Performs engagement rate behavior.
+    #
+    # @return [Object] operation result.
     def engagement_rate
       calculate_engagement_rate(reach_channel_interactions, total_reach)
     end
 
+    # Performs unique sources count behavior.
+    #
+    # @return [Object] operation result.
     def unique_sources_count
       # Optimized counting with DISTINCT at database level
       return 0 if @tag_names.empty?
@@ -1121,11 +1350,18 @@ module GeneralDashboardServices
       digital_sources + facebook_sources + twitter_sources
     end
 
+    # Performs geographic distribution behavior.
+    #
+    # @return [Object] operation result.
     def geographic_distribution
       # Placeholder - would need geographic data
       {}
     end
 
+    # Performs merge word occurrences behavior.
+    #
+    # @param word_arrays [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def merge_word_occurrences(word_arrays)
       combined = Hash.new(0)
       word_arrays.each do |words|

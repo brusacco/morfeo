@@ -1,13 +1,30 @@
 # frozen_string_literal: true
+# File: Process Posts
+#
+# Defines the process posts implementation.
+#
 
+# TwitterServices provides application behavior for this part of Morfeo.
+#
 module TwitterServices
+  # ProcessPosts provides application behavior for this part of Morfeo.
+  #
   class ProcessPosts < ApplicationService
+    # Performs initialize behavior.
+    #
+    # @param profile_uid [Object] argument supplied to the operation.
+    # @param stop_on_duplicates: true [Object] argument supplied to the operation.
+    # @param update_existing: false [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def initialize(profile_uid, stop_on_duplicates: true, update_existing: false)
       @profile_uid = profile_uid
       @stop_on_duplicates = stop_on_duplicates
       @update_existing = update_existing
     end
 
+    # Performs call behavior.
+    #
+    # @return [Object] operation result.
     def call
       profile = TwitterProfile.find_by!(uid: @profile_uid)
 
@@ -71,6 +88,10 @@ module TwitterServices
 
     private
 
+    # Performs extract tweets behavior.
+    #
+    # @param data [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def extract_tweets(data)
       timeline = data.dig('data', 'user', 'result', 'timeline', 'timeline', 'instructions') || []
       tweets = []
@@ -90,6 +111,12 @@ module TwitterServices
       tweets
     end
 
+    # Performs persist post behavior.
+    #
+    # @param profile [Object] argument supplied to the operation.
+    # @param tweet_data [Object] argument supplied to the operation.
+    # @param update_existing [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def persist_post(profile, tweet_data, update_existing = false)
       tweet_id = tweet_data['rest_id']
       return unless tweet_id
@@ -143,6 +170,10 @@ module TwitterServices
       nil
     end
 
+    # Performs link to entry behavior.
+    #
+    # @param twitter_post [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def link_to_entry(twitter_post)
       # Skip if already linked or no URL
       return if twitter_post.entry_id.present?
@@ -172,6 +203,10 @@ module TwitterServices
       Rails.logger.error("[TwitterServices::ProcessPosts] Error linking tweet #{twitter_post.tweet_id}: #{e.message}")
     end
 
+    # Performs tag post behavior.
+    #
+    # @param twitter_post [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def tag_post(twitter_post)
       result = TwitterServices::ExtractTags.call(twitter_post.id)
 
@@ -200,6 +235,10 @@ module TwitterServices
       Rails.logger.error("[TwitterServices::ProcessPosts] Error tagging tweet #{twitter_post.tweet_id}: #{e.message}")
     end
 
+    # Performs parse timestamp behavior.
+    #
+    # @param value [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def parse_timestamp(value)
       return if value.blank?
 
@@ -208,6 +247,10 @@ module TwitterServices
       nil
     end
 
+    # Performs extract source behavior.
+    #
+    # @param source_html [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def extract_source(source_html)
       return if source_html.blank?
 

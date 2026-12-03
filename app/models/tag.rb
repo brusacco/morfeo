@@ -1,5 +1,11 @@
 # frozen_string_literal: true
+# File: Tag
+#
+# Defines the tag implementation.
+#
 
+# Tag provides application behavior for this part of Morfeo.
+#
 class Tag < ApplicationRecord
   has_and_belongs_to_many :topics
   accepts_nested_attributes_for :topics
@@ -26,16 +32,25 @@ class Tag < ApplicationRecord
 
   attr_accessor :interactions
 
+  # Performs belongs to any topic? behavior.
+  #
+  # @return [Object] operation result.
   def belongs_to_any_topic?
     Topic.all.any? { |topic| topic.tag_ids.include?(id) }
   end
 
+  # Performs list entries test behavior.
+  #
+  # @return [Object] operation result.
   def list_entries_test
     filtered_entries = RecentEntry.tagged_with(name).order(published_at: :desc)
     RecentEntry.tagged_with('Honor Colorado').order(published_at: :desc)
     filtered_entries.joins(:site)
   end
 
+  # Performs list entries behavior.
+  #
+  # @return [Object] operation result.
   def list_entries
     cache_key = "tag_#{id}_list_entries_#{ENV['USE_DIRECT_ENTRY_TOPICS'] == 'true' ? 'v2' : 'v1'}"
     
@@ -64,6 +79,9 @@ class Tag < ApplicationRecord
     end
   end
 
+  # Performs title list entries behavior.
+  #
+  # @return [Object] operation result.
   def title_list_entries
     cache_key = "tag_#{id}_title_list_entries_#{ENV['USE_DIRECT_ENTRY_TOPICS'] == 'true' ? 'v2' : 'v1'}"
     
@@ -90,6 +108,11 @@ class Tag < ApplicationRecord
     end
   end
 
+  # Performs report entries behavior.
+  #
+  # @param start_date [Object] argument supplied to the operation.
+  # @param end_date [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def report_entries(start_date, end_date)
     if ENV['USE_DIRECT_ENTRY_TOPICS'] == 'true'
       entries.enabled
@@ -110,6 +133,11 @@ class Tag < ApplicationRecord
     end
   end
 
+  # Performs report title entries behavior.
+  #
+  # @param start_date [Object] argument supplied to the operation.
+  # @param end_date [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def report_title_entries(start_date, end_date)
     if ENV['USE_DIRECT_ENTRY_TOPICS'] == 'true'
       title_entries.enabled
@@ -132,6 +160,9 @@ class Tag < ApplicationRecord
 
   private
 
+  # Performs tag entries behavior.
+  #
+  # @return [Object] operation result.
   def tag_entries
     # Tag entries from last 60 days to match PDF report requirements
     Tags::TagEntriesJob.perform_later(id, 60.days.ago..Time.current)

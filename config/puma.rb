@@ -1,4 +1,8 @@
 # frozen_string_literal: true
+# File: Puma
+#
+# Defines the puma implementation.
+#
 
 require 'puma/daemon'
 

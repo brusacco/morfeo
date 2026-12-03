@@ -1,9 +1,20 @@
 # frozen_string_literal: true
+# File: Orchestrator
+#
+# Defines the orchestrator implementation.
+#
 
+# ProxyCrawlerServices provides application behavior for this part of Morfeo.
+#
 module ProxyCrawlerServices
   # Main orchestrator for proxy crawler
   # Manages proxy client lifecycle and coordinates site crawling
   class Orchestrator < ApplicationService
+    # Performs initialize behavior.
+    #
+    # @param site_ids: nil [Object] argument supplied to the operation.
+    # @param limit: nil [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def initialize(site_ids: nil, limit: nil)
       @site_ids = site_ids
       @limit = limit
@@ -16,6 +27,9 @@ module ProxyCrawlerServices
       }
     end
 
+    # Performs call behavior.
+    #
+    # @return [Object] operation result.
     def call
       sites = fetch_sites
       
@@ -59,6 +73,9 @@ module ProxyCrawlerServices
 
     private
 
+    # Performs fetch sites behavior.
+    #
+    # @return [Object] operation result.
     def fetch_sites
       sites = Site.enabled.where(is_js: true)
       sites = sites.where(id: @site_ids) if @site_ids.present?
@@ -67,6 +84,9 @@ module ProxyCrawlerServices
       sites
     end
 
+    # Performs initialize proxy client behavior.
+    #
+    # @return [Object] operation result.
     def initialize_proxy_client
       puts "\n🌐 Initializing proxy client (scrape.do)..."
       Rails.logger.info("Initializing proxy client")
@@ -82,12 +102,24 @@ module ProxyCrawlerServices
       nil
     end
 
+    # Performs process sites behavior.
+    #
+    # @param sites [Object] argument supplied to the operation.
+    # @param proxy_client [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def process_sites(sites, proxy_client)
       sites.each_with_index do |site, index|
         process_single_site(site, proxy_client, index + 1, sites.size)
       end
     end
 
+    # Performs process single site behavior.
+    #
+    # @param site [Object] argument supplied to the operation.
+    # @param proxy_client [Object] argument supplied to the operation.
+    # @param current [Object] argument supplied to the operation.
+    # @param total [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def process_single_site(site, proxy_client, current, total)
       puts ""
       puts "╔" + "═" * 78 + "╗"
@@ -112,6 +144,11 @@ module ProxyCrawlerServices
       @overall_stats[:sites_failed] += 1
     end
 
+    # Performs update overall stats behavior.
+    #
+    # @param site_stats [Object] argument supplied to the operation.
+    # @param success [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def update_overall_stats(site_stats, success:)
       if success
         @overall_stats[:sites_processed] += 1
@@ -124,6 +161,10 @@ module ProxyCrawlerServices
       @overall_stats[:total_failed_entries] += site_stats[:failed_entries] || 0
     end
 
+    # Performs log overall summary behavior.
+    #
+    # @param start_time [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def log_overall_summary(start_time)
       duration = Time.current - start_time
       
@@ -152,6 +193,10 @@ module ProxyCrawlerServices
       Rails.logger.info("=" * 80)
     end
 
+    # Performs format duration behavior.
+    #
+    # @param seconds [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def format_duration(seconds)
       minutes = (seconds / 60).to_i
       remaining_seconds = (seconds % 60).to_i

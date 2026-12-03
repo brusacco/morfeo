@@ -1,4 +1,8 @@
 # frozen_string_literal: true
+# File: Twitter Profiles
+#
+# Defines the twitter profiles implementation.
+#
 
 ActiveAdmin.register TwitterProfile do
   menu parent: 'Settings', label: 'Twitter Profiles'

@@ -1,4 +1,8 @@
 # frozen_string_literal: true
+# File: Pages
+#
+# Defines the pages implementation.
+#
 
 ActiveAdmin.register Page do
   menu parent: 'Settings', label: 'Facebook Profiles'

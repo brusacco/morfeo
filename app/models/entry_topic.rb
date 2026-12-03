@@ -1,5 +1,11 @@
 # frozen_string_literal: true
+# File: Entry Topic
+#
+# Defines the entry topic implementation.
+#
 
+# EntryTopic provides application behavior for this part of Morfeo.
+#
 class EntryTopic < ApplicationRecord
   belongs_to :entry
   belongs_to :topic

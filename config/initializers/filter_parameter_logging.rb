@@ -1,4 +1,8 @@
 # frozen_string_literal: true
+# File: Filter Parameter Logging
+#
+# Defines the filter parameter logging implementation.
+#
 
 # Be sure to restart your server when you modify this file.
 

@@ -1,4 +1,8 @@
 # frozen_string_literal: true
+# File: Instagram Profiles
+#
+# Defines the instagram profiles implementation.
+#
 
 ActiveAdmin.register InstagramProfile do
   menu parent: 'Settings', label: 'Instagram Profiles'

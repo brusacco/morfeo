@@ -1,7 +1,17 @@
 # frozen_string_literal: true
+# File: General Dashboard Helper
+#
+# Defines the general dashboard helper implementation.
+#
 
+# GeneralDashboardHelper provides application behavior for this part of Morfeo.
+#
 module GeneralDashboardHelper
   # Sentiment visualization helpers
+  # Performs sentiment emoji behavior.
+  #
+  # @param score [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def sentiment_emoji(score)
     case score
     when 50..Float::INFINITY
@@ -17,6 +27,10 @@ module GeneralDashboardHelper
     end
   end
 
+  # Performs sentiment score color behavior.
+  #
+  # @param score [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def sentiment_score_color(score)
     case score
     when 50..Float::INFINITY
@@ -32,6 +46,10 @@ module GeneralDashboardHelper
     end
   end
 
+  # Performs sentiment trend icon behavior.
+  #
+  # @param direction [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def sentiment_trend_icon(direction)
     case direction
     when 'up'
@@ -44,6 +62,10 @@ module GeneralDashboardHelper
   end
 
   # Chart data preparation
+  # Performs prepare sentiment pie data behavior.
+  #
+  # @param distribution [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def prepare_sentiment_pie_data(distribution)
     return {} unless distribution.is_a?(Hash)
 
@@ -65,6 +87,10 @@ module GeneralDashboardHelper
     data
   end
 
+  # Performs prepare reaction breakdown behavior.
+  #
+  # @param breakdown [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def prepare_reaction_breakdown(breakdown)
     return {} unless breakdown.is_a?(Hash)
 
@@ -80,6 +106,10 @@ module GeneralDashboardHelper
   end
 
   # Polarity helpers (reuse from existing helpers)
+  # Performs polarity percentages behavior.
+  #
+  # @param hash [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def polarity_percentages(hash)
     total = hash.values.sum
     return {} if total.zero?
@@ -98,6 +128,11 @@ module GeneralDashboardHelper
     result
   end
 
+  # Performs share of voice percentage behavior.
+  #
+  # @param part [Object] argument supplied to the operation.
+  # @param whole [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def share_of_voice_percentage(part, whole)
     return 0 if whole.nil? || whole.zero?
 
@@ -105,6 +140,10 @@ module GeneralDashboardHelper
   end
 
   # Data confidence indicators
+  # Performs data confidence badge behavior.
+  #
+  # @param confidence_level [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def data_confidence_badge(confidence_level)
     case confidence_level
     when 0.9..1.0
@@ -126,6 +165,10 @@ module GeneralDashboardHelper
     end
   end
 
+  # Performs metric confidence behavior.
+  #
+  # @param metric_name [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def metric_confidence(metric_name)
     case metric_name
     when :mentions then 1.0        # Direct counts - 100% accurate

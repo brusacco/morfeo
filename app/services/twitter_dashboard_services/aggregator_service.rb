@@ -1,5 +1,11 @@
 # frozen_string_literal: true
+# File: Aggregator Service
+#
+# Defines the aggregator service implementation.
+#
 
+# TwitterDashboardServices provides application behavior for this part of Morfeo.
+#
 module TwitterDashboardServices
   # Service for aggregating Twitter dashboard data
   # Handles data loading, caching, and calculations for Twitter topic dashboards
@@ -12,6 +18,12 @@ module TwitterDashboardServices
     # Cache expiration time for dashboard data
     CACHE_EXPIRATION = 30.minutes
 
+    # Performs initialize behavior.
+    #
+    # @param topic [Object] argument supplied to the operation.
+    # @param top_posts_limit: 20 [Object] argument supplied to the operation.
+    # @param days_range: DAYS_RANGE [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def initialize(topic:, top_posts_limit: 20, days_range: DAYS_RANGE)
       @topic = topic
       @top_posts_limit = top_posts_limit
@@ -24,6 +36,9 @@ module TwitterDashboardServices
       @twitter_data_cache = nil # Memoization
     end
 
+    # Performs call behavior.
+    #
+    # @return [Object] operation result.
     def call
       snapshot =
         fetch_cached_with_race_protection(cache_key, expires_in: CACHE_EXPIRATION) do
@@ -35,14 +50,23 @@ module TwitterDashboardServices
 
     private
 
+    # Performs cache key behavior.
+    #
+    # @return [Object] operation result.
     def cache_key
       "twitter_dashboard:v6:topic:#{@topic.id}:payload:#{cache_date_range}"
     end
 
+    # Performs cache date range behavior.
+    #
+    # @return [Object] operation result.
     def cache_date_range
       "#{@start_time.to_date.iso8601}:#{@end_time.to_date.iso8601}"
     end
 
+    # Performs build dashboard snapshot behavior.
+    #
+    # @return [Object] operation result.
     def build_dashboard_snapshot
       {
         twitter_data: twitter_data.except(:posts, :top_posts),
@@ -52,6 +76,10 @@ module TwitterDashboardServices
       }
     end
 
+    # Performs attach post relations behavior.
+    #
+    # @param snapshot [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def attach_post_relations(snapshot)
       posts = twitter_posts
 
@@ -59,10 +87,16 @@ module TwitterDashboardServices
     end
 
     # Memoized twitter data to avoid reloading posts multiple times
+    # Performs twitter data behavior.
+    #
+    # @return [Object] operation result.
     def twitter_data
       @twitter_data_cache ||= load_twitter_data
     end
 
+    # Performs twitter posts behavior.
+    #
+    # @return [Object] operation result.
     def twitter_posts
       @twitter_posts ||= TwitterPost.for_topic(
         @topic,
@@ -72,6 +106,9 @@ module TwitterDashboardServices
       )
     end
 
+    # Performs load twitter data behavior.
+    #
+    # @return [Object] operation result.
     def load_twitter_data
       return empty_twitter_data if @tag_names.empty?
 
@@ -94,6 +131,10 @@ module TwitterDashboardServices
       }
     end
 
+    # Performs calculate chart data behavior.
+    #
+    # @param posts [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def calculate_chart_data(posts)
       {
         chart_posts: TwitterPost.grouped_counts(posts),
@@ -101,6 +142,10 @@ module TwitterDashboardServices
       }
     end
 
+    # Performs calculate statistics behavior.
+    #
+    # @param posts [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def calculate_statistics(posts)
       total_posts, total_interactions, total_views = posts.except(:includes).reorder(nil).pluck(
         Arel.sql('COUNT(*)'),
@@ -122,12 +167,20 @@ module TwitterDashboardServices
     end
 
     # Use database ORDER BY for efficiency (single query)
+    # Performs top posts behavior.
+    #
+    # @param posts [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def top_posts(posts)
       posts.reorder(
         Arel.sql('(twitter_posts.favorite_count + twitter_posts.retweet_count + twitter_posts.reply_count + twitter_posts.quote_count) DESC')
       ).limit(@top_posts_limit)
     end
 
+    # Performs calculate text analysis behavior.
+    #
+    # @param posts [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def calculate_text_analysis(posts)
       TwitterPost.text_occurrences(posts).merge(
         positive_words: parse_word_list(@topic.positive_words),
@@ -135,6 +188,10 @@ module TwitterDashboardServices
       )
     end
 
+    # Performs calculate tag data behavior.
+    #
+    # @param posts [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def calculate_tag_data(posts)
       tag_counts = posts.tag_counts_on(:tags).order(count: :desc).limit(20)
 
@@ -152,6 +209,9 @@ module TwitterDashboardServices
       }
     end
 
+    # Performs load profiles data behavior.
+    #
+    # @return [Object] operation result.
     def load_profiles_data
       posts = twitter_data[:posts]
       return empty_profiles_data if posts.empty?
@@ -162,6 +222,10 @@ module TwitterDashboardServices
       profiles_data.merge(site_data)
     end
 
+    # Performs calculate profiles metrics behavior.
+    #
+    # @param posts [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def calculate_profiles_metrics(posts)
       rows = posts.except(:includes).reorder(nil).left_joins(:twitter_profile).group('twitter_profiles.id', 'twitter_profiles.name').pluck(
         Arel.sql('twitter_profiles.id'),
@@ -187,6 +251,10 @@ module TwitterDashboardServices
       }
     end
 
+    # Performs calculate site metrics behavior.
+    #
+    # @param posts [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def calculate_site_metrics(posts)
       rows = posts.except(:includes).joins(twitter_profile: :site).reorder(nil).group('sites.id', 'sites.name').pluck(
         Arel.sql('sites.id'),
@@ -206,6 +274,9 @@ module TwitterDashboardServices
       }
     end
 
+    # Performs load temporal intelligence behavior.
+    #
+    # @return [Object] operation result.
     def load_temporal_intelligence
       optimal_time = safe_call { @topic.twitter_optimal_publishing_time(start_time: @start_time, end_time: @end_time) }
       trend_velocity = safe_call do
@@ -247,10 +318,17 @@ module TwitterDashboardServices
 
     # Helper methods
 
+    # Performs parse word list behavior.
+    #
+    # @param word_string [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def parse_word_list(word_string)
       word_string.present? ? word_string.split(',').map(&:strip) : []
     end
 
+    # Performs safe call behavior.
+    #
+    # @return [Object] operation result.
     def safe_call
       yield
     rescue StandardError => e
@@ -261,10 +339,16 @@ module TwitterDashboardServices
 
     # Default values for missing data
 
+    # Performs default velocity behavior.
+    #
+    # @return [Object] operation result.
     def default_velocity
       { velocity_percent: 0, direction: 'stable' }
     end
 
+    # Performs empty twitter data behavior.
+    #
+    # @return [Object] operation result.
     def empty_twitter_data
       {
         tag_list: [],
@@ -287,6 +371,9 @@ module TwitterDashboardServices
       }
     end
 
+    # Performs empty profiles data behavior.
+    #
+    # @return [Object] operation result.
     def empty_profiles_data
       {
         profiles_count: [],
@@ -300,6 +387,9 @@ module TwitterDashboardServices
     # ========================================
     # VIRAL CONTENT DETECTION
     # ========================================
+    # Performs detect viral content behavior.
+    #
+    # @return [Object] operation result.
     def detect_viral_content
       return [] if @tag_names.empty?
 
@@ -349,6 +439,10 @@ module TwitterDashboardServices
       end
     end
 
+    # Performs calculate median behavior.
+    #
+    # @param sorted_array [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def calculate_median(sorted_array)
       size = sorted_array.size
       if size.odd?

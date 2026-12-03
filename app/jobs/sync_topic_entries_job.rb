@@ -1,8 +1,19 @@
 # frozen_string_literal: true
+# File: Sync Topic Entries Job
+#
+# Defines the sync topic entries job implementation.
+#
 
+# SyncTopicEntriesJob provides application behavior for this part of Morfeo.
+#
 class SyncTopicEntriesJob < ApplicationJob
   queue_as :default
 
+  # Performs perform behavior.
+  #
+  # @param topic_id [Object] argument supplied to the operation.
+  # @param days [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def perform(topic_id, days = 60)
     topic = Topic.find_by(id: topic_id)
     

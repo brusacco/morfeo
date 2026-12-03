@@ -1,5 +1,11 @@
 # frozen_string_literal: true
+# File: Persist Entities
+#
+# Defines the persist entities implementation.
+#
 
+# EntityExtractor provides application behavior for this part of Morfeo.
+#
 module EntityExtractor
   # Persists the entities detected in a piece of content.
   #
@@ -22,13 +28,23 @@ module EntityExtractor
   # On extraction failure nothing is persisted and the result is a failure —
   # callers (e.g. a Sidekiq worker) should retry, never mark as completed.
   class PersistEntities < ApplicationService
+    # MIN_CONFIDENCE stores configuration or implementation state.
+    #
     MIN_CONFIDENCE = 0.9
 
+    # Performs initialize behavior.
+    #
+    # @param text [Object] argument supplied to the operation.
+    # @param content [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def initialize(text:, content:)
       @text = text.to_s
       @content = content
     end
 
+    # Performs call behavior.
+    #
+    # @return [Object] operation result.
     def call
       extraction = EntityExtractor::ExtractEntities.call(text: @text)
       return handle_error(extraction.error) unless extraction.success?

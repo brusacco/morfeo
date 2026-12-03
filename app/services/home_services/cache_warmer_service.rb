@@ -1,11 +1,26 @@
 # frozen_string_literal: true
+# File: Cache Warmer Service
+#
+# Defines the cache warmer service implementation.
+#
 
+# HomeServices provides application behavior for this part of Morfeo.
+#
 module HomeServices
+  # CacheWarmerService provides application behavior for this part of Morfeo.
+  #
   class CacheWarmerService < ApplicationService
+    # Performs initialize behavior.
+    #
+    # @param days_range: DAYS_RANGE [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def initialize(days_range: DAYS_RANGE)
       @days_range = days_range
     end
 
+    # Performs call behavior.
+    #
+    # @return [Object] operation result.
     def call
       topic_id_sets.map do |topic_ids|
         started_at = Process.clock_gettime(Process::CLOCK_MONOTONIC)
@@ -29,6 +44,9 @@ module HomeServices
 
     private
 
+    # Performs topic id sets behavior.
+    #
+    # @return [Object] operation result.
     def topic_id_sets
       active_topic_ids_by_user = UserTopic.joins(:topic)
                                           .where(topics: { status: true })

@@ -1,4 +1,8 @@
 # frozen_string_literal: true
+# File: Entries
+#
+# Defines the entries implementation.
+#
 
 ActiveAdmin.register Entry do
   menu parent: 'Entries Listing', label: 'Digital Entries'

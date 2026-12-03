@@ -1,9 +1,21 @@
 # frozen_string_literal: true
+# File: Orchestrator
+#
+# Defines the orchestrator implementation.
+#
 
+# HeadlessCrawlerServices provides application behavior for this part of Morfeo.
+#
 module HeadlessCrawlerServices
   # Main orchestrator for headless crawler
   # Manages browser lifecycle and coordinates site crawling
   class Orchestrator < ApplicationService
+    # Performs initialize behavior.
+    #
+    # @param site_ids: nil [Object] argument supplied to the operation.
+    # @param limit: nil [Object] argument supplied to the operation.
+    # @param use_proxy: false [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def initialize(site_ids: nil, limit: nil, use_proxy: false)
       @site_ids = site_ids
       @limit = limit
@@ -17,6 +29,9 @@ module HeadlessCrawlerServices
       }
     end
 
+    # Performs call behavior.
+    #
+    # @return [Object] operation result.
     def call
       sites = fetch_sites
       
@@ -56,6 +71,9 @@ module HeadlessCrawlerServices
 
     private
 
+    # Performs fetch sites behavior.
+    #
+    # @return [Object] operation result.
     def fetch_sites
       sites = Site.enabled.where(is_js: true)
       sites = sites.where(id: @site_ids) if @site_ids.present?
@@ -64,6 +82,10 @@ module HeadlessCrawlerServices
       sites
     end
 
+    # Performs process sites behavior.
+    #
+    # @param sites [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def process_sites(sites)
       proxy_msg = @use_proxy ? " with scrape.do proxy" : ""
       puts "\n🌐 Initializing Chrome browser#{proxy_msg}..."
@@ -91,6 +113,13 @@ module HeadlessCrawlerServices
       raise
     end
 
+    # Performs process single site behavior.
+    #
+    # @param site [Object] argument supplied to the operation.
+    # @param driver [Object] argument supplied to the operation.
+    # @param current [Object] argument supplied to the operation.
+    # @param total [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def process_single_site(site, driver, current, total)
       puts ""
       puts "╔" + "═" * 78 + "╗"
@@ -115,6 +144,11 @@ module HeadlessCrawlerServices
       @overall_stats[:sites_failed] += 1
     end
 
+    # Performs update overall stats behavior.
+    #
+    # @param site_stats [Object] argument supplied to the operation.
+    # @param success [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def update_overall_stats(site_stats, success:)
       if success
         @overall_stats[:sites_processed] += 1
@@ -127,6 +161,10 @@ module HeadlessCrawlerServices
       @overall_stats[:total_failed_entries] += site_stats[:failed_entries] || 0
     end
 
+    # Performs log overall summary behavior.
+    #
+    # @param start_time [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def log_overall_summary(start_time)
       duration = Time.current - start_time
       
@@ -155,6 +193,10 @@ module HeadlessCrawlerServices
       Rails.logger.info("=" * 80)
     end
 
+    # Performs format duration behavior.
+    #
+    # @param seconds [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def format_duration(seconds)
       minutes = (seconds / 60).to_i
       remaining_seconds = (seconds % 60).to_i

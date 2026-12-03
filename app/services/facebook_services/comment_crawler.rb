@@ -1,19 +1,38 @@
 # frozen_string_literal: true
+# File: Comment Crawler
+#
+# Defines the comment crawler implementation.
+#
 
+# FacebookServices provides application behavior for this part of Morfeo.
+#
 module FacebookServices
+  # CommentCrawler provides application behavior for this part of Morfeo.
+  #
   class CommentCrawler < ApplicationService
     # Timeouts
     TIMEOUT_SECONDS = 30
+    # OPEN_TIMEOUT_SECONDS stores configuration or implementation state.
+    #
     OPEN_TIMEOUT_SECONDS = 10
 
     # Retry configuration
     MAX_RETRIES = 3
+    # INITIAL_RETRY_DELAY stores configuration or implementation state.
+    #
     INITIAL_RETRY_DELAY = 2 # seconds
 
+    # Performs initialize behavior.
+    #
+    # @param post_uid [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def initialize(post_uid)
       @post_uid = post_uid
     end
 
+    # Performs call behavior.
+    #
+    # @return [Object] operation result.
     def call
       response = api_call(@post_uid)
       if response['error']
@@ -24,6 +43,10 @@ module FacebookServices
       end
     end
 
+    # Performs api call behavior.
+    #
+    # @param post_uid [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def api_call(post_uid)
       api_url = 'https://graph.facebook.com/v8.0/'
       token = ENV.fetch('FACEBOOK_API_TOKEN') do

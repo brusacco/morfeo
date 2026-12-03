@@ -1,7 +1,13 @@
 # frozen_string_literal: true
+# File: Topic
+#
+# Defines the topic implementation.
+#
 
 require 'digest'
 
+# Topic provides application behavior for this part of Morfeo.
+#
 class Topic < ApplicationRecord
   has_paper_trail on: %i[create destroy update]
   has_many :topic_stat_dailies, dependent: :destroy
@@ -31,6 +37,9 @@ class Topic < ApplicationRecord
   # since the association is saved after the main record
   after_commit :queue_entry_sync, on: %i[create update]
 
+  # Performs queue entry sync behavior.
+  #
+  # @return [Object] operation result.
   def queue_entry_sync
     # Queue background job to avoid blocking admin UI
     # Syncs entries from last 60 days
@@ -44,24 +53,45 @@ class Topic < ApplicationRecord
 
   scope :active, -> { where(status: true) }
 
+  # Performs tag names behavior.
+  #
+  # @return [Object] operation result.
   def tag_names
     @tag_names ||= tags.map(&:name)
   end
 
+  # Performs default date range behavior.
+  #
+  # @return [Object] operation result.
   def default_date_range
     { gte: DAYS_RANGE.days.ago.beginning_of_day, lte: Date.today.end_of_day }
   end
 
+  # Performs entries matching tags behavior.
+  #
+  # @param scope [Object] argument supplied to the operation.
+  # @param context: :tags [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def entries_matching_tags(scope = Entry.all, context: :tags)
     scope.with_any_tag_ids(tags.select(:id), context: context)
   end
 
+  # Performs report entries behavior.
+  #
+  # @param start_date [Object] argument supplied to the operation.
+  # @param end_date [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def report_entries(start_date, end_date)
     entries_matching_tags(
       Entry.enabled.where(published_at: start_date.beginning_of_day..end_date.end_of_day)
     ).order(total_count: :desc).joins(:site)
   end
 
+  # Performs report title entries behavior.
+  #
+  # @param start_date [Object] argument supplied to the operation.
+  # @param end_date [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def report_title_entries(start_date, end_date)
     if ENV['USE_DIRECT_ENTRY_TOPICS'] == 'true'
       # NEW: Direct association
@@ -83,6 +113,9 @@ class Topic < ApplicationRecord
     end
   end
 
+  # Performs list entries behavior.
+  #
+  # @return [Object] operation result.
   def list_entries
     cache_key = "topic_#{id}_list_entries_v3"
 
@@ -91,12 +124,18 @@ class Topic < ApplicationRecord
     end
   end
 
+  # Performs list entries scope behavior.
+  #
+  # @return [Object] operation result.
   def list_entries_scope
     entries_matching_tags(
       Entry.enabled.where(published_at: default_date_range[:gte]..default_date_range[:lte])
     ).order(published_at: :desc).joins(:site).includes(:tags)
   end
 
+  # Performs all list entries behavior.
+  #
+  # @return [Object] operation result.
   def all_list_entries
     cache_key = "topic_#{id}_all_list_entries#{'_v2' if ENV['USE_DIRECT_ENTRY_TOPICS'] == 'true'}"
 
@@ -123,6 +162,9 @@ class Topic < ApplicationRecord
     end
   end
 
+  # Performs title list entries behavior.
+  #
+  # @return [Object] operation result.
   def title_list_entries
     cache_key = "topic_#{id}_title_list_entries#{'_v2' if ENV['USE_DIRECT_ENTRY_TOPICS'] == 'true'}"
 
@@ -142,6 +184,10 @@ class Topic < ApplicationRecord
     end
   end
 
+  # Performs chart entries behavior.
+  #
+  # @param date [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def chart_entries(date)
     cache_key = "topic_#{id}_chart_entries_#{date.to_date}#{'_v2' if ENV['USE_DIRECT_ENTRY_TOPICS'] == 'true'}"
 
@@ -165,6 +211,10 @@ class Topic < ApplicationRecord
     end
   end
 
+  # Performs title chart entries behavior.
+  #
+  # @param date [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def title_chart_entries(date)
     cache_key = "topic_#{id}_title_chart_entries_#{date.to_date}#{'_v2' if ENV['USE_DIRECT_ENTRY_TOPICS'] == 'true'}"
 
@@ -188,6 +238,9 @@ class Topic < ApplicationRecord
     end
   end
 
+  # Performs analytics topic entries behavior.
+  #
+  # @return [Object] operation result.
   def analytics_topic_entries
     entries_matching_tags(Entry.enabled.normal_range).order(total_count: :desc).limit(20)
   end
@@ -198,6 +251,9 @@ class Topic < ApplicationRecord
 
   # Peak Publishing Times Analysis
   # Returns hash with average engagement by hour of day
+  # Performs peak publishing times by hour behavior.
+  #
+  # @return [Object] operation result.
   def peak_publishing_times_by_hour
     Rails.cache.fetch("topic_#{id}_peak_times_hour", expires_in: 30.minutes) do
       temporal_hour_day_buckets.group_by { |bucket| bucket[:hour] }
@@ -211,6 +267,9 @@ class Topic < ApplicationRecord
   end
 
   # Returns hash with average engagement by day of week (0=Sunday, 6=Saturday)
+  # Performs peak publishing times by day behavior.
+  #
+  # @return [Object] operation result.
   def peak_publishing_times_by_day
     Rails.cache.fetch("topic_#{id}_peak_times_day", expires_in: 30.minutes) do
       temporal_hour_day_buckets.group_by { |bucket| bucket[:day_number] }
@@ -231,6 +290,9 @@ class Topic < ApplicationRecord
   end
 
   # Combined heatmap data: hour x day of week
+  # Performs engagement heatmap data behavior.
+  #
+  # @return [Object] operation result.
   def engagement_heatmap_data
     Rails.cache.fetch("topic_#{id}_engagement_heatmap", expires_in: 30.minutes) do
       temporal_hour_day_buckets.map do |bucket|
@@ -246,6 +308,9 @@ class Topic < ApplicationRecord
   end
 
   # Best time to publish (highest average engagement)
+  # Performs optimal publishing time behavior.
+  #
+  # @return [Object] operation result.
   def optimal_publishing_time
     Rails.cache.fetch("topic_#{id}_optimal_time", expires_in: 30.minutes) do
       heatmap = engagement_heatmap_data
@@ -263,6 +328,9 @@ class Topic < ApplicationRecord
 
   # Content Half-Life Analysis
   # Estimates how long content stays relevant based on engagement patterns
+  # Performs content half life behavior.
+  #
+  # @return [Object] operation result.
   def content_half_life
     Rails.cache.fetch("topic_#{id}_content_half_life", expires_in: 30.minutes) do
       recent_entries = list_entries.where('entries.published_at > ?', 30.days.ago)
@@ -309,6 +377,9 @@ class Topic < ApplicationRecord
 
   # Trend Velocity
   # Rate of change in mentions over time (positive = growing, negative = declining)
+  # Performs trend velocity behavior.
+  #
+  # @return [Object] operation result.
   def trend_velocity
     Rails.cache.fetch("topic_#{id}_trend_velocity", expires_in: 30.minutes) do
       recent_count = temporal_velocity_aggregates[:recent_count]
@@ -346,6 +417,9 @@ class Topic < ApplicationRecord
   end
 
   # Engagement Velocity (not just volume, but interaction rate)
+  # Performs engagement velocity behavior.
+  #
+  # @return [Object] operation result.
   def engagement_velocity
     Rails.cache.fetch("topic_#{id}_engagement_velocity", expires_in: 30.minutes) do
       recent_interactions = temporal_velocity_aggregates[:recent_interactions]
@@ -384,6 +458,9 @@ class Topic < ApplicationRecord
 
   # Engagement Decay Analysis
   # Shows how quickly engagement drops over time
+  # Performs engagement decay curve behavior.
+  #
+  # @return [Object] operation result.
   def engagement_decay_curve
     Rails.cache.fetch("topic_#{id}_decay_curve", expires_in: 30.minutes) do
       entries_with_data = list_entries.where('entries.published_at > ?', 7.days.ago).where('entries.total_count > 0')
@@ -412,6 +489,9 @@ class Topic < ApplicationRecord
   end
 
   # Peak Activity Hours (when most content is published)
+  # Performs publishing frequency by hour behavior.
+  #
+  # @return [Object] operation result.
   def publishing_frequency_by_hour
     Rails.cache.fetch("topic_#{id}_publishing_frequency", expires_in: 30.minutes) do
       hourly_frequency = temporal_entries.group('HOUR(entries.published_at)').count
@@ -421,6 +501,9 @@ class Topic < ApplicationRecord
   end
 
   # Temporal Summary - All temporal metrics in one call
+  # Performs temporal intelligence summary behavior.
+  #
+  # @return [Object] operation result.
   def temporal_intelligence_summary
     {
       optimal_time: optimal_publishing_time,
@@ -434,6 +517,9 @@ class Topic < ApplicationRecord
     }
   end
 
+  # Performs temporal hour day buckets behavior.
+  #
+  # @return [Object] operation result.
   def temporal_hour_day_buckets
     Rails.cache.fetch("topic_#{id}_temporal_hour_day_buckets", expires_in: 30.minutes) do
       temporal_entries.where('entries.total_count > 0')
@@ -455,6 +541,9 @@ class Topic < ApplicationRecord
     end
   end
 
+  # Performs temporal velocity aggregates behavior.
+  #
+  # @return [Object] operation result.
   def temporal_velocity_aggregates
     Rails.cache.fetch("topic_#{id}_temporal_velocity_aggregates", expires_in: 30.minutes) do
       now = Time.current
@@ -492,10 +581,16 @@ class Topic < ApplicationRecord
     end
   end
 
+  # Performs temporal day names behavior.
+  #
+  # @return [Object] operation result.
   def temporal_day_names
     %w[Domingo Lunes Martes Miércoles Jueves Viernes Sábado]
   end
 
+  # Performs temporal entries behavior.
+  #
+  # @return [Object] operation result.
   def temporal_entries
     list_entries.except(:joins, :includes, :order)
   end
@@ -506,6 +601,11 @@ class Topic < ApplicationRecord
   # FACEBOOK TEMPORAL INTELLIGENCE METHODS
   # ============================================
 
+  # Performs facebook peak publishing times by hour behavior.
+  #
+  # @param start_time: DAYS_RANGE.days.ago [Object] argument supplied to the operation.
+  # @param end_time: Time.zone.now [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def facebook_peak_publishing_times_by_hour(start_time: DAYS_RANGE.days.ago, end_time: Time.zone.now)
     Rails.cache.fetch(
       "topic_#{id}_fb_peak_times_hour_#{start_time.to_date}_#{end_time.to_date}",
@@ -532,6 +632,11 @@ class Topic < ApplicationRecord
     end
   end
 
+  # Performs facebook peak publishing times by day behavior.
+  #
+  # @param start_time: DAYS_RANGE.days.ago [Object] argument supplied to the operation.
+  # @param end_time: Time.zone.now [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def facebook_peak_publishing_times_by_day(start_time: DAYS_RANGE.days.ago, end_time: Time.zone.now)
     Rails.cache.fetch(
       "topic_#{id}_fb_peak_times_day_#{start_time.to_date}_#{end_time.to_date}",
@@ -564,6 +669,11 @@ class Topic < ApplicationRecord
     end
   end
 
+  # Performs facebook engagement heatmap data behavior.
+  #
+  # @param start_time: DAYS_RANGE.days.ago [Object] argument supplied to the operation.
+  # @param end_time: Time.zone.now [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def facebook_engagement_heatmap_data(start_time: DAYS_RANGE.days.ago, end_time: Time.zone.now)
     Rails.cache.fetch(
       "topic_#{id}_fb_engagement_heatmap_#{start_time.to_date}_#{end_time.to_date}",
@@ -605,6 +715,11 @@ class Topic < ApplicationRecord
     end
   end
 
+  # Performs facebook optimal publishing time behavior.
+  #
+  # @param start_time: DAYS_RANGE.days.ago [Object] argument supplied to the operation.
+  # @param end_time: Time.zone.now [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def facebook_optimal_publishing_time(start_time: DAYS_RANGE.days.ago, end_time: Time.zone.now)
     Rails.cache.fetch(
       "topic_#{id}_fb_optimal_time_#{start_time.to_date}_#{end_time.to_date}",
@@ -623,6 +738,11 @@ class Topic < ApplicationRecord
     end
   end
 
+  # Performs facebook trend velocity behavior.
+  #
+  # @param start_time: DAYS_RANGE.days.ago [Object] argument supplied to the operation.
+  # @param end_time: Time.zone.now [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def facebook_trend_velocity(start_time: DAYS_RANGE.days.ago, end_time: Time.zone.now)
     Rails.cache.fetch(
       "topic_#{id}_fb_trend_velocity_#{start_time.to_date}_#{end_time.to_date}",
@@ -668,6 +788,11 @@ class Topic < ApplicationRecord
     end
   end
 
+  # Performs facebook engagement velocity behavior.
+  #
+  # @param start_time: DAYS_RANGE.days.ago [Object] argument supplied to the operation.
+  # @param end_time: Time.zone.now [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def facebook_engagement_velocity(start_time: DAYS_RANGE.days.ago, end_time: Time.zone.now)
     Rails.cache.fetch(
       "topic_#{id}_fb_engagement_velocity_#{start_time.to_date}_#{end_time.to_date}",
@@ -713,6 +838,11 @@ class Topic < ApplicationRecord
     end
   end
 
+  # Performs facebook content half life behavior.
+  #
+  # @param start_time: DAYS_RANGE.days.ago [Object] argument supplied to the operation.
+  # @param end_time: Time.zone.now [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def facebook_content_half_life(start_time: DAYS_RANGE.days.ago, end_time: Time.zone.now)
     Rails.cache.fetch(
       "topic_#{id}_fb_content_half_life_#{start_time.to_date}_#{end_time.to_date}",
@@ -761,6 +891,11 @@ class Topic < ApplicationRecord
     end
   end
 
+  # Performs facebook temporal intelligence summary behavior.
+  #
+  # @param start_time: DAYS_RANGE.days.ago [Object] argument supplied to the operation.
+  # @param end_time: Time.zone.now [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def facebook_temporal_intelligence_summary(start_time: DAYS_RANGE.days.ago, end_time: Time.zone.now)
     {
       optimal_time: facebook_optimal_publishing_time(start_time: start_time, end_time: end_time),
@@ -782,6 +917,11 @@ class Topic < ApplicationRecord
   # TWITTER TEMPORAL INTELLIGENCE METHODS
   # ============================================
 
+  # Performs twitter peak publishing times by hour behavior.
+  #
+  # @param start_time: DAYS_RANGE.days.ago [Object] argument supplied to the operation.
+  # @param end_time: Time.zone.now [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def twitter_peak_publishing_times_by_hour(start_time: DAYS_RANGE.days.ago, end_time: Time.zone.now)
     Rails.cache.fetch(
       "topic_#{id}_tw_peak_times_hour_#{start_time.to_date}_#{end_time.to_date}",
@@ -808,6 +948,11 @@ class Topic < ApplicationRecord
     end
   end
 
+  # Performs twitter peak publishing times by day behavior.
+  #
+  # @param start_time: DAYS_RANGE.days.ago [Object] argument supplied to the operation.
+  # @param end_time: Time.zone.now [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def twitter_peak_publishing_times_by_day(start_time: DAYS_RANGE.days.ago, end_time: Time.zone.now)
     Rails.cache.fetch(
       "topic_#{id}_tw_peak_times_day_#{start_time.to_date}_#{end_time.to_date}",
@@ -840,6 +985,11 @@ class Topic < ApplicationRecord
     end
   end
 
+  # Performs twitter engagement heatmap data behavior.
+  #
+  # @param start_time: DAYS_RANGE.days.ago [Object] argument supplied to the operation.
+  # @param end_time: Time.zone.now [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def twitter_engagement_heatmap_data(start_time: DAYS_RANGE.days.ago, end_time: Time.zone.now)
     Rails.cache.fetch(
       "topic_#{id}_tw_engagement_heatmap_#{start_time.to_date}_#{end_time.to_date}",
@@ -881,6 +1031,11 @@ class Topic < ApplicationRecord
     end
   end
 
+  # Performs twitter optimal publishing time behavior.
+  #
+  # @param start_time: DAYS_RANGE.days.ago [Object] argument supplied to the operation.
+  # @param end_time: Time.zone.now [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def twitter_optimal_publishing_time(start_time: DAYS_RANGE.days.ago, end_time: Time.zone.now)
     Rails.cache.fetch(
       "topic_#{id}_tw_optimal_time_#{start_time.to_date}_#{end_time.to_date}",
@@ -899,6 +1054,11 @@ class Topic < ApplicationRecord
     end
   end
 
+  # Performs twitter trend velocity behavior.
+  #
+  # @param start_time: DAYS_RANGE.days.ago [Object] argument supplied to the operation.
+  # @param end_time: Time.zone.now [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def twitter_trend_velocity(start_time: DAYS_RANGE.days.ago, end_time: Time.zone.now)
     Rails.cache.fetch(
       "topic_#{id}_tw_trend_velocity_#{start_time.to_date}_#{end_time.to_date}",
@@ -944,6 +1104,11 @@ class Topic < ApplicationRecord
     end
   end
 
+  # Performs twitter engagement velocity behavior.
+  #
+  # @param start_time: DAYS_RANGE.days.ago [Object] argument supplied to the operation.
+  # @param end_time: Time.zone.now [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def twitter_engagement_velocity(start_time: DAYS_RANGE.days.ago, end_time: Time.zone.now)
     Rails.cache.fetch(
       "topic_#{id}_tw_engagement_velocity_#{start_time.to_date}_#{end_time.to_date}",
@@ -989,6 +1154,11 @@ class Topic < ApplicationRecord
     end
   end
 
+  # Performs twitter content half life behavior.
+  #
+  # @param start_time: DAYS_RANGE.days.ago [Object] argument supplied to the operation.
+  # @param end_time: Time.zone.now [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def twitter_content_half_life(start_time: DAYS_RANGE.days.ago, end_time: Time.zone.now)
     Rails.cache.fetch(
       "topic_#{id}_tw_content_half_life_#{start_time.to_date}_#{end_time.to_date}",
@@ -1037,6 +1207,11 @@ class Topic < ApplicationRecord
     end
   end
 
+  # Performs twitter temporal intelligence summary behavior.
+  #
+  # @param start_time: DAYS_RANGE.days.ago [Object] argument supplied to the operation.
+  # @param end_time: Time.zone.now [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def twitter_temporal_intelligence_summary(start_time: DAYS_RANGE.days.ago, end_time: Time.zone.now)
     {
       optimal_time: twitter_optimal_publishing_time(start_time: start_time, end_time: end_time),
@@ -1058,6 +1233,11 @@ class Topic < ApplicationRecord
   # INSTAGRAM TEMPORAL INTELLIGENCE METHODS
   # ============================================
 
+  # Performs instagram peak publishing times by hour behavior.
+  #
+  # @param start_time: DAYS_RANGE.days.ago [Object] argument supplied to the operation.
+  # @param end_time: Time.zone.now [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def instagram_peak_publishing_times_by_hour(start_time: DAYS_RANGE.days.ago, end_time: Time.zone.now)
     Rails.cache.fetch(
       "topic_#{id}_ig_peak_times_hour_#{start_time.to_date}_#{end_time.to_date}",
@@ -1084,6 +1264,11 @@ class Topic < ApplicationRecord
     end
   end
 
+  # Performs instagram peak publishing times by day behavior.
+  #
+  # @param start_time: DAYS_RANGE.days.ago [Object] argument supplied to the operation.
+  # @param end_time: Time.zone.now [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def instagram_peak_publishing_times_by_day(start_time: DAYS_RANGE.days.ago, end_time: Time.zone.now)
     Rails.cache.fetch(
       "topic_#{id}_ig_peak_times_day_#{start_time.to_date}_#{end_time.to_date}",
@@ -1116,6 +1301,11 @@ class Topic < ApplicationRecord
     end
   end
 
+  # Performs instagram engagement heatmap data behavior.
+  #
+  # @param start_time: DAYS_RANGE.days.ago [Object] argument supplied to the operation.
+  # @param end_time: Time.zone.now [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def instagram_engagement_heatmap_data(start_time: DAYS_RANGE.days.ago, end_time: Time.zone.now)
     Rails.cache.fetch(
       "topic_#{id}_ig_engagement_heatmap_#{start_time.to_date}_#{end_time.to_date}",
@@ -1157,6 +1347,11 @@ class Topic < ApplicationRecord
     end
   end
 
+  # Performs instagram optimal publishing time behavior.
+  #
+  # @param start_time: DAYS_RANGE.days.ago [Object] argument supplied to the operation.
+  # @param end_time: Time.zone.now [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def instagram_optimal_publishing_time(start_time: DAYS_RANGE.days.ago, end_time: Time.zone.now)
     Rails.cache.fetch(
       "topic_#{id}_ig_optimal_time_#{start_time.to_date}_#{end_time.to_date}",
@@ -1175,6 +1370,11 @@ class Topic < ApplicationRecord
     end
   end
 
+  # Performs instagram trend velocity behavior.
+  #
+  # @param start_time: DAYS_RANGE.days.ago [Object] argument supplied to the operation.
+  # @param end_time: Time.zone.now [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def instagram_trend_velocity(start_time: DAYS_RANGE.days.ago, end_time: Time.zone.now)
     Rails.cache.fetch(
       "topic_#{id}_ig_trend_velocity_#{start_time.to_date}_#{end_time.to_date}",
@@ -1220,6 +1420,11 @@ class Topic < ApplicationRecord
     end
   end
 
+  # Performs instagram engagement velocity behavior.
+  #
+  # @param start_time: DAYS_RANGE.days.ago [Object] argument supplied to the operation.
+  # @param end_time: Time.zone.now [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def instagram_engagement_velocity(start_time: DAYS_RANGE.days.ago, end_time: Time.zone.now)
     Rails.cache.fetch(
       "topic_#{id}_ig_engagement_velocity_#{start_time.to_date}_#{end_time.to_date}",
@@ -1265,6 +1470,11 @@ class Topic < ApplicationRecord
     end
   end
 
+  # Performs instagram content half life behavior.
+  #
+  # @param start_time: DAYS_RANGE.days.ago [Object] argument supplied to the operation.
+  # @param end_time: Time.zone.now [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def instagram_content_half_life(start_time: DAYS_RANGE.days.ago, end_time: Time.zone.now)
     Rails.cache.fetch(
       "topic_#{id}_ig_content_half_life_#{start_time.to_date}_#{end_time.to_date}",
@@ -1314,6 +1524,11 @@ class Topic < ApplicationRecord
     end
   end
 
+  # Performs instagram temporal intelligence summary behavior.
+  #
+  # @param start_time: DAYS_RANGE.days.ago [Object] argument supplied to the operation.
+  # @param end_time: Time.zone.now [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def instagram_temporal_intelligence_summary(start_time: DAYS_RANGE.days.ago, end_time: Time.zone.now)
     {
       optimal_time: instagram_optimal_publishing_time(start_time: start_time, end_time: end_time),
@@ -1335,6 +1550,11 @@ class Topic < ApplicationRecord
   # FACEBOOK SENTIMENT ANALYSIS METHODS
   # ============================================
 
+  # Performs facebook sentiment summary behavior.
+  #
+  # @param start_time: DAYS_RANGE.days.ago [Object] argument supplied to the operation.
+  # @param end_time: Time.zone.now [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def facebook_sentiment_summary(start_time: DAYS_RANGE.days.ago, end_time: Time.zone.now)
     Rails.cache.fetch(
       "topic_#{id}_fb_sentiment_v2_#{start_time.to_date}_#{end_time.to_date}",
@@ -1371,6 +1591,9 @@ class Topic < ApplicationRecord
     end
   end
 
+  # Performs facebook sentiment trend behavior.
+  #
+  # @return [Object] operation result.
   def facebook_sentiment_trend
     Rails.cache.fetch("topic_#{id}_fb_sentiment_trend", expires_in: 30.minutes) do
       recent = FacebookEntry.for_topic(self, start_time: 24.hours.ago)
@@ -1412,6 +1635,10 @@ class Topic < ApplicationRecord
     end
   end
 
+  # Performs calculate sentiment distribution behavior.
+  #
+  # @param entries [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def calculate_sentiment_distribution(entries)
     # Load entries into an array to avoid conflicts with groupdate gem
     entries_array = entries.to_a
@@ -1452,6 +1679,11 @@ class Topic < ApplicationRecord
     }
   end
 
+  # Performs sentiment over time behavior.
+  #
+  # @param entries [Object] argument supplied to the operation.
+  # @param format: '%d/%m' [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def sentiment_over_time(entries, format: '%d/%m')
     # Remove existing order to avoid conflicts with GROUP BY
     entries.reorder(nil)
@@ -1460,6 +1692,10 @@ class Topic < ApplicationRecord
            .transform_values { |v| v.to_f.round(2) }
   end
 
+  # Performs aggregate reaction breakdown behavior.
+  #
+  # @param entries [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def aggregate_reaction_breakdown(entries)
     {
       love: entries.sum(:reactions_love_count),
@@ -1472,6 +1708,10 @@ class Topic < ApplicationRecord
     }
   end
 
+  # Performs emotional intensity analysis behavior.
+  #
+  # @param entries [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def emotional_intensity_analysis(entries)
     {
       average_intensity: Float(entries.average(:emotional_intensity) || 0).round(2),
@@ -1480,6 +1720,10 @@ class Topic < ApplicationRecord
     }
   end
 
+  # Performs calculate overall confidence behavior.
+  #
+  # @param entries [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def calculate_overall_confidence(entries)
     # Calculate weighted average confidence based on reaction counts
     total_reactions = entries.sum(:reactions_total_count)
@@ -1495,12 +1739,19 @@ class Topic < ApplicationRecord
 
   private
 
+  # Performs remove words spaces behavior.
+  #
+  # @return [Object] operation result.
   def remove_words_spaces
     self.positive_words = positive_words.to_s.delete(' ')
     self.negative_words = negative_words.to_s.delete(' ')
   end
 
   # Helper method to calculate median
+  # Performs median behavior.
+  #
+  # @param array [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def median(array)
     return if array.empty?
 

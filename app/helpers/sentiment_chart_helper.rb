@@ -1,13 +1,25 @@
 # frozen_string_literal: true
+# File: Sentiment Chart Helper
+#
+# Defines the sentiment chart helper implementation.
+#
 
 # Helper for sentiment trend charts
 # Provides consistent configuration for sentiment visualization across dashboards
 module SentimentChartHelper
   # Chart configuration constants
   DEFAULT_CHART_HEIGHT = 300
+  # DEFAULT_LINE_WIDTH stores configuration or implementation state.
+  #
   DEFAULT_LINE_WIDTH = 3
+  # DEFAULT_MARKER_RADIUS stores configuration or implementation state.
+  #
   DEFAULT_MARKER_RADIUS = 4
+  # DEFAULT_LEGEND_ALIGNMENT stores configuration or implementation state.
+  #
   DEFAULT_LEGEND_ALIGNMENT = 'center'
+  # DEFAULT_LEGEND_VERTICAL_ALIGNMENT stores configuration or implementation state.
+  #
   DEFAULT_LEGEND_VERTICAL_ALIGNMENT = 'bottom'
 
   # Sentiment colors (consistent across all dashboards)

@@ -1,4 +1,8 @@
 # frozen_string_literal: true
+# File: Production
+#
+# Defines the production implementation.
+#
 
 require 'active_support/core_ext/integer/time'
 

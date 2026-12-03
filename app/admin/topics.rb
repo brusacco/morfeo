@@ -1,10 +1,17 @@
 # frozen_string_literal: true
+# File: Topics
+#
+# Defines the topics implementation.
+#
 
 ActiveAdmin.register Topic do
   menu parent: 'Topics Setup', label: 'Setup Topics'
   sidebar :versiones, partial: 'topic/version', only: :show
 
   controller do
+    # Performs show behavior.
+    #
+    # @return [Object] operation result.
     def show
       @topic = Topic.includes(versions: :item).find(params[:id])
       @versions = @topic.versions

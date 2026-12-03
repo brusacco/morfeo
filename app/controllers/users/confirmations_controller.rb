@@ -1,6 +1,14 @@
 # frozen_string_literal: true
+# File: Confirmations Controller
+#
+# Defines the confirmations controller implementation.
+#
 
+# Users provides application behavior for this part of Morfeo.
+#
 module Users
+  # ConfirmationsController provides application behavior for this part of Morfeo.
+  #
   class ConfirmationsController < Devise::ConfirmationsController
     # GET /resource/confirmation/new
     # def new

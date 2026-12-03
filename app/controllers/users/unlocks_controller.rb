@@ -1,6 +1,14 @@
 # frozen_string_literal: true
+# File: Unlocks Controller
+#
+# Defines the unlocks controller implementation.
+#
 
+# Users provides application behavior for this part of Morfeo.
+#
 module Users
+  # UnlocksController provides application behavior for this part of Morfeo.
+  #
   class UnlocksController < Devise::UnlocksController
     # GET /resource/unlock/new
     # def new

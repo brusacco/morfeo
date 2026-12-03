@@ -1,5 +1,11 @@
 # frozen_string_literal: true
+# File: Twitter Profile
+#
+# Defines the twitter profile implementation.
+#
 
+# TwitterProfile provides application behavior for this part of Morfeo.
+#
 class TwitterProfile < ApplicationRecord
   belongs_to :site, optional: true
   has_many :twitter_posts, dependent: :destroy
@@ -12,6 +18,9 @@ class TwitterProfile < ApplicationRecord
 
   # Updates the Twitter profile's attributes based on the Twitter API data.
   # Can be called manually from admin interface.
+  # Performs update from api behavior.
+  #
+  # @return [Object] operation result.
   def update_from_api
     response = TwitterServices::UpdateProfile.call(uid)
     if response.success?
@@ -28,6 +37,9 @@ class TwitterProfile < ApplicationRecord
   private
 
   # Updates the Twitter profile's attributes based on the Twitter API data.
+  # Performs update attributes behavior.
+  #
+  # @return [Object] operation result.
   def update_attributes
     response = TwitterServices::UpdateProfile.call(uid)
     update!(response.data) if response.success?
@@ -35,6 +47,9 @@ class TwitterProfile < ApplicationRecord
   end
 
   # Updates the site's image based on the Twitter profile picture.
+  # Performs update site image behavior.
+  #
+  # @return [Object] operation result.
   def update_site_image
     site.save_image(picture) if site.present? && picture.present?
   end

@@ -1,13 +1,26 @@
 # frozen_string_literal: true
+# File: Twitter Posts Controller
+#
+# Defines the twitter posts controller implementation.
+#
 
+# Api provides application behavior for this part of Morfeo.
+#
 module Api
+  # V1 provides application behavior for this part of Morfeo.
+  #
   module V1
+    # TwitterPostsController provides application behavior for this part of Morfeo.
+    #
     class TwitterPostsController < ApplicationController
       include ApiTokenAuthenticatable
 
       before_action :authenticate_editorial_api_token!
       before_action :validate_collection_parameters
 
+      # Performs index behavior.
+      #
+      # @return [Object] operation result.
       def index
         posts = TwitterPost.includes(:tags, :entry, twitter_profile: :site).recent
         posts = posts.where(posted_at: start_time..end_time) if params[:from].present? || params[:to].present?
@@ -24,6 +37,9 @@ module Api
         render json: { data: posts.map { |post| twitter_post_json(post) }, meta: meta }
       end
 
+      # Performs show behavior.
+      #
+      # @return [Object] operation result.
       def show
         post = TwitterPost.includes(:tags, :entry, twitter_profile: :site).find(params[:id])
         render json: { data: twitter_post_json(post) }
@@ -33,28 +49,49 @@ module Api
 
       private
 
+      # Performs validate collection parameters behavior.
+      #
+      # @return [Object] operation result.
       def validate_collection_parameters
         reject_unknown_api_parameters!(:page, :per_page, :from, :to, :profile_uid, :tag)
       end
 
+      # Performs per page behavior.
+      #
+      # @return [Object] operation result.
       def per_page
         [[strict_integer(params[:per_page], 25), 1].max, 100].min
       end
 
+      # Performs offset behavior.
+      #
+      # @return [Object] operation result.
       def offset
         (current_page - 1) * per_page
       end
 
+      # Performs current page behavior.
+      #
+      # @return [Object] operation result.
       def current_page
         [strict_integer(params[:page], 1), 1].max
       end
 
+      # Performs strict integer behavior.
+      #
+      # @param value [Object] argument supplied to the operation.
+      # @param default [Object] argument supplied to the operation.
+      # @return [Object] operation result.
       def strict_integer(value, default)
         Integer(value, 10)
       rescue ArgumentError, TypeError
         default
       end
 
+      # Performs pagination meta behavior.
+      #
+      # @param posts [Object] argument supplied to the operation.
+      # @return [Object] operation result.
       def pagination_meta(posts)
         {
           page: current_page,
@@ -63,18 +100,32 @@ module Api
         }
       end
 
+      # Performs provider metric behavior.
+      #
+      # @param payload [Object] argument supplied to the operation.
+      # @param path [Object] argument supplied to the operation.
+      # @return [Object] operation result.
       def provider_metric(payload, path)
         return unless payload.is_a?(Hash)
 
         strict_provider_integer(payload.dig(*path))
       end
 
+      # Performs provider legacy metric behavior.
+      #
+      # @param payload [Object] argument supplied to the operation.
+      # @param key [Object] argument supplied to the operation.
+      # @return [Object] operation result.
       def provider_legacy_metric(payload, key)
         return unless payload.is_a?(Hash)
 
         strict_provider_integer(payload.dig('legacy', key))
       end
 
+      # Performs strict provider integer behavior.
+      #
+      # @param value [Object] argument supplied to the operation.
+      # @return [Object] operation result.
       def strict_provider_integer(value)
         return if value.nil?
 
@@ -83,6 +134,10 @@ module Api
         nil
       end
 
+      # Performs twitter post json behavior.
+      #
+      # @param post [Object] argument supplied to the operation.
+      # @return [Object] operation result.
       def twitter_post_json(post)
         {
           id: post.id,

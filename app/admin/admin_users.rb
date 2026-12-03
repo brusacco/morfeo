@@ -1,4 +1,8 @@
 # frozen_string_literal: true
+# File: Admin Users
+#
+# Defines the admin users implementation.
+#
 
 ActiveAdmin.register AdminUser do
   menu parent: 'Users Admin', label: 'Admin Users'

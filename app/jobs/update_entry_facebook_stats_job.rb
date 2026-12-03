@@ -1,11 +1,21 @@
 # frozen_string_literal: true
+# File: Update Entry Facebook Stats Job
+#
+# Defines the update entry facebook stats job implementation.
+#
 
+# UpdateEntryFacebookStatsJob provides application behavior for this part of Morfeo.
+#
 class UpdateEntryFacebookStatsJob < ApplicationJob
   queue_as :default
 
   # Retry with exponential backoff for API rate limiting
   retry_on StandardError, wait: :exponentially_longer, attempts: 3
 
+  # Performs perform behavior.
+  #
+  # @param entry_id [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def perform(entry_id)
     entry = Entry.find(entry_id)
 

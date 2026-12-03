@@ -1,5 +1,11 @@
 # frozen_string_literal: true
+# File: Dashboard Aggregator Service
+#
+# Defines the dashboard aggregator service implementation.
+#
 
+# HomeServices provides application behavior for this part of Morfeo.
+#
 module HomeServices
   # Service for aggregating home dashboard data across all topics
   # Handles multi-channel analytics, executive summaries, and competitive intelligence
@@ -11,42 +17,75 @@ module HomeServices
   class DashboardAggregatorService < ApplicationService
     # Constants
     CACHE_EXPIRATION = 30.minutes
+    # DIGITAL_REACH_MULTIPLIER stores configuration or implementation state.
+    #
     DIGITAL_REACH_MULTIPLIER = 3  # Conservative estimate for digital media
+    # TWITTER_REACH_FALLBACK stores configuration or implementation state.
+    #
     TWITTER_REACH_FALLBACK = 10   # Fallback multiplier when views_count unavailable
 
     # Alert thresholds
     CRISIS_SENTIMENT_THRESHOLD = -40
+    # WARNING_SENTIMENT_THRESHOLD stores configuration or implementation state.
+    #
     WARNING_SENTIMENT_THRESHOLD = -20
+    # ALERT_MINIMUM_COUNT stores configuration or implementation state.
+    #
     ALERT_MINIMUM_COUNT = 10
 
     # Engagement velocity thresholds (percentage decline)
     ENGAGEMENT_CRITICAL_THRESHOLD = -20  # Critical drop
+    # ENGAGEMENT_WARNING_THRESHOLD stores configuration or implementation state.
+    #
     ENGAGEMENT_WARNING_THRESHOLD = -10   # Moderate drop
 
     # Viral content thresholds
     VIRAL_MULTIPLIER = 5 # Content engagement > 5x average
+    # VIRAL_MINIMUM_ENGAGEMENT stores configuration or implementation state.
+    #
     VIRAL_MINIMUM_ENGAGEMENT = 100 # Minimum interactions to be considered viral
 
     # Controversy thresholds (Facebook)
     CONTROVERSY_CRITICAL_THRESHOLD = 0.7  # 70% polarization
+    # CONTROVERSY_WARNING_THRESHOLD stores configuration or implementation state.
+    #
     CONTROVERSY_WARNING_THRESHOLD = 0.5   # 50% polarization
 
     # Reach decline thresholds
     REACH_CRITICAL_DECLINE = -20  # 20% drop
+    # REACH_WARNING_DECLINE stores configuration or implementation state.
+    #
     REACH_WARNING_DECLINE = -15   # 15% drop
+    # REACH_MINIMUM stores configuration or implementation state.
+    #
     REACH_MINIMUM = 1000 # Minimum reach to alert
 
     # Share of Voice thresholds
     SOV_CRITICAL_DROP = 5.0  # 5 percentage points drop
+    # SOV_WARNING_DROP stores configuration or implementation state.
+    #
     SOV_WARNING_DROP = 3.0   # 3 percentage points drop
+    # SOV_MINIMUM stores configuration or implementation state.
+    #
     SOV_MINIMUM = 5.0 # Minimum SoV to monitor (5%)
 
     # Competitive intelligence thresholds
     COMPETITIVE_SOV_THRESHOLD = 15
+    # STRONG_SOV_THRESHOLD stores configuration or implementation state.
+    #
     STRONG_SOV_THRESHOLD = 20
+    # DOMINANT_SOV_THRESHOLD stores configuration or implementation state.
+    #
     DOMINANT_SOV_THRESHOLD = 30
+    # GROWTH_THRESHOLD stores configuration or implementation state.
+    #
     GROWTH_THRESHOLD = 20
 
+    # Performs initialize behavior.
+    #
+    # @param topics [Object] argument supplied to the operation.
+    # @param days_range: DAYS_RANGE [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def initialize(topics:, days_range: DAYS_RANGE)
       @topics = topics
       @days_range = days_range
@@ -56,6 +95,9 @@ module HomeServices
       @channel_stats_cache = {} # Memoization for channel stats
     end
 
+    # Performs call behavior.
+    #
+    # @return [Object] operation result.
     def call
       fetch_cached_with_race_protection(cache_key, expires_in: CACHE_EXPIRATION) do
         {
@@ -78,18 +120,30 @@ module HomeServices
 
     private
 
+    # Performs cache key behavior.
+    #
+    # @return [Object] operation result.
     def cache_key
       "home_dashboard:v10:topics:#{@topics.map(&:id).uniq.sort.join(',')}:payload:#{cache_date_range}"
     end
 
+    # Performs cache date range behavior.
+    #
+    # @return [Object] operation result.
     def cache_date_range
       "#{@start_date.to_date.iso8601}:#{@end_date.to_date.iso8601}"
     end
 
+    # Performs calculate word occurrences behavior.
+    #
+    # @return [Object] operation result.
     def calculate_word_occurrences
       word_occurrence_entries.word_occurrences
     end
 
+    # Performs word occurrence entries behavior.
+    #
+    # @return [Object] operation result.
     def word_occurrence_entries
       if ENV['USE_DIRECT_ENTRY_TOPICS'] == 'true'
         Entry.enabled
@@ -104,20 +158,33 @@ module HomeServices
       end
     end
 
+    # Performs tags data behavior.
+    #
+    # @return [Object] operation result.
     def tags_data
       @tags_data_cache ||= Tag.joins(:topics).where(topics: { id: @topics.select(:id) }).distinct.pluck(:id, :name)
     end
 
     # Memoized tag metadata avoids separate per-topic name and ID queries.
+    # Performs tag names behavior.
+    #
+    # @return [Object] operation result.
     def tag_names
       tags_data.map(&:last)
     end
 
+    # Performs tag ids behavior.
+    #
+    # @return [Object] operation result.
     def tag_ids
       tags_data.map(&:first)
     end
 
     # Memoized channel stats to avoid recalculation
+    # Performs channel stats behavior.
+    #
+    # @param channel [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def channel_stats(channel)
       @channel_stats_cache[channel] ||= send("#{channel}_channel_stats")
     end
@@ -126,6 +193,9 @@ module HomeServices
     # EXECUTIVE SUMMARY
     # ========================================
 
+    # Performs calculate executive summary behavior.
+    #
+    # @return [Object] operation result.
     def calculate_executive_summary
       digital = channel_stats(:digital)
       facebook = channel_stats(:facebook)
@@ -160,6 +230,9 @@ module HomeServices
     # CHANNEL STATISTICS
     # ========================================
 
+    # Performs calculate channel stats behavior.
+    #
+    # @return [Object] operation result.
     def calculate_channel_stats
       digital = channel_stats(:digital)
       facebook = channel_stats(:facebook)
@@ -176,6 +249,14 @@ module HomeServices
       }
     end
 
+    # Performs enrich channel stats behavior.
+    #
+    # @param stats [Object] argument supplied to the operation.
+    # @param total_mentions [Object] argument supplied to the operation.
+    # @param name [Object] argument supplied to the operation.
+    # @param color [Object] argument supplied to the operation.
+    # @param icon [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def enrich_channel_stats(stats, total_mentions, name, color, icon)
       stats.merge(
         share: safe_percentage(stats[:mentions], total_mentions, decimals: 1),
@@ -185,6 +266,9 @@ module HomeServices
       )
     end
 
+    # Performs digital channel stats behavior.
+    #
+    # @return [Object] operation result.
     def digital_channel_stats
       return zero_stats if tag_ids.empty?
 
@@ -214,6 +298,9 @@ module HomeServices
       }
     end
 
+    # Performs facebook channel stats behavior.
+    #
+    # @return [Object] operation result.
     def facebook_channel_stats
       return zero_stats if tag_ids.empty?
 
@@ -240,6 +327,9 @@ module HomeServices
       }
     end
 
+    # Performs twitter channel stats behavior.
+    #
+    # @return [Object] operation result.
     def twitter_channel_stats
       return zero_stats if tag_ids.empty?
 
@@ -267,6 +357,9 @@ module HomeServices
       }
     end
 
+    # Performs instagram channel stats behavior.
+    #
+    # @return [Object] operation result.
     def instagram_channel_stats
       return unavailable_instagram_stats if tag_ids.empty?
 
@@ -292,10 +385,16 @@ module HomeServices
       }
     end
 
+    # Performs unavailable instagram stats behavior.
+    #
+    # @return [Object] operation result.
     def unavailable_instagram_stats
       zero_stats.except(:reach).merge(views: nil, views_source: :unavailable, engagement_rate: nil)
     end
 
+    # Performs zero stats behavior.
+    #
+    # @return [Object] operation result.
     def zero_stats
       {
         mentions: 0,
@@ -311,6 +410,9 @@ module HomeServices
     # TOPIC STATISTICS
     # ========================================
 
+    # Performs calculate topic stats behavior.
+    #
+    # @return [Object] operation result.
     def calculate_topic_stats
       # Batch load all stats for performance
       stats_by_topic = load_topic_stats_batch
@@ -327,6 +429,9 @@ module HomeServices
       end
     end
 
+    # Performs calculate topic trends behavior.
+    #
+    # @return [Object] operation result.
     def calculate_topic_trends
       # Batch load all stats for performance
       stats_by_topic = load_topic_stats_batch
@@ -339,6 +444,9 @@ module HomeServices
       end
     end
 
+    # Performs calculate topic chart series behavior.
+    #
+    # @return [Object] operation result.
     def calculate_topic_chart_series
       stats_by_topic = load_topic_stats_batch
 
@@ -363,6 +471,9 @@ module HomeServices
       end
     end
 
+    # Performs calculate daily topic rankings behavior.
+    #
+    # @return [Object] operation result.
     def calculate_daily_topic_rankings
       date_range = 1.day.ago.to_date..Date.current
       stats_by_topic = load_topic_stats_batch
@@ -392,6 +503,9 @@ module HomeServices
       }
     end
 
+    # Performs load topic stats batch behavior.
+    #
+    # @return [Object] operation result.
     def load_topic_stats_batch
       # Single query to load all stats for all topics
       @topic_stats_by_topic ||= TopicStatDaily.where(
@@ -400,6 +514,10 @@ module HomeServices
       ).group_by(&:topic_id)
     end
 
+    # Performs calculate topic sentiment from stats behavior.
+    #
+    # @param stats [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def calculate_topic_sentiment_from_stats(stats)
       positive = stats.sum { |s| s.positive_quantity || 0 }
       negative = stats.sum { |s| s.negative_quantity || 0 }
@@ -411,6 +529,10 @@ module HomeServices
       ((positive - negative).to_f / total * 100).round(1)
     end
 
+    # Performs calculate topic trend direction from stats behavior.
+    #
+    # @param stats [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def calculate_topic_trend_direction_from_stats(stats)
       # Use 3-day window for more stable trend detection
       # 24h is too volatile for mentions, 3-day smooths out daily fluctuations
@@ -425,6 +547,10 @@ module HomeServices
       recent_count > previous_count ? 'up' : 'down'
     end
 
+    # Performs calculate topic engagement velocity from stats behavior.
+    #
+    # @param stats [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def calculate_topic_engagement_velocity_from_stats(stats)
       # Use 3-day window for more stable engagement trend detection
       # 24h is too volatile for interactions, 3-day smooths out daily fluctuations
@@ -449,6 +575,9 @@ module HomeServices
     # ALERTS
     # ========================================
 
+    # Performs generate alerts behavior.
+    #
+    # @return [Object] operation result.
     def generate_alerts
       alerts = []
       stats_by_topic = load_topic_stats_batch
@@ -484,6 +613,11 @@ module HomeServices
       alerts.compact.sort_by { |a| %w[high medium low].index(a[:severity]) }
     end
 
+    # Performs generate sentiment alerts behavior.
+    #
+    # @param topic [Object] argument supplied to the operation.
+    # @param sentiment [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def generate_sentiment_alerts(topic, sentiment)
       alerts = []
 
@@ -508,6 +642,12 @@ module HomeServices
       alerts
     end
 
+    # Performs generate trend alert behavior.
+    #
+    # @param topic [Object] argument supplied to the operation.
+    # @param stats [Object] argument supplied to the operation.
+    # @param _trend [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def generate_trend_alert(topic, stats, _trend)
       # Use 3-day window for more stable trend detection
       recent_count = stats.select { |s| s.topic_date >= 3.days.ago.to_date }
@@ -524,6 +664,12 @@ module HomeServices
       )
     end
 
+    # Performs generate engagement alert behavior.
+    #
+    # @param topic [Object] argument supplied to the operation.
+    # @param _stats [Object] argument supplied to the operation.
+    # @param engagement_data [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def generate_engagement_alert(topic, _stats, engagement_data)
       # Use 3-day window for more stable engagement trend detection
       velocity = engagement_data[:velocity]
@@ -556,6 +702,14 @@ module HomeServices
       )
     end
 
+    # Performs create alert behavior.
+    #
+    # @param severity [Object] argument supplied to the operation.
+    # @param type [Object] argument supplied to the operation.
+    # @param topic [Object] argument supplied to the operation.
+    # @param message [Object] argument supplied to the operation.
+    # @param details [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def create_alert(severity:, type:, topic:, message:, details:)
       {
         severity: severity,
@@ -572,6 +726,10 @@ module HomeServices
     # ========================================
 
     # Alert 1: Viral Content Detection
+    # Performs generate viral content alerts behavior.
+    #
+    # @param topic [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def generate_viral_content_alerts(topic)
       alerts = []
       tag_names = topic.tags.pluck(:name)
@@ -687,6 +845,10 @@ module HomeServices
     end
 
     # Alert 2: Controversy Detection (Facebook)
+    # Performs generate controversy alerts behavior.
+    #
+    # @param topic [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def generate_controversy_alerts(topic)
       alerts = []
       tag_names = topic.tags.pluck(:name)
@@ -727,6 +889,11 @@ module HomeServices
     end
 
     # Alert 3: Reach Decline Detection
+    # Performs generate reach decline alert behavior.
+    #
+    # @param topic [Object] argument supplied to the operation.
+    # @param stats [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def generate_reach_decline_alert(topic, stats)
       tag_names = topic.tags.pluck(:name)
       return if tag_names.empty?
@@ -785,6 +952,11 @@ module HomeServices
     end
 
     # Alert 4: Share of Voice Decline
+    # Performs generate sov alert behavior.
+    #
+    # @param topic [Object] argument supplied to the operation.
+    # @param stats [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def generate_sov_alert(topic, stats)
       # Calculate current SoV
       recent_topic_mentions = stats.select { |s| s.topic_date >= 7.days.ago.to_date }
@@ -830,12 +1002,20 @@ module HomeServices
     end
 
     # Helper method for number formatting in alerts
+    # Performs number with delimiter behavior.
+    #
+    # @param number [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def number_with_delimiter(number)
       number.to_s.reverse.gsub(/(\d{3})(?=\d)/, '\\1,').reverse
     end
 
     # Calculate median from sorted array
     # More robust than mean for viral detection (not affected by outliers)
+    # Performs calculate median behavior.
+    #
+    # @param sorted_values [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def calculate_median(sorted_values)
       return 0 if sorted_values.empty?
 
@@ -851,6 +1031,9 @@ module HomeServices
     # TOP CONTENT
     # ========================================
 
+    # Performs fetch top content behavior.
+    #
+    # @return [Object] operation result.
     def fetch_top_content
       return empty_top_content if tag_names.empty?
 
@@ -862,6 +1045,9 @@ module HomeServices
       }
     end
 
+    # Performs fetch top digital entries behavior.
+    #
+    # @return [Object] operation result.
     def fetch_top_digital_entries
       Entry.enabled
            .where(published_at: @start_date..@end_date)
@@ -871,6 +1057,9 @@ module HomeServices
            .limit(5)
     end
 
+    # Performs fetch top facebook posts behavior.
+    #
+    # @return [Object] operation result.
     def fetch_top_facebook_posts
       FacebookEntry.where(posted_at: @start_date..@end_date)
                    .with_any_tag_ids(tag_ids, context: :tags)
@@ -879,6 +1068,9 @@ module HomeServices
                    .limit(5)
     end
 
+    # Performs fetch top tweets behavior.
+    #
+    # @return [Object] operation result.
     def fetch_top_tweets
       TwitterPost.where(posted_at: @start_date..@end_date)
                  .with_any_tag_ids(tag_ids, context: :tags)
@@ -887,6 +1079,9 @@ module HomeServices
                  .limit(5)
     end
 
+    # Performs fetch top instagram posts behavior.
+    #
+    # @return [Object] operation result.
     def fetch_top_instagram_posts
       InstagramPost.where(posted_at: @start_date..@end_date)
                    .with_any_tag_ids(tag_ids, context: :tags)
@@ -895,6 +1090,9 @@ module HomeServices
                    .limit(5)
     end
 
+    # Performs empty top content behavior.
+    #
+    # @return [Object] operation result.
     def empty_top_content
       {
         top_entries: Entry.none,
@@ -908,6 +1106,13 @@ module HomeServices
     # SENTIMENT CALCULATIONS
     # ========================================
 
+    # Performs calculate weighted sentiment behavior.
+    #
+    # @param digital [Object] argument supplied to the operation.
+    # @param facebook [Object] argument supplied to the operation.
+    # @param twitter [Object] argument supplied to the operation.
+    # @param total_mentions [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def calculate_weighted_sentiment(digital, facebook, twitter, total_mentions)
       return 0 if total_mentions.zero?
 
@@ -918,6 +1123,9 @@ module HomeServices
       (weighted_sum / total_mentions).round(1)
     end
 
+    # Performs calculate digital sentiment behavior.
+    #
+    # @return [Object] operation result.
     def calculate_digital_sentiment
       return 0 if tag_ids.empty?
 
@@ -932,6 +1140,9 @@ module HomeServices
       ((positive - negative).to_f / total * 100).round(1)
     end
 
+    # Performs calculate facebook sentiment behavior.
+    #
+    # @return [Object] operation result.
     def calculate_facebook_sentiment
       return 0 if tag_ids.empty?
 
@@ -946,6 +1157,9 @@ module HomeServices
       (total_score / count * 50).round(1)
     end
 
+    # Performs calculate previous period interactions behavior.
+    #
+    # @return [Object] operation result.
     def calculate_previous_period_interactions
       return 0 if tag_names.empty?
 
@@ -973,6 +1187,9 @@ module HomeServices
     # PHASE 2: SENTIMENT INTELLIGENCE
     # ========================================
 
+    # Performs calculate sentiment intelligence behavior.
+    #
+    # @return [Object] operation result.
     def calculate_sentiment_intelligence
       {
         evolution: sentiment_evolution_over_time,
@@ -983,6 +1200,9 @@ module HomeServices
       }
     end
 
+    # Performs sentiment evolution over time behavior.
+    #
+    # @return [Object] operation result.
     def sentiment_evolution_over_time
       # Batch load all stats for performance
       all_stats = TopicStatDaily.where(
@@ -1003,6 +1223,9 @@ module HomeServices
       end
     end
 
+    # Performs sentiment by topic behavior.
+    #
+    # @return [Object] operation result.
     def sentiment_by_topic
       stats_by_topic = load_topic_stats_batch
 
@@ -1012,6 +1235,9 @@ module HomeServices
       end
     end
 
+    # Performs sentiment by channel behavior.
+    #
+    # @return [Object] operation result.
     def sentiment_by_channel
       {
         digital: channel_stats(:digital)[:sentiment],
@@ -1020,6 +1246,9 @@ module HomeServices
       }
     end
 
+    # Performs find controversial content behavior.
+    #
+    # @return [Object] operation result.
     def find_controversial_content
       return [] if tag_names.empty?
 
@@ -1032,6 +1261,10 @@ module HomeServices
                    .map { |post| format_controversial_post(post) }
     end
 
+    # Performs format controversial post behavior.
+    #
+    # @param post [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def format_controversial_post(post)
       {
         type: 'facebook',
@@ -1043,6 +1276,9 @@ module HomeServices
       }
     end
 
+    # Performs calculate sentiment confidence behavior.
+    #
+    # @return [Object] operation result.
     def calculate_sentiment_confidence
       return { confidence: 0, sample_size: 0, reliability: 'very_low' } if tag_names.empty?
 
@@ -1065,6 +1301,10 @@ module HomeServices
       }
     end
 
+    # Performs calculate confidence level behavior.
+    #
+    # @param sample_size [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def calculate_confidence_level(sample_size)
       case sample_size
       when 0...10 then 0.20
@@ -1075,6 +1315,10 @@ module HomeServices
       end
     end
 
+    # Performs calculate reliability label behavior.
+    #
+    # @param confidence [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def calculate_reliability_label(confidence)
       case confidence
       when 0...0.3 then 'very_low'
@@ -1089,6 +1333,9 @@ module HomeServices
     # PHASE 2: TEMPORAL INTELLIGENCE
     # ========================================
 
+    # Performs calculate temporal intelligence behavior.
+    #
+    # @return [Object] operation result.
     def calculate_temporal_intelligence
       {
         peak_hours: calculate_peak_hours,
@@ -1097,6 +1344,9 @@ module HomeServices
       }
     end
 
+    # Performs calculate peak hours behavior.
+    #
+    # @return [Object] operation result.
     def calculate_peak_hours
       return {} if tag_names.empty?
 
@@ -1113,6 +1363,10 @@ module HomeServices
       hourly_data.sort.to_h
     end
 
+    # Performs load facebook hourly data behavior.
+    #
+    # @param hourly_data [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def load_facebook_hourly_data(hourly_data)
       FacebookEntry.where(posted_at: @start_date..@end_date)
                    .tagged_with(tag_names, any: true)
@@ -1120,6 +1374,10 @@ module HomeServices
                    .each { |posted_at, interactions| hourly_data[posted_at.hour] += interactions }
     end
 
+    # Performs load twitter hourly data behavior.
+    #
+    # @param hourly_data [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def load_twitter_hourly_data(hourly_data)
       TwitterPost.where(posted_at: @start_date..@end_date)
                  .tagged_with(tag_names, any: true)
@@ -1127,6 +1385,10 @@ module HomeServices
                  .each { |posted_at, interactions| hourly_data[posted_at.hour] += interactions }
     end
 
+    # Performs load instagram hourly data behavior.
+    #
+    # @param hourly_data [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def load_instagram_hourly_data(hourly_data)
       InstagramPost.where(posted_at: @start_date..@end_date)
                    .tagged_with(tag_names, any: true)
@@ -1134,6 +1396,9 @@ module HomeServices
                    .each { |posted_at, interactions| hourly_data[posted_at.hour] += interactions }
     end
 
+    # Performs calculate peak days behavior.
+    #
+    # @return [Object] operation result.
     def calculate_peak_days
       return {} if tag_names.empty?
 
@@ -1158,6 +1423,10 @@ module HomeServices
       daily_data.transform_keys { |k| day_names[k] }
     end
 
+    # Performs load facebook daily data behavior.
+    #
+    # @param daily_data [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def load_facebook_daily_data(daily_data)
       FacebookEntry.where(posted_at: @start_date..@end_date)
                    .tagged_with(tag_names, any: true)
@@ -1165,6 +1434,10 @@ module HomeServices
                    .each { |posted_at, interactions| daily_data[posted_at.wday] += interactions }
     end
 
+    # Performs load twitter daily data behavior.
+    #
+    # @param daily_data [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def load_twitter_daily_data(daily_data)
       TwitterPost.where(posted_at: @start_date..@end_date)
                  .tagged_with(tag_names, any: true)
@@ -1172,6 +1445,10 @@ module HomeServices
                  .each { |posted_at, interactions| daily_data[posted_at.wday] += interactions }
     end
 
+    # Performs load instagram daily data behavior.
+    #
+    # @param daily_data [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def load_instagram_daily_data(daily_data)
       InstagramPost.where(posted_at: @start_date..@end_date)
                    .tagged_with(tag_names, any: true)
@@ -1179,6 +1456,9 @@ module HomeServices
                    .each { |posted_at, interactions| daily_data[posted_at.wday] += interactions }
     end
 
+    # Performs recommend publishing times behavior.
+    #
+    # @return [Object] operation result.
     def recommend_publishing_times
       peak_hours = calculate_peak_hours
       return { morning: '9:00', afternoon: '15:00', evening: '20:00' } if peak_hours.empty?
@@ -1194,6 +1474,10 @@ module HomeServices
       }
     end
 
+    # Performs generate time recommendation behavior.
+    #
+    # @param top_hours [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def generate_time_recommendation(top_hours)
       if top_hours.all? { |h| h.between?(6, 12) }
         'Tu audiencia es más activa en las mañanas. Publica entre 6:00 y 12:00.'
@@ -1210,6 +1494,9 @@ module HomeServices
     # PHASE 2: COMPETITIVE INTELLIGENCE
     # ========================================
 
+    # Performs calculate competitive intelligence behavior.
+    #
+    # @return [Object] operation result.
     def calculate_competitive_intelligence
       {
         share_of_voice: calculate_share_of_voice,
@@ -1219,6 +1506,9 @@ module HomeServices
       }
     end
 
+    # Performs calculate share of voice behavior.
+    #
+    # @return [Object] operation result.
     def calculate_share_of_voice
       stats_by_topic = load_topic_stats_batch
 
@@ -1235,6 +1525,9 @@ module HomeServices
       end
     end
 
+    # Performs calculate market position behavior.
+    #
+    # @return [Object] operation result.
     def calculate_market_position
       stats_by_topic = load_topic_stats_batch
 
@@ -1255,6 +1548,9 @@ module HomeServices
       end
     end
 
+    # Performs calculate growth comparison behavior.
+    #
+    # @return [Object] operation result.
     def calculate_growth_comparison
       stats_by_topic = load_topic_stats_batch
       previous_stats_by_topic = load_previous_topic_stats_batch
@@ -1273,6 +1569,9 @@ module HomeServices
       end
     end
 
+    # Performs load previous topic stats batch behavior.
+    #
+    # @return [Object] operation result.
     def load_previous_topic_stats_batch
       TopicStatDaily.where(
         topic: @topics,
@@ -1280,6 +1579,10 @@ module HomeServices
       ).group_by(&:topic_id)
     end
 
+    # Performs categorize growth behavior.
+    #
+    # @param growth [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def categorize_growth(growth)
       if growth > GROWTH_THRESHOLD
         'up'
@@ -1290,6 +1593,9 @@ module HomeServices
       end
     end
 
+    # Performs identify competitive topics behavior.
+    #
+    # @return [Object] operation result.
     def identify_competitive_topics
       sov = calculate_share_of_voice
 
@@ -1305,6 +1611,10 @@ module HomeServices
       end
     end
 
+    # Performs categorize competitive status behavior.
+    #
+    # @param percentage [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def categorize_competitive_status(percentage)
       if percentage > DOMINANT_SOV_THRESHOLD
         'dominant'
@@ -1319,16 +1629,32 @@ module HomeServices
     # HELPER METHODS
     # ========================================
 
+    # Performs safe percentage behavior.
+    #
+    # @param numerator [Object] argument supplied to the operation.
+    # @param denominator [Object] argument supplied to the operation.
+    # @param decimals: 0 [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def safe_percentage(numerator, denominator, decimals: 0)
       return 0 if denominator.zero?
 
       (numerator.to_f / denominator * 100).round(decimals)
     end
 
+    # Performs calculate trend velocity behavior.
+    #
+    # @param current [Object] argument supplied to the operation.
+    # @param previous [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def calculate_trend_velocity(current, previous)
       safe_percentage(current - previous, previous, decimals: 1)
     end
 
+    # Performs calculate trend percent behavior.
+    #
+    # @param current [Object] argument supplied to the operation.
+    # @param previous [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def calculate_trend_percent(current, previous)
       safe_percentage(current - previous, previous, decimals: 1)
     end

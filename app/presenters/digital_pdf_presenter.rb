@@ -1,4 +1,8 @@
 # frozen_string_literal: true
+# File: Digital Pdf Presenter
+#
+# Defines the digital pdf presenter implementation.
+#
 
 # Presenter for Digital PDF generation
 # Encapsulates all view logic and calculations for digital media PDF reports

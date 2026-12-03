@@ -1,5 +1,11 @@
 # frozen_string_literal: true
+# File: With Any Tag Ids
+#
+# Defines the with any tag ids implementation.
+#
 
+# WithAnyTagIds provides application behavior for this part of Morfeo.
+#
 module WithAnyTagIds
   extend ActiveSupport::Concern
 

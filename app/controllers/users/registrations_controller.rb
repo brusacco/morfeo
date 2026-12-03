@@ -1,6 +1,14 @@
 # frozen_string_literal: true
+# File: Registrations Controller
+#
+# Defines the registrations controller implementation.
+#
 
+# Users provides application behavior for this part of Morfeo.
+#
 module Users
+  # RegistrationsController provides application behavior for this part of Morfeo.
+  #
   class RegistrationsController < Devise::RegistrationsController
     # before_action :configure_sign_up_params, only: [:create]
     # before_action :configure_account_update_params, only: [:update]

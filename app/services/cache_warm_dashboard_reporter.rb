@@ -1,19 +1,43 @@
 # frozen_string_literal: true
+# File: Cache Warm Dashboard Reporter
+#
+# Defines the cache warm dashboard reporter implementation.
+#
 
+# CacheWarmDashboardReporter provides application behavior for this part of Morfeo.
+#
 class CacheWarmDashboardReporter
+  # DASHBOARD_NAMES stores configuration or implementation state.
+  #
   DASHBOARD_NAMES = %i[digital facebook twitter instagram general].freeze
+  # DEFAULT_WORKERS stores configuration or implementation state.
+  #
   DEFAULT_WORKERS = 4
 
+  # Performs worker count behavior.
+  #
+  # @param value [Object] argument supplied to the operation.
+  # @param DEFAULT_WORKERS) [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def self.worker_count(value = ENV.fetch('CACHE_WARM_WORKERS', DEFAULT_WORKERS))
     workers = value.to_i
     workers.positive? ? workers : DEFAULT_WORKERS
   end
 
+  # Performs slowest dashboard calls behavior.
+  #
+  # @param results [Object] argument supplied to the operation.
+  # @param limit: 10 [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def self.slowest_dashboard_calls(results, limit: 10)
     dashboard_calls(results).sort_by { |call| -call[:duration] }
                             .first(limit)
   end
 
+  # Performs aggregate statistics behavior.
+  #
+  # @param results [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def self.aggregate_statistics(results)
     DASHBOARD_NAMES.index_with do |dashboard|
       calls = dashboard_calls(results).select { |call| call[:name] == dashboard }
@@ -32,6 +56,10 @@ class CacheWarmDashboardReporter
     end
   end
 
+  # Performs cache statistics behavior.
+  #
+  # @param results [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def self.cache_statistics(results)
     calls = dashboard_calls(results)
     hits = calls.count { |call| call[:cache_status] == :hit }
@@ -46,6 +74,10 @@ class CacheWarmDashboardReporter
     }
   end
 
+  # Performs dashboard calls behavior.
+  #
+  # @param results [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def self.dashboard_calls(results)
     results.flat_map do |result|
       result.fetch(:dashboards, {}).map do |name, dashboard|
@@ -54,11 +86,20 @@ class CacheWarmDashboardReporter
     end
   end
 
+  # Performs initialize behavior.
+  #
+  # @param clock: -> { Process.clock_gettime(Process::CLOCK_MONOTONIC) } [Object] argument supplied to the operation.
+  # @param notifications: ActiveSupport::Notifications [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def initialize(clock: -> { Process.clock_gettime(Process::CLOCK_MONOTONIC) }, notifications: ActiveSupport::Notifications)
     @clock = clock
     @notifications = notifications
   end
 
+  # Performs warm topic behavior.
+  #
+  # @param topic [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def warm_topic(topic)
     topic_started_at = @clock.call
     dashboards = {}
@@ -78,6 +119,13 @@ class CacheWarmDashboardReporter
     }.merge(failed_dashboard ? failed_dashboard.slice(:error_class, :error, :backtrace) : {})
   end
 
+  # Performs print report behavior.
+  #
+  # @param results [Object] argument supplied to the operation.
+  # @param workers [Object] argument supplied to the operation.
+  # @param wall_time [Object] argument supplied to the operation.
+  # @param io: $stdout [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def print_report(results:, workers:, wall_time:, io: $stdout)
     statistics = self.class.aggregate_statistics(results)
     cache_statistics = self.class.cache_statistics(results)
@@ -171,6 +219,10 @@ class CacheWarmDashboardReporter
 
   private
 
+  # Performs dashboard definitions behavior.
+  #
+  # @param topic [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def dashboard_definitions(topic)
     {
       digital: -> { DigitalDashboardServices::AggregatorService.call(topic: topic) },
@@ -187,6 +239,11 @@ class CacheWarmDashboardReporter
     }
   end
 
+  # Performs measure dashboard behavior.
+  #
+  # @param name [Object] argument supplied to the operation.
+  # @param block [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def measure_dashboard(name, &block)
     generated = false
     cache_read_hit = false
@@ -226,20 +283,37 @@ class CacheWarmDashboardReporter
     }
   end
 
+  # Performs format duration behavior.
+  #
+  # @param duration [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def format_duration(duration)
     duration ? format('%.2fs', duration) : '-'
   end
 
+  # Performs cache status label behavior.
+  #
+  # @param status [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def cache_status_label(status)
     status ? status.to_s.upcase : 'UNKNOWN'
   end
 
+  # Performs error label behavior.
+  #
+  # @param dashboard [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def error_label(dashboard)
     return '' unless dashboard[:error]
 
     " ERROR (#{dashboard[:error_class]}: #{dashboard[:error]})"
   end
 
+  # Performs truncate behavior.
+  #
+  # @param value [Object] argument supplied to the operation.
+  # @param length [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def truncate(value, length)
     value.to_s.length > length ? "#{value.to_s[0, length - 3]}..." : value.to_s
   end

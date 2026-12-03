@@ -1,8 +1,16 @@
 # frozen_string_literal: true
+# File: Instagram Post
+#
+# Defines the instagram post implementation.
+#
 
+# InstagramPost provides application behavior for this part of Morfeo.
+#
 class InstagramPost < ApplicationRecord
   include WithAnyTagIds
 
+  # TEXT_ANALYSIS_LIMIT stores configuration or implementation state.
+  #
   TEXT_ANALYSIS_LIMIT = 500
 
   # Relationships
@@ -39,6 +47,9 @@ class InstagramPost < ApplicationRecord
   scope :feed_posts, -> { where(product_type: 'feed') }
 
   # Class methods for topic filtering
+  # Performs for topic behavior.
+  #
+  # @return [Object] operation result.
   def self.for_topic(
     topic,
     start_time: DAYS_RANGE.days.ago.beginning_of_day,
@@ -58,35 +69,69 @@ class InstagramPost < ApplicationRecord
   end
 
   # Grouped counts by date
+  # Performs grouped counts behavior.
+  #
+  # @param scope [Object] argument supplied to the operation.
+  # @param format: '%d/%m' [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def self.grouped_counts(scope = all, format: '%d/%m')
     scope.except(:includes).reorder(nil).group_by_day(:posted_at, format:).count(:id)
   end
 
   # Grouped interactions by date
+  # Performs grouped interactions behavior.
+  #
+  # @param scope [Object] argument supplied to the operation.
+  # @param format: '%d/%m' [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def self.grouped_interactions(scope = all, format: '%d/%m')
     scope.except(:includes).reorder(nil).group_by_day(:posted_at, format:).sum(Arel.sql('likes_count + comments_count'))
   end
 
   # Total interactions for scope
+  # Performs total interactions behavior.
+  #
+  # @param scope [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def self.total_interactions(scope = all)
     scope.except(:includes).reorder(nil).sum(Arel.sql('likes_count + comments_count'))
   end
 
   # Total views for scope (video posts only)
+  # Performs total views behavior.
+  #
+  # @param scope [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def self.total_views(scope = all)
     scope.except(:includes).reorder(nil).sum(:video_view_count)
   end
 
   # Word occurrences analysis
+  # Performs word occurrences behavior.
+  #
+  # @param scope [Object] argument supplied to the operation.
+  # @param limit [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def self.word_occurrences(scope = all, limit = 100)
     text_occurrences(scope, word_limit: limit)[:word_occurrences]
   end
 
   # Bigram occurrences analysis
+  # Performs bigram occurrences behavior.
+  #
+  # @param scope [Object] argument supplied to the operation.
+  # @param limit [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def self.bigram_occurrences(scope = all, limit = 100)
     text_occurrences(scope, bigram_limit: limit)[:bigram_occurrences]
   end
 
+  # Performs text occurrences behavior.
+  #
+  # @param scope [Object] argument supplied to the operation.
+  # @param word_limit: 100 [Object] argument supplied to the operation.
+  # @param bigram_limit: 100 [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def self.text_occurrences(scope = all, word_limit: 100, bigram_limit: 100)
     word_occurrences = Hash.new(0)
     bigram_occurrences = Hash.new(0)
@@ -118,11 +163,17 @@ class InstagramPost < ApplicationRecord
   # Instance Methods
 
   # Total interactions (likes + comments)
+  # Performs total interactions behavior.
+  #
+  # @return [Object] operation result.
   def total_interactions
     likes_count + comments_count
   end
 
   # Instagram post URL
+  # Performs instagram url behavior.
+  #
+  # @return [Object] operation result.
   def instagram_url
     return unless shortcode.present?
 
@@ -130,11 +181,17 @@ class InstagramPost < ApplicationRecord
   end
 
   # Get site through profile relationship
+  # Performs site behavior.
+  #
+  # @return [Object] operation result.
   def site
     instagram_profile&.site
   end
 
   # Get post type for display
+  # Performs post type behavior.
+  #
+  # @return [Object] operation result.
   def post_type
     return 'Reel' if product_type == 'clips'
     return 'Video' if media_type == 'GraphVideo'
@@ -145,27 +202,42 @@ class InstagramPost < ApplicationRecord
   end
 
   # Check if post has video
+  # Performs has video? behavior.
+  #
+  # @return [Object] operation result.
   def has_video?
     media_type == 'GraphVideo' || product_type == 'clips'
   end
 
   # Check if post is a carousel
+  # Performs is carousel? behavior.
+  #
+  # @return [Object] operation result.
   def is_carousel?
     media_type == 'GraphSidecar'
   end
 
   # Check if post is a reel
+  # Performs is reel? behavior.
+  #
+  # @return [Object] operation result.
   def is_reel?
     product_type == 'clips'
   end
 
   # Extract words from caption for analysis
+  # Performs words behavior.
+  #
+  # @return [Object] operation result.
   def words
     tokens = caption.to_s.downcase.scan(/[[:alpha:]]+/)
     tokens.reject { |word| word.length <= 2 || STOP_WORDS.include?(word) }
   end
 
   # Extract bigrams from caption
+  # Performs bigrams behavior.
+  #
+  # @return [Object] operation result.
   def bigrams
     words_array = words
     words_array.each_cons(2).map do |word1, word2|
@@ -179,6 +251,9 @@ class InstagramPost < ApplicationRecord
   end
 
   # Extract external URLs from caption
+  # Performs external urls behavior.
+  #
+  # @return [Object] operation result.
   def external_urls
     return [] if caption.blank?
 
@@ -188,16 +263,25 @@ class InstagramPost < ApplicationRecord
   end
 
   # Get the first external URL
+  # Performs primary url behavior.
+  #
+  # @return [Object] operation result.
   def primary_url
     external_urls.first
   end
 
   # Check if post has external URLs
+  # Performs has external url? behavior.
+  #
+  # @return [Object] operation result.
   def has_external_url?
     external_urls.any?
   end
 
   # Try to find a matching Entry based on the primary URL
+  # Performs find matching entry behavior.
+  #
+  # @return [Object] operation result.
   def find_matching_entry
     return unless has_external_url?
 
@@ -205,6 +289,9 @@ class InstagramPost < ApplicationRecord
   end
 
   # Link this post to an Entry if a match is found
+  # Performs link to entry! behavior.
+  #
+  # @return [Object] operation result.
   def link_to_entry!
     return false unless has_external_url?
 
@@ -216,6 +303,9 @@ class InstagramPost < ApplicationRecord
 
   # Estimated reach based on engagement
   # Conservative estimate: total_interactions * 10 (similar to Twitter)
+  # Performs estimated reach behavior.
+  #
+  # @return [Object] operation result.
   def estimated_reach
     return 0 if total_interactions.zero?
 
@@ -229,6 +319,9 @@ class InstagramPost < ApplicationRecord
   end
 
   # Engagement rate (interactions / follower count of profile)
+  # Performs engagement rate behavior.
+  #
+  # @return [Object] operation result.
   def engagement_rate
     return 0 if instagram_profile.nil? || instagram_profile.followers.zero?
 
@@ -237,6 +330,9 @@ class InstagramPost < ApplicationRecord
 
   # Get local post image path (for serving from public directory)
   # Format: /images/instagram/{uid}/{year}/{month}/{day}/{shortcode}.jpg
+  # Performs local post image path behavior.
+  #
+  # @return [Object] operation result.
   def local_post_image_path
     return unless instagram_profile&.uid.present? && posted_at.present? && shortcode.present?
 
@@ -248,6 +344,9 @@ class InstagramPost < ApplicationRecord
   end
 
   # Check if local post image exists
+  # Performs local image exists? behavior.
+  #
+  # @return [Object] operation result.
   def local_image_exists?
     return false unless instagram_profile&.uid.present? && posted_at.present? && shortcode.present?
 
@@ -269,6 +368,9 @@ class InstagramPost < ApplicationRecord
 
   # Get the best available image URL for display
   # Prefers local image if available, otherwise uses the stored post_image_url field from API
+  # Performs display image url behavior.
+  #
+  # @return [Object] operation result.
   def display_image_url
     if local_image_exists?
       local_post_image_path
@@ -285,6 +387,9 @@ class InstagramPost < ApplicationRecord
   # Uses the new post_image_url field from API as primary source
   # Falls back to constructed Instagram URL if not available
   # NOTE: Only downloads once - skips if image already exists (posts are immutable)
+  # Performs download post image behavior.
+  #
+  # @return [Object] operation result.
   def download_post_image
     return unless instagram_profile&.uid.present?
     return unless posted_at.present?
@@ -330,6 +435,9 @@ class InstagramPost < ApplicationRecord
 
   # Determine if we should download the image
   # Only download for new posts (not on updates)
+  # Performs should download image? behavior.
+  #
+  # @return [Object] operation result.
   def should_download_image?
     return false unless instagram_profile&.uid.present?
     return false unless posted_at.present?

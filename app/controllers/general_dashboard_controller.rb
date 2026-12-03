@@ -1,4 +1,8 @@
 # frozen_string_literal: true
+# File: General Dashboard Controller
+#
+# Defines the general dashboard controller implementation.
+#
 
 # Professional General Dashboard Controller
 # CEO-level reporting and analytics across all data sources
@@ -16,6 +20,9 @@ class GeneralDashboardController < ApplicationController
                   { topic_id: c.params[:id], user_id: c.current_user.id, days_range: c.params[:days_range] }
                 }
 
+  # Performs show behavior.
+  #
+  # @return [Object] operation result.
   def show
     @start_date = start_date
     @end_date = end_date
@@ -41,6 +48,9 @@ class GeneralDashboardController < ApplicationController
     prepare_chart_data
   end
 
+  # Performs pdf behavior.
+  #
+  # @return [Object] operation result.
   def pdf
     # Get days_range from params, default to DEFAULT_DAYS_RANGE if not provided or invalid
     days_range = params[:days_range].presence&.to_i || DAYS_RANGE || PdfConstants::DEFAULT_DAYS_RANGE
@@ -106,10 +116,16 @@ class GeneralDashboardController < ApplicationController
 
   private
 
+  # Performs set topic behavior.
+  #
+  # @return [Object] operation result.
   def set_topic
     @topic = Topic.find(params[:id])
   end
 
+  # Performs start date behavior.
+  #
+  # @return [Object] operation result.
   def start_date
     if params[:start_date].present?
       Date.parse(params[:start_date]).beginning_of_day
@@ -120,6 +136,9 @@ class GeneralDashboardController < ApplicationController
     DAYS_RANGE.days.ago.beginning_of_day
   end
 
+  # Performs end date behavior.
+  #
+  # @return [Object] operation result.
   def end_date
     if params[:end_date].present?
       Date.parse(params[:end_date]).end_of_day
@@ -130,6 +149,9 @@ class GeneralDashboardController < ApplicationController
     Time.zone.now.end_of_day
   end
 
+  # Performs prepare chart data behavior.
+  #
+  # @return [Object] operation result.
   def prepare_chart_data
     # Channel comparison chart
     @chart_channel_mentions = {

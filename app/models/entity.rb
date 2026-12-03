@@ -1,4 +1,8 @@
 # frozen_string_literal: true
+# File: Entity
+#
+# Defines the entity implementation.
+#
 
 # Canonical named entity detected by the GLiNER2 extraction service.
 #

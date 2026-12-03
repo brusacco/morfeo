@@ -1,8 +1,14 @@
 # frozen_string_literal: true
+# File: Browser Manager
+#
+# Defines the browser manager implementation.
+#
 
 require 'httparty'
 require 'uri'
 
+# HeadlessCrawlerServices provides application behavior for this part of Morfeo.
+#
 module HeadlessCrawlerServices
   # Manages Selenium WebDriver lifecycle and configuration
   # Handles browser initialization, timeout configuration, and cleanup
@@ -11,7 +17,11 @@ module HeadlessCrawlerServices
   class BrowserManager
     # Browser timeouts (in seconds)
     PAGE_LOAD_TIMEOUT = 30
+    # SCRIPT_TIMEOUT stores configuration or implementation state.
+    #
     SCRIPT_TIMEOUT = 30
+    # IMPLICIT_WAIT stores configuration or implementation state.
+    #
     IMPLICIT_WAIT = 5
 
     # Page stabilization wait (in seconds)
@@ -20,16 +30,29 @@ module HeadlessCrawlerServices
     # Scrape.do proxy configuration
     PROXY_SERVER = 'proxy.scrape.do:8080'
 
+    # Performs initialize behavior.
+    #
+    # @param use_proxy: false [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def initialize(use_proxy: false)
       @driver = nil
       @use_proxy = use_proxy
     end
 
     # Override self.call to support block passing
+    # Performs call behavior.
+    #
+    # @param use_proxy: false [Object] argument supplied to the operation.
+    # @param block [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def self.call(use_proxy: false, &block)
       new(use_proxy: use_proxy).call(&block)
     end
 
+    # Performs call behavior.
+    #
+    # @param block [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def call(&block)
       Rails.logger.info("BrowserManager: Starting initialization")
       initialize_driver
@@ -57,6 +80,9 @@ module HeadlessCrawlerServices
 
     private
 
+    # Performs initialize driver behavior.
+    #
+    # @return [Object] operation result.
     def initialize_driver
       options = build_chrome_options
       
@@ -72,6 +98,9 @@ module HeadlessCrawlerServices
       Rails.logger.info("Chrome driver initialized successfully#{proxy_status}")
     end
 
+    # Performs build chrome options behavior.
+    #
+    # @return [Object] operation result.
     def build_chrome_options
       options = Selenium::WebDriver::Chrome::Options.new
 
@@ -104,6 +133,10 @@ module HeadlessCrawlerServices
       options
     end
 
+    # Performs configure proxy behavior.
+    #
+    # @param options [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def configure_proxy(options)
       token = ENV['SCRAPE_DO_API_TOKEN']
       
@@ -129,6 +162,9 @@ module HeadlessCrawlerServices
       @use_proxy = false
     end
 
+    # Performs configure timeouts behavior.
+    #
+    # @return [Object] operation result.
     def configure_timeouts
       # Set page load timeout to prevent hanging
       @driver.manage.timeouts.page_load = PAGE_LOAD_TIMEOUT
@@ -145,6 +181,9 @@ module HeadlessCrawlerServices
       Rails.logger.warn("Could not remove webdriver property: #{e.message}")
     end
 
+    # Performs cleanup driver behavior.
+    #
+    # @return [Object] operation result.
     def cleanup_driver
       return unless @driver
 
@@ -158,6 +197,14 @@ module HeadlessCrawlerServices
 
     class << self
       # Navigate to URL with retry logic and Cloudflare bypass using scrape.do API
+      # Performs navigate to behavior.
+      #
+      # @param driver [Object] argument supplied to the operation.
+      # @param url [Object] argument supplied to the operation.
+      # @param retries: 3 [Object] argument supplied to the operation.
+      # @param wait_for_cloudflare: true [Object] argument supplied to the operation.
+      # @param site: nil [Object] argument supplied to the operation.
+      # @return [Object] operation result.
       def navigate_to(driver, url, retries: 3, wait_for_cloudflare: true, site: nil)
         attempt = 0
         begin
@@ -222,6 +269,10 @@ module HeadlessCrawlerServices
 
       private
 
+      # Performs cloudflare detected? behavior.
+      #
+      # @param driver [Object] argument supplied to the operation.
+      # @return [Object] operation result.
       def cloudflare_detected?(driver)
         # Check for common Cloudflare challenge indicators
         page_source = driver.page_source
@@ -234,6 +285,12 @@ module HeadlessCrawlerServices
 
       # Fetch page via scrape.do API when Cloudflare is detected
       # Uses the same parameters as proxy_crawler for consistency
+      # Performs fetch via scrape do api behavior.
+      #
+      # @param driver [Object] argument supplied to the operation.
+      # @param url [Object] argument supplied to the operation.
+      # @param site [Object] argument supplied to the operation.
+      # @return [Object] operation result.
       def fetch_via_scrape_do_api(driver, url, site = nil)
         token = ENV['SCRAPE_DO_API_TOKEN']
         

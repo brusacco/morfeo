@@ -1,8 +1,21 @@
 # frozen_string_literal: true
+# File: Entry Processor
+#
+# Defines the entry processor implementation.
+#
 
+# HeadlessCrawlerServices provides application behavior for this part of Morfeo.
+#
 module HeadlessCrawlerServices
   # Processes individual article entries: extraction, creation, and enrichment
   class EntryProcessor < ApplicationService
+    # Performs initialize behavior.
+    #
+    # @param driver [Object] argument supplied to the operation.
+    # @param site [Object] argument supplied to the operation.
+    # @param url [Object] argument supplied to the operation.
+    # @param skip_exist_check: false [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def initialize(driver:, site:, url:, skip_exist_check: false)
       @driver = driver
       @site = site
@@ -10,6 +23,9 @@ module HeadlessCrawlerServices
       @skip_exist_check = skip_exist_check
     end
 
+    # Performs call behavior.
+    #
+    # @return [Object] operation result.
     def call
       # Check if entry already exists (unless already checked in batch)
       unless @skip_exist_check
@@ -40,11 +56,18 @@ module HeadlessCrawlerServices
 
     private
 
+    # Performs parse page content behavior.
+    #
+    # @return [Object] operation result.
     def parse_page_content
       content = @driver.page_source
       Nokogiri::HTML(content)
     end
 
+    # Performs create entry behavior.
+    #
+    # @param doc [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def create_entry(doc)
       Entry.create_with(site: @site).find_or_create_by!(url: @url) do |entry|
         # Extract basic information
@@ -58,6 +81,11 @@ module HeadlessCrawlerServices
       end
     end
 
+    # Performs enrich entry behavior.
+    #
+    # @param entry [Object] argument supplied to the operation.
+    # @param doc [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def enrich_entry(entry, doc)
       # Batch all enrichment data
       enrichment_data = {}
@@ -90,6 +118,11 @@ module HeadlessCrawlerServices
     # Extraction Methods
     # =========================================================================
 
+    # Performs extract basic info behavior.
+    #
+    # @param entry [Object] argument supplied to the operation.
+    # @param doc [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def extract_basic_info(entry, doc)
       result = WebExtractorServices::ExtractBasicInfo.call(doc)
       
@@ -100,6 +133,11 @@ module HeadlessCrawlerServices
       end
     end
 
+    # Performs extract content behavior.
+    #
+    # @param entry [Object] argument supplied to the operation.
+    # @param doc [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def extract_content(entry, doc)
       result = WebExtractorServices::ExtractContent.call(doc, @site.content_filter)
       
@@ -110,6 +148,11 @@ module HeadlessCrawlerServices
       end
     end
 
+    # Performs extract date behavior.
+    #
+    # @param entry [Object] argument supplied to the operation.
+    # @param doc [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def extract_date(entry, doc)
       result = WebExtractorServices::ExtractDate.call(doc)
       
@@ -123,6 +166,10 @@ module HeadlessCrawlerServices
       end
     end
 
+    # Performs extract tags behavior.
+    #
+    # @param entry [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def extract_tags(entry)
       result = WebExtractorServices::ExtractTags.call(entry.id)
       
@@ -134,6 +181,10 @@ module HeadlessCrawlerServices
       end
     end
 
+    # Performs extract facebook stats behavior.
+    #
+    # @param entry [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def extract_facebook_stats(entry)
       result = FacebookServices::UpdateStats.call(entry.id)
       

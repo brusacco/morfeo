@@ -1,12 +1,25 @@
 # frozen_string_literal: true
+# File: Tags Controller
+#
+# Defines the tags controller implementation.
+#
 
+# Api provides application behavior for this part of Morfeo.
+#
 module Api
+  # V1 provides application behavior for this part of Morfeo.
+  #
   module V1
+    # TagsController provides application behavior for this part of Morfeo.
+    #
     class TagsController < ApplicationController
       include ApiTokenAuthenticatable
 
       before_action :set_default_response_format
 
+      # Performs index behavior.
+      #
+      # @return [Object] operation result.
       def index
         authenticate_editorial_api_token!
         return if performed?
@@ -35,16 +48,25 @@ module Api
         }
       end
 
+      # Performs popular behavior.
+      #
+      # @return [Object] operation result.
       def popular
         entries = Entry.where(total_count: 1..).a_day_ago.order(total_count: :desc).limit(50)
         @tags = entries.tag_counts_on(:tags).order('count desc')
       end
 
+      # Performs latest behavior.
+      #
+      # @return [Object] operation result.
       def latest
         entries = Entry.order(published_at: :desc).limit(50)
         @tags = entries.tag_counts_on(:tags).order('count desc')
       end
 
+      # Performs search behavior.
+      #
+      # @return [Object] operation result.
       def search
         if ENV['USE_DIRECT_ENTRY_TOPICS'] == 'true'
           # NEW: Direct database query (no Elasticsearch required)
@@ -57,6 +79,9 @@ module Api
 
       private
 
+      # Performs set default response format behavior.
+      #
+      # @return [Object] operation result.
       def set_default_response_format
         request.format = :json
       end

@@ -1,4 +1,8 @@
 # frozen_string_literal: true
+# File: Pdf Cacheable
+#
+# Defines the pdf cacheable implementation.
+#
 
 # Concern for PDF caching functionality
 # Provides intelligent caching for PDF generation to improve performance

@@ -1,4 +1,8 @@
 # frozen_string_literal: true
+# File: Content Security Policy
+#
+# Defines the content security policy implementation.
+#
 
 # Be sure to restart your server when you modify this file.
 

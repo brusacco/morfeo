@@ -1,4 +1,8 @@
 # frozen_string_literal: true
+# File: Instagram Posts
+#
+# Defines the instagram posts implementation.
+#
 
 ActiveAdmin.register InstagramPost do
   menu parent: 'Entries Listing', label: 'Instagram Posts'

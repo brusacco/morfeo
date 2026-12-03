@@ -1,10 +1,19 @@
 # frozen_string_literal: true
+# File: Home Controller
+#
+# Defines the home controller implementation.
+#
 
+# HomeController provides application behavior for this part of Morfeo.
+#
 class HomeController < ApplicationController
   before_action :authenticate_user!, except: %i[deploy check]
   # Only skip CSRF for webhook endpoints (deploy, check)
   skip_before_action :verify_authenticity_token, only: %i[deploy check]
 
+  # Performs index behavior.
+  #
+  # @return [Object] operation result.
   def index
     # NEW: Phase 1 & 2 - Executive Dashboard Data
     dashboard_data = HomeServices::DashboardAggregatorService.call(topics: @topicos, days_range: DAYS_RANGE)
@@ -73,6 +82,9 @@ class HomeController < ApplicationController
     @newspapers = Newspaper.where(date: Date.today)
   end
 
+  # Performs deploy behavior.
+  #
+  # @return [Object] operation result.
   def deploy
     Dir.chdir('/home/rails/morfeo') do
       system('export RAILS_ENV=production')
@@ -105,6 +117,9 @@ class HomeController < ApplicationController
     render plain: 'Deployment complete!'
   end
 
+  # Performs check behavior.
+  #
+  # @return [Object] operation result.
   def check
     @url = params[:url]
     @doc = Nokogiri::HTML(URI.parse(@url).open('User-Agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/92.0.4515.159 Safari/537.36'))
@@ -114,6 +129,10 @@ class HomeController < ApplicationController
 
   private
 
+  # Performs build topic chart series behavior.
+  #
+  # @param metric [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def build_topic_chart_series(metric)
     return [] if @topic_chart_series.blank?
 

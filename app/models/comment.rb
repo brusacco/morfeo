@@ -1,8 +1,18 @@
 # frozen_string_literal: true
+# File: Comment
+#
+# Defines the comment implementation.
+#
 
+# Comment provides application behavior for this part of Morfeo.
+#
 class Comment < ApplicationRecord
   belongs_to :entry, touch: true
 
+  # Performs word occurrences behavior.
+  #
+  # @param limit [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def self.word_occurrences(limit = 100)
     word_occurrences = Hash.new(0)
 
@@ -24,6 +34,10 @@ class Comment < ApplicationRecord
                     .take(limit)
   end
 
+  # Performs bigram occurrences behavior.
+  #
+  # @param limit [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def self.bigram_occurrences(limit = 100)
     word_occurrences = Hash.new(0)
 
@@ -48,6 +62,11 @@ class Comment < ApplicationRecord
                     .take(limit)
   end
 
+  # Performs contains substring? behavior.
+  #
+  # @param string [Object] argument supplied to the operation.
+  # @param substrings_array [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def self.contains_substring?(string, substrings_array)
     substrings_array.each do |substring|
       return true if string.match(/\b#{substring}\b/)

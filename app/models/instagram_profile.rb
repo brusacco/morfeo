@@ -1,5 +1,11 @@
 # frozen_string_literal: true
+# File: Instagram Profile
+#
+# Defines the instagram profile implementation.
+#
 
+# InstagramProfile provides application behavior for this part of Morfeo.
+#
 class InstagramProfile < ApplicationRecord
   # Relationships
   belongs_to :site, optional: true
@@ -30,6 +36,9 @@ class InstagramProfile < ApplicationRecord
 
   # Calculate engagement rate
   # Formula: (total_interactions / (total_posts * followers)) * 100
+  # Performs calculate engagement rate behavior.
+  #
+  # @return [Object] operation result.
   def calculate_engagement_rate
     return 0 if total_posts.zero? || followers.zero?
 
@@ -37,16 +46,25 @@ class InstagramProfile < ApplicationRecord
   end
 
   # Get Instagram profile URL
+  # Performs instagram url behavior.
+  #
+  # @return [Object] operation result.
   def instagram_url
     "https://www.instagram.com/#{username}/"
   end
 
   # Check if profile needs sync (older than 24 hours)
+  # Performs needs sync? behavior.
+  #
+  # @return [Object] operation result.
   def needs_sync?
     last_synced_at.nil? || last_synced_at < 24.hours.ago
   end
 
   # Check if profile data is incomplete (only has uid/username, missing other fields)
+  # Performs incomplete? behavior.
+  #
+  # @return [Object] operation result.
   def incomplete?
     return false if last_synced_at.present? # If synced at least once, consider it complete
     return true if full_name.blank? && followers.zero? # Missing basic data
@@ -54,11 +72,18 @@ class InstagramProfile < ApplicationRecord
   end
 
   # Get recent posts (from has_many relationship)
+  # Performs recent posts behavior.
+  #
+  # @param limit [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def recent_posts(limit = 10)
     instagram_posts.order(posted_at: :desc).limit(limit)
   end
 
   # Get average engagement per post
+  # Performs average engagement behavior.
+  #
+  # @return [Object] operation result.
   def average_engagement
     return 0 if total_posts.zero?
 
@@ -66,16 +91,25 @@ class InstagramProfile < ApplicationRecord
   end
 
   # Get total reach
+  # Performs total reach behavior.
+  #
+  # @return [Object] operation result.
   def total_reach
     estimated_reach
   end
 
   # Display name (full_name or username)
+  # Performs display name behavior.
+  #
+  # @return [Object] operation result.
   def display_name
     full_name.presence || username
   end
 
   # Get local profile image path (for serving from public directory)
+  # Performs local profile image path behavior.
+  #
+  # @return [Object] operation result.
   def local_profile_image_path
     return nil unless uid.present?
 
@@ -83,6 +117,9 @@ class InstagramProfile < ApplicationRecord
   end
 
   # Check if local image exists
+  # Performs local image exists? behavior.
+  #
+  # @return [Object] operation result.
   def local_image_exists?
     return false unless uid.present?
 
@@ -92,6 +129,9 @@ class InstagramProfile < ApplicationRecord
 
   # Get profile image URL (local if available, otherwise Instagram URL)
   # ALWAYS prefers local file if it exists to avoid CORS and improve performance
+  # Performs profile image url behavior.
+  #
+  # @return [Object] operation result.
   def profile_image_url
     return nil unless uid.present?
 
@@ -105,6 +145,9 @@ class InstagramProfile < ApplicationRecord
   end
 
   # Public method to sync profile data from API (callable from admin/controllers)
+  # Performs sync from api behavior.
+  #
+  # @return [Object] operation result.
   def sync_from_api
     update_profile_data
   end
@@ -113,6 +156,9 @@ class InstagramProfile < ApplicationRecord
 
   # Fetches uid from API before validation (on create only)
   # This ensures uid is present when validation runs
+  # Performs fetch uid from api behavior.
+  #
+  # @return [Object] operation result.
   def fetch_uid_from_api
     return if uid.present? # Skip if uid already set
     return unless username.present? # Need username to fetch
@@ -140,6 +186,9 @@ class InstagramProfile < ApplicationRecord
   end
 
   # Updates the Instagram profile's attributes from API
+  # Performs update profile data behavior.
+  #
+  # @return [Object] operation result.
   def update_profile_data
     result = InstagramServices::UpdateProfile.call(username)
 
@@ -161,6 +210,9 @@ class InstagramProfile < ApplicationRecord
 
   # Updates the associated site's image from Instagram profile picture
   # Only updates if the site does NOT have a Facebook page assigned (FB has priority)
+  # Performs update site image behavior.
+  #
+  # @return [Object] operation result.
   def update_site_image
     # Use avatar_image_url as primary source (from API), fallback to other fields if needed
     image_url = avatar_image_url.presence || profile_pic_url_hd.presence || profile_pic_url.presence
@@ -177,6 +229,9 @@ class InstagramProfile < ApplicationRecord
 
   # Check if avatar image should be downloaded
   # Triggers when any of the avatar URL fields change
+  # Performs should download avatar? behavior.
+  #
+  # @return [Object] operation result.
   def should_download_avatar?
     saved_change_to_avatar_image_url? ||
     saved_change_to_profile_pic_url_hd? ||
@@ -186,6 +241,9 @@ class InstagramProfile < ApplicationRecord
   # Downloads profile image from Instagram and saves locally
   # Avoids CORS issues by serving from local public directory
   # NOTE: Always downloads and overwrites existing image (profile pictures can change)
+  # Performs download profile image behavior.
+  #
+  # @return [Object] operation result.
   def download_profile_image
     return unless uid.present?
 

@@ -1,5 +1,11 @@
 # frozen_string_literal: true
+# File: Account Manager
+#
+# Defines the account manager implementation.
+#
 
+# TwitterServices provides application behavior for this part of Morfeo.
+#
 module TwitterServices
   # TwitterServices::AccountManager
   #
@@ -57,6 +63,9 @@ module TwitterServices
       'code: 429' # HTTP Too Many Requests
     ].freeze
 
+    # Performs initialize behavior.
+    #
+    # @return [Object] operation result.
     def initialize
       @accounts = load_accounts
       validate_accounts!
@@ -64,6 +73,9 @@ module TwitterServices
 
     # Get credentials for the currently active (non-rate-limited) account
     # Returns: Hash with :auth_token, :ct0_token, :account_index, :account_name
+    # Performs get active credentials behavior.
+    #
+    # @return [Object] operation result.
     def get_active_credentials
       # Try to find a non-rate-limited account
       @accounts.each_with_index do |account, index|
@@ -84,6 +96,11 @@ module TwitterServices
     end
 
     # Mark an account as rate limited (starts cooldown period)
+    # Performs mark rate limited behavior.
+    #
+    # @param account_index [Object] argument supplied to the operation.
+    # @param error_message [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def mark_rate_limited(account_index, error_message = nil)
       return unless valid_account_index?(account_index)
 
@@ -109,6 +126,10 @@ module TwitterServices
     end
 
     # Check if a specific account is currently rate limited
+    # Performs account rate limited? behavior.
+    #
+    # @param account_index [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def account_rate_limited?(account_index)
       return false unless valid_account_index?(account_index)
 
@@ -119,6 +140,10 @@ module TwitterServices
     end
 
     # Get remaining cooldown time in seconds for an account
+    # Performs get remaining cooldown behavior.
+    #
+    # @param account_index [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def get_remaining_cooldown(account_index)
       cooldown_until = Rails.cache.read(rate_limit_cache_key(account_index))
       return 0 if cooldown_until.nil?
@@ -128,6 +153,10 @@ module TwitterServices
     end
 
     # Check if an error message indicates rate limiting
+    # Performs rate limit error? behavior.
+    #
+    # @param error_message [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def self.rate_limit_error?(error_message)
       return false if error_message.blank?
 
@@ -135,6 +164,9 @@ module TwitterServices
     end
 
     # Get status of all accounts (for monitoring/debugging)
+    # Performs accounts status behavior.
+    #
+    # @return [Object] operation result.
     def accounts_status
       @accounts.map.with_index do |account, index|
         rate_limited = account_rate_limited?(index)
@@ -155,6 +187,11 @@ module TwitterServices
     #   manager.with_retry do |credentials|
     #     make_twitter_api_call(credentials)
     #   end
+    # Performs with retry behavior.
+    #
+    # @param max_attempts: 3 [Object] argument supplied to the operation.
+    # @param block [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def with_retry(max_attempts: 3, &block)
       attempts = 0
       last_error = nil
@@ -204,6 +241,9 @@ module TwitterServices
 
     private
 
+    # Performs load accounts behavior.
+    #
+    # @return [Object] operation result.
     def load_accounts
       accounts = []
 
@@ -255,6 +295,9 @@ module TwitterServices
       accounts
     end
 
+    # Performs validate accounts! behavior.
+    #
+    # @return [Object] operation result.
     def validate_accounts!
       if @accounts.empty?
         raise ArgumentError, 'No Twitter accounts configured. Set TWITTER_AUTH_TOKEN and TWITTER_CT0_TOKEN environment variables.'
@@ -266,10 +309,17 @@ module TwitterServices
       end
     end
 
+    # Performs valid account index? behavior.
+    #
+    # @param index [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def valid_account_index?(index)
       index >= 0 && index < @accounts.count
     end
 
+    # Performs find least recently limited account behavior.
+    #
+    # @return [Object] operation result.
     def find_least_recently_limited_account
       # Find the account whose cooldown will expire first
       min_cooldown = Float::INFINITY
@@ -286,6 +336,10 @@ module TwitterServices
       selected_index
     end
 
+    # Performs rate limit cache key behavior.
+    #
+    # @param account_index [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def rate_limit_cache_key(account_index)
       "#{CACHE_PREFIX}:rate_limited:account_#{account_index}"
     end

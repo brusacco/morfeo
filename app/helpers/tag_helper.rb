@@ -1,8 +1,18 @@
 # frozen_string_literal: true
+# File: Tag Helper
+#
+# Defines the tag helper implementation.
+#
 
+# TagHelper provides application behavior for this part of Morfeo.
+#
 module TagHelper
   include ActsAsTaggableOn::TagsHelper
 
+  # Performs polarity percentages behavior.
+  #
+  # @param data [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def polarity_percentages(data)
     total = Float(data.values.sum)
     return {} if total.zero?
@@ -12,6 +22,10 @@ module TagHelper
 
   # Returns polarity data with Spanish labels in correct order for pie charts
   # This ensures colors always match correctly regardless of which sentiments are present
+  # Performs polarity pie data behavior.
+  #
+  # @param data [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def polarity_pie_data(data)
     total = Float(data.values.sum)
     return {} if total.zero?
@@ -29,6 +43,10 @@ module TagHelper
   # Returns polarity stacked chart data with Spanish labels in correct order
   # For multi-series charts grouped by polarity and date
   # This ensures colors always match correctly: Green (Positivas), Grey (Neutras), Red (Negativas)
+  # Performs polarity stacked chart data behavior.
+  #
+  # @param grouped_data [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def polarity_stacked_chart_data(grouped_data)
     return {} if grouped_data.blank?
     
@@ -68,6 +86,12 @@ module TagHelper
     end
   end
 
+  # Performs prepare word cloud data behavior.
+  #
+  # @param word_occurrences [Object] argument supplied to the operation.
+  # @param positive_words [Object] argument supplied to the operation.
+  # @param negative_words [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def prepare_word_cloud_data(word_occurrences, positive_words, negative_words)
     return [] if word_occurrences.blank?
 

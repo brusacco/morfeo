@@ -1,4 +1,8 @@
 # frozen_string_literal: true
+# File: Application
+#
+# Defines the application implementation.
+#
 
 require_relative 'boot'
 
@@ -11,7 +15,11 @@ require_relative '../lib/extensions/anemone/encoding'
 # you've limited to :test, :development, or :production.
 Bundler.require(*Rails.groups)
 
+# Morfeo provides application behavior for this part of Morfeo.
+#
 module Morfeo
+  # Application provides application behavior for this part of Morfeo.
+  #
   class Application < Rails::Application
     # Initialize configuration defaults for originally generated Rails version.
     config.load_defaults(7.0)

@@ -1,7 +1,18 @@
 # frozen_string_literal: true
+# File: Encoding
+#
+# Defines the encoding implementation.
+#
 
+# Anemone provides application behavior for this part of Morfeo.
+#
 module Anemone
+  # Page provides application behavior for this part of Morfeo.
+  #
   class Page
+    # Performs doc behavior.
+    #
+    # @return [Object] operation result.
     def doc
       return @doc if @doc
 
@@ -25,6 +36,9 @@ module Anemone
 
     private
 
+    # Performs extract encoding from header behavior.
+    #
+    # @return [Object] operation result.
     def extract_encoding_from_header
       return nil unless @http_response&.content_type
       

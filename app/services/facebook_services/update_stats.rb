@@ -1,19 +1,38 @@
 # frozen_string_literal: true
+# File: Update Stats
+#
+# Defines the update stats implementation.
+#
 
+# FacebookServices provides application behavior for this part of Morfeo.
+#
 module FacebookServices
+  # UpdateStats provides application behavior for this part of Morfeo.
+  #
   class UpdateStats < ApplicationService
     # Timeouts - Increased to handle slow API responses
     TIMEOUT_SECONDS = 45
+    # OPEN_TIMEOUT_SECONDS stores configuration or implementation state.
+    #
     OPEN_TIMEOUT_SECONDS = 15
 
     # Retry configuration
     MAX_RETRIES = 3
+    # INITIAL_RETRY_DELAY stores configuration or implementation state.
+    #
     INITIAL_RETRY_DELAY = 2 # seconds
 
+    # Performs initialize behavior.
+    #
+    # @param id [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def initialize(id)
       @entry_id = id
     end
 
+    # Performs call behavior.
+    #
+    # @return [Object] operation result.
     def call
       entry = Entry.find(@entry_id)
       token = ENV.fetch('FACEBOOK_API_TOKEN') do

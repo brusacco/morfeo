@@ -1,9 +1,15 @@
 # frozen_string_literal: true
+# File: Get Posts Data Auth
+#
+# Defines the get posts data auth implementation.
+#
 
 require 'httparty'
 require 'json'
 require 'cgi'
 
+# TwitterServices provides application behavior for this part of Morfeo.
+#
 module TwitterServices
   # TwitterServices::GetPostsDataAuth
   #
@@ -55,6 +61,12 @@ module TwitterServices
 
     base_uri 'https://twitter.com/i/api'
 
+    # Performs initialize behavior.
+    #
+    # @param user_id [Object] argument supplied to the operation.
+    # @param max_requests: 3 [Object] argument supplied to the operation.
+    # @param use_proxy: false [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def initialize(user_id, max_requests: 3, use_proxy: false)
       @user_id = user_id
       @max_requests = max_requests # Number of paginated requests (each returns ~20 tweets)
@@ -70,6 +82,9 @@ module TwitterServices
       @current_account_index = credentials[:account_index]
     end
 
+    # Performs call behavior.
+    #
+    # @return [Object] operation result.
     def call
       # Validate required tokens
       if @auth_token.blank? || @ct0_token.blank?
@@ -165,6 +180,10 @@ module TwitterServices
 
     private
 
+    # Performs make direct request behavior.
+    #
+    # @param cursor [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def make_direct_request(cursor)
       self.class.get(
         '/graphql/E8Wq-_jFSaU7hxVcuOPR9g/UserTweets',
@@ -178,6 +197,10 @@ module TwitterServices
       )
     end
 
+    # Performs make proxy request behavior.
+    #
+    # @param cursor [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def make_proxy_request(cursor)
       # Build the full Twitter API URL
       base_url = 'https://twitter.com/i/api/graphql/E8Wq-_jFSaU7hxVcuOPR9g/UserTweets'
@@ -199,6 +222,9 @@ module TwitterServices
       HTTParty.get(proxy_url, timeout: 90, headers: auth_headers)
     end
 
+    # Performs auth headers behavior.
+    #
+    # @return [Object] operation result.
     def auth_headers
       {
         'Authorization' => "Bearer #{@bearer_token}",
@@ -211,6 +237,10 @@ module TwitterServices
       }
     end
 
+    # Performs variables behavior.
+    #
+    # @param cursor [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def variables(cursor = nil)
       vars = {
         userId: @user_id,
@@ -225,6 +255,10 @@ module TwitterServices
       vars
     end
 
+    # Performs extract cursor behavior.
+    #
+    # @param data [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def extract_cursor(data)
       # Navigate through the response to find the bottom cursor
       # Try the newer timeline_v2 structure first
@@ -254,6 +288,9 @@ module TwitterServices
       nil
     end
 
+    # Performs features behavior.
+    #
+    # @return [Object] operation result.
     def features
       {
         rweb_video_screen_enabled: false,

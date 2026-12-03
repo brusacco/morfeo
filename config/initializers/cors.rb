@@ -1,4 +1,8 @@
 # frozen_string_literal: true
+# File: Cors
+#
+# Defines the cors implementation.
+#
 
 Rails.application.config.middleware.insert_before 0, Rack::Cors do
   allow do

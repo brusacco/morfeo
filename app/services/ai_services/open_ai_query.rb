@@ -1,14 +1,33 @@
 # frozen_string_literal: true
+# File: Open Ai Query
+#
+# Defines the open ai query implementation.
+#
 
+# AiServices provides application behavior for this part of Morfeo.
+#
 module AiServices
+  # OpenAiQuery provides application behavior for this part of Morfeo.
+  #
   class OpenAiQuery < ApplicationService
+    # Performs initialize behavior.
+    #
+    # @param text [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def initialize(text)
       @text = text
     end
 
+    # MAX_RETRIES stores configuration or implementation state.
+    #
     MAX_RETRIES = 3
+    # RETRY_BASE_DELAY stores configuration or implementation state.
+    #
     RETRY_BASE_DELAY = 2 # seconds (exponential: 2^attempt)
 
+    # Performs call behavior.
+    #
+    # @return [Object] operation result.
     def call
       client = OpenAI::Client.new(access_token: ENV.fetch('OPENAI_ACCESS_TOKEN', nil))
       attempt = 0

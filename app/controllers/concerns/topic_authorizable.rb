@@ -1,4 +1,8 @@
 # frozen_string_literal: true
+# File: Topic Authorizable
+#
+# Defines the topic authorizable implementation.
+#
 
 # TopicAuthorizable Concern
 # Provides consistent authorization logic for topic-based controllers
@@ -30,6 +34,9 @@ module TopicAuthorizable
 
   # Main authorization method
   # Checks if current user can access the topic
+  # Performs authorize topic access! behavior.
+  #
+  # @return [Object] operation result.
   def authorize_topic_access!
     return if can_access_topic?
 
@@ -38,27 +45,42 @@ module TopicAuthorizable
 
   # Check if user can access the topic
   # Override this method in controller if custom logic is needed
+  # Performs can access topic? behavior.
+  #
+  # @return [Object] operation result.
   def can_access_topic?
     topic_exists? && topic_active? && user_has_topic_access?
   end
 
   # Check if topic exists
+  # Performs topic exists? behavior.
+  #
+  # @return [Object] operation result.
   def topic_exists?
     @topic.present?
   end
 
   # Check if topic is active
+  # Performs topic active? behavior.
+  #
+  # @return [Object] operation result.
   def topic_active?
     @topic.status == true
   end
 
   # Check if current user has access to the topic
+  # Performs user has topic access? behavior.
+  #
+  # @return [Object] operation result.
   def user_has_topic_access?
     @topic.users.exists?(current_user.id)
   end
 
   # Handle unauthorized access
   # Override this method in controller for custom behavior
+  # Performs handle unauthorized topic access behavior.
+  #
+  # @return [Object] operation result.
   def handle_unauthorized_topic_access
     Rails.logger.warn "Unauthorized topic access attempt: user=#{current_user&.id}, topic=#{@topic&.id}"
 
@@ -72,6 +94,9 @@ module TopicAuthorizable
 
   # Helper method to get detailed authorization status
   # Useful for debugging or custom error messages
+  # Performs topic authorization status behavior.
+  #
+  # @return [Object] operation result.
   def topic_authorization_status
     {
       topic_exists: topic_exists?,

@@ -1,6 +1,14 @@
 # frozen_string_literal: true
+# File: Omniauth Callbacks Controller
+#
+# Defines the omniauth callbacks controller implementation.
+#
 
+# Users provides application behavior for this part of Morfeo.
+#
 module Users
+  # OmniauthCallbacksController provides application behavior for this part of Morfeo.
+  #
   class OmniauthCallbacksController < Devise::OmniauthCallbacksController
     # You should configure your model like this:
     # devise :omniauthable, omniauth_providers: [:twitter]

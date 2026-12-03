@@ -1,4 +1,8 @@
 # frozen_string_literal: true
+# File: Facebook Sentiment Presenter
+#
+# Defines the facebook sentiment presenter implementation.
+#
 
 # Presenter for Facebook sentiment analysis
 # Encapsulates Facebook-specific sentiment logic and data formatting
@@ -22,6 +26,10 @@ class FacebookSentimentPresenter
   # @option options [Array] :controversial_posts Controversial posts
   # @option options [Hash] :emotional_trends Emotional intensity data
   # @option options [Hash] :sentiment_trend 24h trend data
+  # Performs initialize behavior.
+  #
+  # @param options [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def initialize(options = {})
     @sentiment_summary = options[:sentiment_summary]
     @sentiment_distribution = options[:sentiment_distribution]

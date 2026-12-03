@@ -1,5 +1,11 @@
 # frozen_string_literal: true
+# File: Pdf Service
+#
+# Defines the pdf service implementation.
+#
 
+# DigitalDashboardServices provides application behavior for this part of Morfeo.
+#
 module DigitalDashboardServices
   # Service for generating PDF-specific data for digital topic dashboards
   # Handles special calculations and data formatting required for PDF reports
@@ -183,8 +189,15 @@ module DigitalDashboardServices
     MIN_WORD_LENGTH = 3
     # Minimum frequency thresholds
     MIN_WORD_FREQUENCY = 5
+    # MIN_BIGRAM_FREQUENCY stores configuration or implementation state.
+    #
     MIN_BIGRAM_FREQUENCY = 2
 
+    # Performs initialize behavior.
+    #
+    # @param topic [Object] argument supplied to the operation.
+    # @param days_range: DAYS_RANGE [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def initialize(topic:, days_range: DAYS_RANGE)
       @topic = topic
       @days_range = (days_range || DAYS_RANGE || 7).to_i # Default to 7 days if not provided
@@ -194,6 +207,9 @@ module DigitalDashboardServices
       @topic_data_cache = nil # Memoization for topic_data
     end
 
+    # Performs call behavior.
+    #
+    # @return [Object] operation result.
     def call
       {
         topic_data: topic_data,
@@ -207,10 +223,16 @@ module DigitalDashboardServices
     private
 
     # Memoized topic data to avoid reloading entries multiple times
+    # Performs topic data behavior.
+    #
+    # @return [Object] operation result.
     def topic_data
       @topic_data_cache ||= load_topic_data
     end
 
+    # Performs load topic data behavior.
+    #
+    # @return [Object] operation result.
     def load_topic_data
       return empty_topic_data if @tag_names.empty?
 
@@ -240,6 +262,10 @@ module DigitalDashboardServices
       }
     end
 
+    # Performs calculate polarity data behavior.
+    #
+    # @param entries [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def calculate_polarity_data(entries)
       # Use distinct to avoid counting duplicate rows from joins
       base_query = entries.distinct.reorder(nil)
@@ -253,6 +279,10 @@ module DigitalDashboardServices
       }
     end
 
+    # Performs calculate site data behavior.
+    #
+    # @param entries [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def calculate_site_data(entries)
       # Use distinct to avoid counting duplicate rows from joins
       base_query = entries.distinct.reorder(nil).group('sites.name')
@@ -278,6 +308,9 @@ module DigitalDashboardServices
       }
     end
 
+    # Performs load chart data behavior.
+    #
+    # @return [Object] operation result.
     def load_chart_data
       # Load pre-aggregated stats for the specified date range (single query)
       stats = @topic.topic_stat_dailies
@@ -305,6 +338,10 @@ module DigitalDashboardServices
       end
     end
 
+    # Performs build chart data from stats behavior.
+    #
+    # @param stats [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def build_chart_data_from_stats(stats)
       chart_entries_counts = {}
       chart_entries_sums = {}
@@ -338,6 +375,9 @@ module DigitalDashboardServices
       }
     end
 
+    # Performs load tags and words behavior.
+    #
+    # @return [Object] operation result.
     def load_tags_and_words
       entries = topic_data[:entries].to_a # Force load once
 
@@ -348,6 +388,10 @@ module DigitalDashboardServices
       word_data.merge(tag_data).merge(report: @topic.reports.last, comments: nil, comments_word_occurrences: {})
     end
 
+    # Performs analyze text behavior.
+    #
+    # @param entries [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def analyze_text(entries)
       # Analyze words and bigrams in one pass through entries
       words_hash = {}
@@ -376,6 +420,10 @@ module DigitalDashboardServices
       }
     end
 
+    # Performs analyze tags behavior.
+    #
+    # @param entries [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def analyze_tags(entries)
       tags = @topic.tags.to_a
       return empty_tag_data if tags.empty?
@@ -404,6 +452,9 @@ module DigitalDashboardServices
       }
     end
 
+    # Performs calculate pdf percentages behavior.
+    #
+    # @return [Object] operation result.
     def calculate_pdf_percentages
       entries_count = topic_data[:entries_count]
       entries_total_sum = topic_data[:entries_total_sum]
@@ -426,6 +477,11 @@ module DigitalDashboardServices
       polarity_percentages.merge(sov_data).merge(top_entries_data).merge(polarity_stats).merge(promedio: promedio)
     end
 
+    # Performs calculate share of voice behavior.
+    #
+    # @param entries_count [Object] argument supplied to the operation.
+    # @param entries_total_sum [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def calculate_share_of_voice(entries_count, entries_total_sum)
       # Efficient query: count/sum in single query with exclusion
       topic_entry_ids = topic_data[:entries].pluck(:id)
@@ -448,6 +504,11 @@ module DigitalDashboardServices
       }
     end
 
+    # Performs calculate polarity percentages behavior.
+    #
+    # @param polarity_counts [Object] argument supplied to the operation.
+    # @param total_count [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def calculate_polarity_percentages(polarity_counts, total_count)
       {
         percentage_positives: safe_percentage(polarity_counts['positive'] || 0, total_count),
@@ -456,6 +517,9 @@ module DigitalDashboardServices
       }
     end
 
+    # Performs calculate top entries data behavior.
+    #
+    # @return [Object] operation result.
     def calculate_top_entries_data
       ordered_entries = topic_data[:entries].order(total_count: :desc)
 
@@ -465,6 +529,10 @@ module DigitalDashboardServices
       }
     end
 
+    # Performs calculate polarity stats behavior.
+    #
+    # @param polarity_sums [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def calculate_polarity_stats(polarity_sums)
       {
         positives: polarity_sums['positive'] || 0,
@@ -475,11 +543,19 @@ module DigitalDashboardServices
 
     # Helper methods
 
+    # Performs build entry text behavior.
+    #
+    # @param entry [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def build_entry_text(entry)
       content = entry.content.presence || entry.description.presence || ''
       "#{entry.title} #{content}"
     end
 
+    # Performs tokenize text behavior.
+    #
+    # @param text [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def tokenize_text(text)
       text.gsub(/[[:punct:]]/, '')
           .split
@@ -487,20 +563,40 @@ module DigitalDashboardServices
           .select { |word| word.length >= MIN_WORD_LENGTH && !STOP_WORDS.include?(word) }
     end
 
+    # Performs filter and sort occurrences behavior.
+    #
+    # @param hash [Object] argument supplied to the operation.
+    # @param min_frequency [Object] argument supplied to the operation.
+    # @param limit [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def filter_and_sort_occurrences(hash, min_frequency, limit)
       hash.select { |_, count| count > min_frequency }
           .sort_by { |_, count| -count }
           .first(limit)
     end
 
+    # Performs normalize polarity hash behavior.
+    #
+    # @param hash [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def normalize_polarity_hash(hash)
       hash.transform_keys { |key| POLARITY_MAP[key] || key.to_s }
     end
 
+    # Performs parse word list behavior.
+    #
+    # @param word_string [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def parse_word_list(word_string)
       word_string.present? ? word_string.split(',').map(&:strip) : []
     end
 
+    # Performs safe percentage behavior.
+    #
+    # @param numerator [Object] argument supplied to the operation.
+    # @param denominator [Object] argument supplied to the operation.
+    # @param decimals: 0 [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def safe_percentage(numerator, denominator, decimals: 0)
       return 0 if denominator.zero?
 
@@ -509,6 +605,9 @@ module DigitalDashboardServices
 
     # Empty data structures for edge cases
 
+    # Performs empty topic data behavior.
+    #
+    # @return [Object] operation result.
     def empty_topic_data
       {
         tag_list: [],
@@ -528,6 +627,9 @@ module DigitalDashboardServices
       }
     end
 
+    # Performs empty tag data behavior.
+    #
+    # @return [Object] operation result.
     def empty_tag_data
       {
         tags: [],
@@ -538,6 +640,9 @@ module DigitalDashboardServices
       }
     end
 
+    # Performs empty percentages behavior.
+    #
+    # @return [Object] operation result.
     def empty_percentages
       {
         percentage_positives: 0,

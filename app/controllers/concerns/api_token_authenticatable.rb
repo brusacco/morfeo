@@ -1,10 +1,19 @@
 # frozen_string_literal: true
+# File: Api Token Authenticatable
+#
+# Defines the api token authenticatable implementation.
+#
 
+# ApiTokenAuthenticatable provides application behavior for this part of Morfeo.
+#
 module ApiTokenAuthenticatable
   extend ActiveSupport::Concern
 
   private
 
+  # Performs authenticate editorial api token! behavior.
+  #
+  # @return [Object] operation result.
   def authenticate_editorial_api_token!
     expected_token = ENV['MOOPIO_EDITORIAL_API_TOKEN'].to_s
     provided_token = editorial_api_token
@@ -16,6 +25,9 @@ module ApiTokenAuthenticatable
     render_unauthorized
   end
 
+  # Performs editorial api token behavior.
+  #
+  # @return [Object] operation result.
   def editorial_api_token
     api_key = request.headers['X-API-Key'].to_s.strip.presence
     return api_key if api_key
@@ -24,6 +36,9 @@ module ApiTokenAuthenticatable
     authorization.delete_prefix('Bearer ').strip if authorization.start_with?('Bearer ')
   end
 
+  # Performs render unauthorized behavior.
+  #
+  # @return [Object] operation result.
   def render_unauthorized
     render json: {
              error: 'unauthorized',
@@ -32,6 +47,11 @@ module ApiTokenAuthenticatable
            status: :unauthorized
   end
 
+  # Performs parse api date behavior.
+  #
+  # @param value [Object] argument supplied to the operation.
+  # @param bound [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def parse_api_date(value, bound:)
     return if value.blank?
 
@@ -47,32 +67,56 @@ module ApiTokenAuthenticatable
     nil
   end
 
+  # Performs start time behavior.
+  #
+  # @return [Object] operation result.
   def start_time
     parse_api_date(params[:from], bound: :from) || Time.zone.at(0)
   end
 
+  # Performs end time behavior.
+  #
+  # @return [Object] operation result.
   def end_time
     parse_api_date(params[:to], bound: :to) || Time.zone.now
   end
 
+  # Performs per page behavior.
+  #
+  # @return [Object] operation result.
   def per_page
     [[strict_integer(params[:per_page], 25), 1].max, 100].min
   end
 
+  # Performs offset behavior.
+  #
+  # @return [Object] operation result.
   def offset
     (current_page - 1) * per_page
   end
 
+  # Performs current page behavior.
+  #
+  # @return [Object] operation result.
   def current_page
     [strict_integer(params[:page], 1), 1].max
   end
 
+  # Performs strict integer behavior.
+  #
+  # @param value [Object] argument supplied to the operation.
+  # @param default [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def strict_integer(value, default)
     Integer(value, 10)
   rescue ArgumentError, TypeError
     default
   end
 
+  # Performs reject unknown api parameters! behavior.
+  #
+  # @param allowed [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def reject_unknown_api_parameters!(*allowed)
     unknown = request.query_parameters.keys.map(&:to_s) - allowed.map(&:to_s)
     return if unknown.empty?
@@ -84,6 +128,10 @@ module ApiTokenAuthenticatable
            status: :unprocessable_entity
   end
 
+  # Performs canonical tag name behavior.
+  #
+  # @param value [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def canonical_tag_name(value)
     return if value.blank?
 
@@ -94,6 +142,10 @@ module ApiTokenAuthenticatable
     end&.name
   end
 
+  # Performs pagination meta behavior.
+  #
+  # @param count [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def pagination_meta(count)
     {
       page: current_page,

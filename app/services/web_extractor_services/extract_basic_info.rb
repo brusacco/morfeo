@@ -1,12 +1,27 @@
 # frozen_string_literal: true
+# File: Extract Basic Info
+#
+# Defines the extract basic info implementation.
+#
 
+# WebExtractorServices provides application behavior for this part of Morfeo.
+#
 module WebExtractorServices
+  # ExtractBasicInfo provides application behavior for this part of Morfeo.
+  #
   class ExtractBasicInfo < ApplicationService
+    # Performs initialize behavior.
+    #
+    # @param doc [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def initialize(doc)
       @doc = doc
     end
 
     #-------------------------------------------------------------
+    # Performs call behavior.
+    #
+    # @return [Object] operation result.
     def call
       title = extract_title.truncate(250)
       description = extract_description
@@ -19,6 +34,9 @@ module WebExtractorServices
     #-------------------------------------------------------------
     # Extract title from pages
     #-------------------------------------------------------------
+    # Performs extract title behavior.
+    #
+    # @return [Object] operation result.
     def extract_title
       if @doc.at('meta[property="og:title"]')
         title = @doc.at('meta[property="og:title"]')[:content]
@@ -33,6 +51,9 @@ module WebExtractorServices
     #-------------------------------------------------------------
     # Extract description from pages
     #-------------------------------------------------------------
+    # Performs extract description behavior.
+    #
+    # @return [Object] operation result.
     def extract_description
       if @doc.at('meta[property="og:description"]')
         description = @doc.at('meta[property="og:description"]')[:content]&.strip
@@ -47,6 +68,9 @@ module WebExtractorServices
     #-------------------------------------------------------------
     # Extract image url from pages
     #-------------------------------------------------------------
+    # Performs extract image url behavior.
+    #
+    # @return [Object] operation result.
     def extract_image_url
       @doc.at('meta[property="og:image"]')[:content] if @doc.at('meta[property="og:image"]')
     end

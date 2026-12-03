@@ -1,13 +1,27 @@
 # frozen_string_literal: true
+# File: Link Extractor
+#
+# Defines the link extractor implementation.
+#
 
+# HeadlessCrawlerServices provides application behavior for this part of Morfeo.
+#
 module HeadlessCrawlerServices
   # Extracts and filters article links from a site's homepage
   class LinkExtractor < ApplicationService
+    # Performs initialize behavior.
+    #
+    # @param driver [Object] argument supplied to the operation.
+    # @param site [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def initialize(driver:, site:)
       @driver = driver
       @site = site
     end
 
+    # Performs call behavior.
+    #
+    # @return [Object] operation result.
     def call
       all_links = extract_all_links
       filtered_links = filter_links(all_links[:matched_links])
@@ -38,6 +52,9 @@ module HeadlessCrawlerServices
 
     private
 
+    # Performs extract all links behavior.
+    #
+    # @return [Object] operation result.
     def extract_all_links
       all_links = []
       matched_links = []
@@ -64,16 +81,27 @@ module HeadlessCrawlerServices
       }
     end
     
+    # Performs extract links behavior.
+    #
+    # @return [Object] operation result.
     def extract_links
       result = extract_all_links
       result[:matched_links]
     end
 
+    # Performs filter links behavior.
+    #
+    # @param links [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def filter_links(links)
       # Remove duplicates and sort for consistent processing
       links.uniq.sort
     end
 
+    # Performs matches site filter? behavior.
+    #
+    # @param url [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def matches_site_filter?(url)
       return false unless @site.filter.present?
       

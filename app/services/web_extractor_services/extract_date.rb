@@ -1,13 +1,28 @@
 # frozen_string_literal: true
+# File: Extract Date
+#
+# Defines the extract date implementation.
+#
 
+# WebExtractorServices provides application behavior for this part of Morfeo.
+#
 module WebExtractorServices
+  # ExtractDate provides application behavior for this part of Morfeo.
+  #
   class ExtractDate < ApplicationService
+    # Performs initialize behavior.
+    #
+    # @param doc [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def initialize(doc)
       @doc = doc
       @parsed = false
       @date = nil
     end
 
+    # Performs call behavior.
+    #
+    # @return [Object] operation result.
     def call
       if @doc.at('meta[property="article:published_time"]')
         @date = @doc.at('meta[property="article:published_time"]')[:content]
@@ -126,6 +141,10 @@ module WebExtractorServices
     #------------------------------------------------------------------------------------
     # Parse ld+json data
     #------------------------------------------------------------------------------------
+    # Performs date from ld behavior.
+    #
+    # @param json_ld [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def date_from_ld(json_ld)
       return if json_ld.blank?
 
@@ -148,6 +167,11 @@ module WebExtractorServices
     #------------------------------------------------------------------------------------
     # Find a key in a JSON structure at any level (recursive)
     #------------------------------------------------------------------------------------
+    # Performs find key behavior.
+    #
+    # @param data [Object] argument supplied to the operation.
+    # @param key [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def find_key(data, key)
       return unless data
 
@@ -174,6 +198,10 @@ module WebExtractorServices
     #------------------------------------------------------------------------------------
     # TRANSLATE DATESs
     #------------------------------------------------------------------------------------
+    # Performs translate crawled date behavior.
+    #
+    # @param date [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def translate_crawled_date(date)
       date.strip!
       date.gsub!('Fecha de publicacion:', '')
@@ -207,10 +235,18 @@ module WebExtractorServices
 
     private
 
+    # Performs strip non ascii behavior.
+    #
+    # @param text [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def strip_non_ascii(text)
       text.gsub(/[^\x00-\x7F]/, '')
     end
 
+    # Performs valid date range? behavior.
+    #
+    # @param date [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def valid_date_range?(date)
       return false unless date
 

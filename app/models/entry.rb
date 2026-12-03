@@ -1,8 +1,16 @@
 # frozen_string_literal: true
+# File: Entry
+#
+# Defines the entry implementation.
+#
 
+# Entry provides application behavior for this part of Morfeo.
+#
 class Entry < ApplicationRecord
   include WithAnyTagIds
 
+  # TEXT_ANALYSIS_LIMIT stores configuration or implementation state.
+  #
   TEXT_ANALYSIS_LIMIT = 500
 
   # Disable Elasticsearch indexing since we're using direct associations now
@@ -38,6 +46,8 @@ class Entry < ApplicationRecord
 
   # Pre-compiled regex and bad words set for performance
   NGRAM_REGEX = /\b([a-zø-ÿ]{3,})\s([a-zø-ÿ]{3,})\b/i
+  # BAD_WORDS stores configuration or implementation state.
+  #
   BAD_WORDS = Set.new(
     %w[
       noticias
@@ -88,10 +98,17 @@ class Entry < ApplicationRecord
   scope :disabled, -> { where(enabled: false) }
   enum :polarity, { neutral: 0, positive: 1, negative: 2 }
 
+  # Performs positives behavior.
+  #
+  # @return [Object] operation result.
   def self.positives
     where(polarity: :positive).pluck(:id)
   end
 
+  # Performs prompt behavior.
+  #
+  # @param topic [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def self.prompt(topic)
     text = ''
     separator = '####'
@@ -108,6 +125,10 @@ class Entry < ApplicationRecord
     Analiza el tono y las opiniones expresadas en las noticias utilizando técnicas de análisis de sentimientos."
   end
 
+  # Performs generate report behavior.
+  #
+  # @param topic [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def self.generate_report(topic)
     prompt = all.prompt(topic)
     response = AiServices::OpenAiQuery.call(prompt)
@@ -116,14 +137,27 @@ class Entry < ApplicationRecord
     response.data
   end
 
+  # Performs bigram occurrences behavior.
+  #
+  # @param limit [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def self.bigram_occurrences(limit = 100)
     text_occurrences(bigram_limit: limit)[:bigram_occurrences]
   end
 
+  # Performs word occurrences behavior.
+  #
+  # @param limit [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def self.word_occurrences(limit = 100)
     text_occurrences(word_limit: limit)[:word_occurrences]
   end
 
+  # Performs text occurrences behavior.
+  #
+  # @param word_limit: 100 [Object] argument supplied to the operation.
+  # @param bigram_limit: 100 [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def self.text_occurrences(word_limit: 100, bigram_limit: 100)
     words = Hash.new(0)
     bigrams = Hash.new(0)
@@ -165,47 +199,100 @@ class Entry < ApplicationRecord
     }
   end
 
+  # Performs tagged on entry quantity behavior.
+  #
+  # @param tag [Object] argument supplied to the operation.
+  # @param date [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def self.tagged_on_entry_quantity(tag, date)
     tagged_with(tag, any: true).tagged_date(date).size
   end
 
+  # Performs tagged on entry interaction behavior.
+  #
+  # @param tag [Object] argument supplied to the operation.
+  # @param date [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def self.tagged_on_entry_interaction(tag, date)
     tagged_with(tag, any: true).tagged_date(date).sum(:total_count)
   end
 
+  # Performs tagged on neutral quantity behavior.
+  #
+  # @param tag [Object] argument supplied to the operation.
+  # @param date [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def self.tagged_on_neutral_quantity(tag, date)
     tagged_with(tag, any: true).tagged_date(date).where(polarity: 0).size
   end
 
+  # Performs tagged on positive quantity behavior.
+  #
+  # @param tag [Object] argument supplied to the operation.
+  # @param date [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def self.tagged_on_positive_quantity(tag, date)
     tagged_with(tag, any: true).tagged_date(date).where(polarity: 1).size
   end
 
+  # Performs tagged on negative quantity behavior.
+  #
+  # @param tag [Object] argument supplied to the operation.
+  # @param date [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def self.tagged_on_negative_quantity(tag, date)
     tagged_with(tag, any: true).tagged_date(date).where(polarity: 2).size
   end
 
+  # Performs tagged on neutral interaction behavior.
+  #
+  # @param tag [Object] argument supplied to the operation.
+  # @param date [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def self.tagged_on_neutral_interaction(tag, date)
     tagged_with(tag, any: true).tagged_date(date).where(polarity: 0).sum(:total_count)
   end
 
+  # Performs tagged on positive interaction behavior.
+  #
+  # @param tag [Object] argument supplied to the operation.
+  # @param date [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def self.tagged_on_positive_interaction(tag, date)
     tagged_with(tag, any: true).tagged_date(date).where(polarity: 1).sum(:total_count)
   end
 
+  # Performs tagged on negative interaction behavior.
+  #
+  # @param tag [Object] argument supplied to the operation.
+  # @param date [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def self.tagged_on_negative_interaction(tag, date)
     tagged_with(tag, any: true).tagged_date(date).where(polarity: 2).sum(:total_count)
   end
 
   # Title
+  # Performs tagged on title entry quantity behavior.
+  #
+  # @param tag [Object] argument supplied to the operation.
+  # @param date [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def self.tagged_on_title_entry_quantity(tag, date)
     tagged_with(tag, on: :title_tags, any: true).tagged_date(date).size
   end
 
+  # Performs tagged on title entry interaction behavior.
+  #
+  # @param tag [Object] argument supplied to the operation.
+  # @param date [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def self.tagged_on_title_entry_interaction(tag, date)
     tagged_with(tag, on: :title_tags, any: true).tagged_date(date).sum(:total_count)
   end
 
+  # Performs search data behavior.
+  #
+  # @return [Object] operation result.
   def search_data
     {
       title: title,
@@ -219,6 +306,10 @@ class Entry < ApplicationRecord
     }
   end
 
+  # Performs set polarity behavior.
+  #
+  # @param force: false [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def set_polarity(force: false)
     # Skip if polarity already set (unless forced)
     return polarity if polarity.present? && !force
@@ -240,10 +331,16 @@ class Entry < ApplicationRecord
     polarity
   end
 
+  # Performs belongs to any topic? behavior.
+  #
+  # @return [Object] operation result.
   def belongs_to_any_topic?
     Topic.joins(:tags).where(tags: { id: tag_ids }).exists?
   end
 
+  # Performs clean image behavior.
+  #
+  # @return [Object] operation result.
   def clean_image
     if image_url.blank? || image_url == 'null'
       if site.page && site.page.picture.present?
@@ -256,6 +353,9 @@ class Entry < ApplicationRecord
     end
   end
 
+  # Performs all tags behavior.
+  #
+  # @return [Object] operation result.
   def all_tags
     response = []
     response << tags.map(&:name)
@@ -265,6 +365,9 @@ class Entry < ApplicationRecord
     response.uniq.flatten
   end
 
+  # Performs bigrams behavior.
+  #
+  # @return [Object] operation result.
   def bigrams
     return bigram_list if bigram_list.present?
 
@@ -273,6 +376,9 @@ class Entry < ApplicationRecord
     # bigram_list
   end
 
+  # Performs trigrams behavior.
+  #
+  # @return [Object] operation result.
   def trigrams
     return trigram_list if trigram_list.present?
 
@@ -283,6 +389,9 @@ class Entry < ApplicationRecord
 
   # NEW: Sync regular tags to topics
   # This is PUBLIC so it can be called from rake tasks and background jobs
+  # Performs sync topics from tags behavior.
+  #
+  # @return [Object] operation result.
   def sync_topics_from_tags
     return if tag_list.empty?
 
@@ -304,6 +413,9 @@ class Entry < ApplicationRecord
 
   # NEW: Sync title tags to topics
   # This is PUBLIC so it can be called from rake tasks and background jobs
+  # Performs sync title topics from tags behavior.
+  #
+  # @return [Object] operation result.
   def sync_title_topics_from_tags
     return if title_tag_list.empty?
 
@@ -324,6 +436,10 @@ class Entry < ApplicationRecord
 
   private
 
+  # Performs call ai behavior.
+  #
+  # @param text [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def call_ai(text)
     client = OpenAI::Client.new(access_token: ENV.fetch('OPENAI_ACCESS_TOKEN', nil))
     response = client.chat(
@@ -336,6 +452,10 @@ class Entry < ApplicationRecord
     response.dig('choices', 0, 'message', 'content')
   end
 
+  # Performs ngrams behavior.
+  #
+  # @param n [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def ngrams(n = 2)
     # regex = /([A-ZÀ-Ö][a-zø-ÿ]{3,})\s([A-ZÀ-Ö][a-zø-ÿ]{3,})/
     # regex = /([a-zø-ÿ]{3,})\s([a-zø-ÿ]{3,})/
@@ -384,6 +504,10 @@ class Entry < ApplicationRecord
     ngrams.uniq
   end
 
+  # Performs clean text behavior.
+  #
+  # @param text [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def clean_text(text)
     return '' if text.nil?
 
@@ -394,10 +518,17 @@ class Entry < ApplicationRecord
     text
   end
 
+  # Performs set published date behavior.
+  #
+  # @return [Object] operation result.
   def set_published_date
     self.published_date = published_at.to_date if published_at.present?
   end
 
+  # Performs contains substring? behavior.
+  #
+  # @param string [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def contains_substring?(string)
     BAD_WORDS.any? { |word| string.include?(word) }
   end

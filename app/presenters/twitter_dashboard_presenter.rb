@@ -1,4 +1,8 @@
 # frozen_string_literal: true
+# File: Twitter Dashboard Presenter
+#
+# Defines the twitter dashboard presenter implementation.
+#
 
 # Presenter for Twitter dashboard
 # Encapsulates Twitter-specific dashboard logic and data formatting
@@ -37,6 +41,10 @@ class TwitterDashboardPresenter
   # @option options [Array] :positive_words Positive keywords
   # @option options [Array] :negative_words Negative keywords
   # @option options [Hash] :site_top_counts Top sources
+  # Performs initialize behavior.
+  #
+  # @param options [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def initialize(options = {})
     @topic = options[:topic]
     @total_posts = options[:total_posts] || 0

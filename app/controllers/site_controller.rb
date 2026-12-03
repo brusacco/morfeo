@@ -1,8 +1,17 @@
 # frozen_string_literal: true
+# File: Site Controller
+#
+# Defines the site controller implementation.
+#
 
+# SiteController provides application behavior for this part of Morfeo.
+#
 class SiteController < ApplicationController
   before_action :authenticate_user!
 
+  # Performs show behavior.
+  #
+  # @return [Object] operation result.
   def show
     @site = Site.find(params[:id])
     

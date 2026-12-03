@@ -1,3 +1,7 @@
+# File: Templates
+#
+# Defines the templates implementation.
+#
 ActiveAdmin.register Template do
   menu parent: 'Settings', label: 'Templates'
   permit_params :topic_id, :title, :sumary, :start_date, :end_date, :admin_user_id
@@ -8,11 +12,17 @@ ActiveAdmin.register Template do
   end
 
   controller do
+    # Performs create behavior.
+    #
+    # @return [Object] operation result.
     def create
       params[:template][:admin_user_id] = current_admin_user.id
       super
     end
 
+    # Performs update behavior.
+    #
+    # @return [Object] operation result.
     def update
       params[:template][:admin_user_id] = current_admin_user.id
       super

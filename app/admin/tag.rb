@@ -1,4 +1,8 @@
 # frozen_string_literal: true
+# File: Tag
+#
+# Defines the tag implementation.
+#
 
 ActiveAdmin.register Tag do
   menu parent: 'Topics Setup', label: 'Setup Tags'

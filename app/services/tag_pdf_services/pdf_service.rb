@@ -1,5 +1,11 @@
 # frozen_string_literal: true
+# File: Pdf Service
+#
+# Defines the pdf service implementation.
+#
 
+# TagPdfServices provides application behavior for this part of Morfeo.
+#
 module TagPdfServices
   # Service for generating PDF-specific data for tag dashboards
   # Handles special calculations and data formatting required for PDF reports
@@ -34,8 +40,15 @@ module TagPdfServices
     MIN_WORD_LENGTH = 3
     # Minimum frequency thresholds
     MIN_WORD_FREQUENCY = 5
+    # MIN_BIGRAM_FREQUENCY stores configuration or implementation state.
+    #
     MIN_BIGRAM_FREQUENCY = 2
 
+    # Performs initialize behavior.
+    #
+    # @param tag [Object] argument supplied to the operation.
+    # @param days_range: DAYS_RANGE [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def initialize(tag:, days_range: DAYS_RANGE)
       @tag = tag
       @days_range = (days_range || DAYS_RANGE || 7).to_i # Default to 7 days if not provided
@@ -44,6 +57,9 @@ module TagPdfServices
       @tag_data_cache = nil # Memoization for tag_data
     end
 
+    # Performs call behavior.
+    #
+    # @return [Object] operation result.
     def call
       {
         tag_data: tag_data,
@@ -56,10 +72,16 @@ module TagPdfServices
     private
 
     # Memoized tag data to avoid reloading entries multiple times
+    # Performs tag data behavior.
+    #
+    # @return [Object] operation result.
     def tag_data
       @tag_data_cache ||= load_tag_data
     end
 
+    # Performs load tag data behavior.
+    #
+    # @return [Object] operation result.
     def load_tag_data
       # Use report_entries method from Tag model
       base_entries = @tag.report_entries(@start_date, @end_date)
@@ -87,6 +109,10 @@ module TagPdfServices
       }
     end
 
+    # Performs calculate polarity data behavior.
+    #
+    # @param entries [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def calculate_polarity_data(entries)
       # Use distinct to avoid counting duplicate rows from joins
       base_query = entries.distinct.reorder(nil)
@@ -100,6 +126,10 @@ module TagPdfServices
       }
     end
 
+    # Performs calculate site data behavior.
+    #
+    # @param entries [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def calculate_site_data(entries)
       # Use distinct to avoid counting duplicate rows from joins
       base_query = entries.distinct.reorder(nil).group('sites.name')
@@ -123,6 +153,9 @@ module TagPdfServices
       }
     end
 
+    # Performs load chart data behavior.
+    #
+    # @return [Object] operation result.
     def load_chart_data
       entries = tag_data[:entries].to_a
       
@@ -172,6 +205,9 @@ module TagPdfServices
       }
     end
 
+    # Performs load tags and words behavior.
+    #
+    # @return [Object] operation result.
     def load_tags_and_words
       entries = tag_data[:entries].to_a # Force load once
 
@@ -186,6 +222,10 @@ module TagPdfServices
       )
     end
 
+    # Performs analyze text behavior.
+    #
+    # @param entries [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def analyze_text(entries)
       # Analyze words and bigrams in one pass through entries
       words_hash = {}
@@ -214,6 +254,10 @@ module TagPdfServices
       }
     end
 
+    # Performs analyze tags behavior.
+    #
+    # @param entries [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def analyze_tags(entries)
       # Get related tags (excluding the current tag)
       related_tags = Entry.joins(:tags)
@@ -244,6 +288,9 @@ module TagPdfServices
       }
     end
 
+    # Performs calculate pdf percentages behavior.
+    #
+    # @return [Object] operation result.
     def calculate_pdf_percentages
       entries_count = tag_data[:entries_count]
       entries_total_sum = tag_data[:entries_total_sum]
@@ -265,6 +312,11 @@ module TagPdfServices
       )
     end
 
+    # Performs calculate polarity percentages behavior.
+    #
+    # @param polarity_counts [Object] argument supplied to the operation.
+    # @param total_count [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def calculate_polarity_percentages(polarity_counts, total_count)
       {
         percentage_positives: safe_percentage(polarity_counts['positive'] || 0, total_count),
@@ -273,6 +325,9 @@ module TagPdfServices
       }
     end
 
+    # Performs calculate top entries data behavior.
+    #
+    # @return [Object] operation result.
     def calculate_top_entries_data
       ordered_entries = tag_data[:entries].order(total_count: :desc)
       
@@ -282,6 +337,10 @@ module TagPdfServices
       }
     end
 
+    # Performs calculate polarity stats behavior.
+    #
+    # @param polarity_sums [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def calculate_polarity_stats(polarity_sums)
       {
         positives: polarity_sums['positive'] || 0,
@@ -292,11 +351,19 @@ module TagPdfServices
 
     # Helper methods
 
+    # Performs build entry text behavior.
+    #
+    # @param entry [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def build_entry_text(entry)
       content = entry.content.presence || entry.description.presence || ''
       "#{entry.title} #{content}"
     end
 
+    # Performs tokenize text behavior.
+    #
+    # @param text [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def tokenize_text(text)
       text.gsub(/[[:punct:]]/, '')
           .split
@@ -304,16 +371,32 @@ module TagPdfServices
           .select { |word| word.length >= MIN_WORD_LENGTH && !STOP_WORDS.include?(word) }
     end
 
+    # Performs filter and sort occurrences behavior.
+    #
+    # @param hash [Object] argument supplied to the operation.
+    # @param min_frequency [Object] argument supplied to the operation.
+    # @param limit [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def filter_and_sort_occurrences(hash, min_frequency, limit)
       hash.select { |_, count| count > min_frequency }
           .sort_by { |_, count| -count }
           .first(limit)
     end
 
+    # Performs normalize polarity hash behavior.
+    #
+    # @param hash [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def normalize_polarity_hash(hash)
       hash.transform_keys { |key| POLARITY_MAP[key] || key.to_s }
     end
 
+    # Performs safe percentage behavior.
+    #
+    # @param numerator [Object] argument supplied to the operation.
+    # @param denominator [Object] argument supplied to the operation.
+    # @param decimals: 0 [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def safe_percentage(numerator, denominator, decimals: 0)
       return 0 if denominator.zero?
       (numerator.to_f / denominator * 100).round(decimals)
@@ -321,6 +404,9 @@ module TagPdfServices
 
     # Empty data structures for edge cases
 
+    # Performs empty tag data behavior.
+    #
+    # @return [Object] operation result.
     def empty_tag_data
       {
         tag_name: @tag.name,
@@ -340,6 +426,9 @@ module TagPdfServices
       }
     end
 
+    # Performs empty tag analysis data behavior.
+    #
+    # @return [Object] operation result.
     def empty_tag_analysis_data
       {
         tags: [],
@@ -350,6 +439,9 @@ module TagPdfServices
       }
     end
 
+    # Performs empty percentages behavior.
+    #
+    # @return [Object] operation result.
     def empty_percentages
       {
         percentage_positives: 0,

@@ -1,4 +1,8 @@
 # frozen_string_literal: true
+# File: Users
+#
+# Defines the users implementation.
+#
 
 ActiveAdmin.register User do
   # filters

@@ -1,3 +1,7 @@
+# File: Newspaper
+#
+# Defines the newspaper implementation.
+#
 class Newspaper < ApplicationRecord
   belongs_to :site
   has_many :newspaper_texts, dependent: :destroy

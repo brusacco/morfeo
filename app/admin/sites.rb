@@ -1,4 +1,8 @@
 # frozen_string_literal: true
+# File: Sites
+#
+# Defines the sites implementation.
+#
 
 ActiveAdmin.register Site do
   menu parent: 'Settings', label: 'Digital Profiles'
@@ -6,6 +10,9 @@ ActiveAdmin.register Site do
 
   # Include associations for better query performance
   controller do
+    # Performs scoped collection behavior.
+    #
+    # @return [Object] operation result.
     def scoped_collection
       super.includes(:page, :twitter_profile, :instagram_profile)
     end

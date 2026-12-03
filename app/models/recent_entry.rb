@@ -1,9 +1,18 @@
 # frozen_string_literal: true
+# File: Recent Entry
+#
+# Defines the recent entry implementation.
+#
 
+# RecentEntry provides application behavior for this part of Morfeo.
+#
 class RecentEntry < ApplicationRecord
   acts_as_taggable_on :tags
   belongs_to :site, touch: true
 
+  # Performs positives behavior.
+  #
+  # @return [Object] operation result.
   def self.positives
     positives = []
     find_each do |entry|
@@ -12,6 +21,10 @@ class RecentEntry < ApplicationRecord
     positives
   end
 
+  # Performs bigram occurrences behavior.
+  #
+  # @param limit [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def self.bigram_occurrences(limit = 100)
     word_occurrences = Hash.new(0)
 
@@ -40,6 +53,10 @@ class RecentEntry < ApplicationRecord
                     .take(limit)
   end
 
+  # Performs word occurrences behavior.
+  #
+  # @param limit [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def self.word_occurrences(limit = 100)
     word_occurrences = Hash.new(0)
 
@@ -61,10 +78,16 @@ class RecentEntry < ApplicationRecord
                     .take(limit)
   end
 
+  # Performs belongs to any topic? behavior.
+  #
+  # @return [Object] operation result.
   def belongs_to_any_topic?
     Topic.all.any? { |topic| (topic.tag_ids & tag_ids).any? }
   end
 
+  # Performs all tags behavior.
+  #
+  # @return [Object] operation result.
   def all_tags
     response = []
     response << tags.map(&:name)
@@ -74,6 +97,9 @@ class RecentEntry < ApplicationRecord
     response.uniq.flatten
   end
 
+  # Performs bigrams behavior.
+  #
+  # @return [Object] operation result.
   def bigrams
     return bigram_list if bigram_list.present?
 
@@ -82,6 +108,9 @@ class RecentEntry < ApplicationRecord
     # bigram_list
   end
 
+  # Performs trigrams behavior.
+  #
+  # @return [Object] operation result.
   def trigrams
     return trigram_list if trigram_list.present?
 
@@ -90,6 +119,9 @@ class RecentEntry < ApplicationRecord
     # trigram_list
   end
 
+  # Performs clean image behavior.
+  #
+  # @return [Object] operation result.
   def clean_image
     if image_url.blank? || image_url == 'null'
       ActionController::Base.helpers.asset_path('default-entry.svg')

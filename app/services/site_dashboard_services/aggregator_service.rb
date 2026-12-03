@@ -1,16 +1,33 @@
 # frozen_string_literal: true
+# File: Aggregator Service
+#
+# Defines the aggregator service implementation.
+#
 
+# SiteDashboardServices provides application behavior for this part of Morfeo.
+#
 module SiteDashboardServices
   # Service for aggregating site dashboard data
   # Optimized for performance with caching and limiting
   class AggregatorService < ApplicationService
+    # CACHE_EXPIRATION stores configuration or implementation state.
+    #
     CACHE_EXPIRATION = 30.minutes
+    # MAX_ENTRIES_FOR_TEXT_ANALYSIS stores configuration or implementation state.
+    #
     MAX_ENTRIES_FOR_TEXT_ANALYSIS = 500 # Limit to prevent slow analysis
 
+    # Performs initialize behavior.
+    #
+    # @param site [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def initialize(site:)
       @site = site
     end
 
+    # Performs call behavior.
+    #
+    # @return [Object] operation result.
     def call
       # Don't cache the entire result (contains ActiveRecord relations)
       # Cache only expensive calculations separately
@@ -25,14 +42,23 @@ module SiteDashboardServices
 
     private
 
+    # Performs cache key behavior.
+    #
+    # @return [Object] operation result.
     def cache_key
       "site_dashboard_#{@site.id}_#{Date.current}"
     end
 
+    # Performs load entries stats behavior.
+    #
+    # @return [Object] operation result.
     def load_entries_stats
       @site.entries.enabled.normal_range.group_by_day(:published_at)
     end
 
+    # Performs load entries behavior.
+    #
+    # @return [Object] operation result.
     def load_entries
       # Load with associations for display, ordered by interactions
       @site.entries
@@ -42,6 +68,9 @@ module SiteDashboardServices
            .order(published_at: :desc)
     end
 
+    # Performs load word occurrences behavior.
+    #
+    # @return [Object] operation result.
     def load_word_occurrences
       # Use cached result or calculate
       Rails.cache.fetch("site_#{@site.id}_words_#{Date.current}", expires_in: CACHE_EXPIRATION) do
@@ -57,6 +86,9 @@ module SiteDashboardServices
       end
     end
 
+    # Performs load bigram occurrences behavior.
+    #
+    # @return [Object] operation result.
     def load_bigram_occurrences
       # Use cached result or calculate
       Rails.cache.fetch("site_#{@site.id}_bigrams_#{Date.current}", expires_in: CACHE_EXPIRATION) do
@@ -72,6 +104,9 @@ module SiteDashboardServices
       end
     end
 
+    # Performs load tags data behavior.
+    #
+    # @return [Object] operation result.
     def load_tags_data
       entries = load_entries
       
@@ -127,6 +162,10 @@ module SiteDashboardServices
 
     # Text analysis helpers
 
+    # Performs calculate word occurrences behavior.
+    #
+    # @param entries_data [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def calculate_word_occurrences(entries_data)
       word_frequency = Hash.new(0)
       stop_words = load_stop_words
@@ -148,6 +187,10 @@ module SiteDashboardServices
                     .first(50)
     end
 
+    # Performs calculate bigram occurrences behavior.
+    #
+    # @param entries_data [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def calculate_bigram_occurrences(entries_data)
       bigram_frequency = Hash.new(0)
       stop_words = load_stop_words
@@ -175,12 +218,19 @@ module SiteDashboardServices
                       .first(50)
     end
 
+    # Performs extract words behavior.
+    #
+    # @param text [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def extract_words(text)
       text.gsub(/[^\p{L}\s]/, ' ')
           .split(/\s+/)
           .reject(&:empty?)
     end
 
+    # Performs load stop words behavior.
+    #
+    # @return [Object] operation result.
     def load_stop_words
       @stop_words ||= begin
         stop_words_file = Rails.root.join('stop-words.txt')

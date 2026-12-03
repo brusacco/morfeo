@@ -1,3 +1,7 @@
+# File: Grover
+#
+# Defines the grover implementation.
+#
 if defined?(Grover)
   Grover.configure do |config|
     config.options = {

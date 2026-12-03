@@ -1,12 +1,28 @@
 # frozen_string_literal: true
+# File: Extract Tags
+#
+# Defines the extract tags implementation.
+#
 
+# InstagramServices provides application behavior for this part of Morfeo.
+#
 module InstagramServices
+  # ExtractTags provides application behavior for this part of Morfeo.
+  #
   class ExtractTags < ApplicationService
+    # Performs initialize behavior.
+    #
+    # @param instagram_post_id [Object] argument supplied to the operation.
+    # @param tag_id [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def initialize(instagram_post_id, tag_id = nil)
       @instagram_post_id = instagram_post_id
       @tag_id = tag_id
     end
 
+    # Performs call behavior.
+    #
+    # @return [Object] operation result.
     def call
       instagram_post = InstagramPost.find(@instagram_post_id)
 
@@ -55,6 +71,11 @@ module InstagramServices
 
     private
 
+    # Performs tag match? behavior.
+    #
+    # @param content [Object] argument supplied to the operation.
+    # @param term [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def tag_match?(content, term)
       return false if term.blank?
 

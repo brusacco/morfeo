@@ -1,5 +1,11 @@
 # frozen_string_literal: true
+# File: Aggregator Service
+#
+# Defines the aggregator service implementation.
+#
 
+# DigitalDashboardServices provides application behavior for this part of Morfeo.
+#
 module DigitalDashboardServices
   # Service for aggregating digital dashboard data
   # Handles data loading, caching, and calculations for digital topic dashboards
@@ -12,8 +18,15 @@ module DigitalDashboardServices
 
     # Cache expiration time for dashboard data
     CACHE_EXPIRATION = 30.minutes
+    # CACHE_NAMESPACE stores configuration or implementation state.
+    #
     CACHE_NAMESPACE = 'digital_dashboard:v4'
 
+    # Performs initialize behavior.
+    #
+    # @param topic [Object] argument supplied to the operation.
+    # @param days_range: DAYS_RANGE [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def initialize(topic:, days_range: DAYS_RANGE)
       @topic = topic
       @days_range = (days_range || DAYS_RANGE || 7).to_i # Default to 7 days if not provided
@@ -25,6 +38,9 @@ module DigitalDashboardServices
       @topic_data_cache = nil # Memoization
     end
 
+    # Performs call behavior.
+    #
+    # @return [Object] operation result.
     def call
       snapshot =
         fetch_cached_with_race_protection(cache_key, expires_in: CACHE_EXPIRATION) do
@@ -36,30 +52,55 @@ module DigitalDashboardServices
 
     private
 
+    # Performs cache key behavior.
+    #
+    # @return [Object] operation result.
     def cache_key
       topic_cache_key('payload')
     end
 
+    # Performs site data cache key behavior.
+    #
+    # @return [Object] operation result.
     def site_data_cache_key
       topic_cache_key('site_data')
     end
 
+    # Performs text analysis cache key behavior.
+    #
+    # @return [Object] operation result.
     def text_analysis_cache_key
       topic_cache_key('text_analysis')
     end
 
+    # Performs topic cache key behavior.
+    #
+    # @param resource [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def topic_cache_key(resource)
       "#{CACHE_NAMESPACE}:topic:#{@topic.id}:#{resource}:#{cache_date_range}"
     end
 
+    # Performs global digital stats cache key behavior.
+    #
+    # @param date_range [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def global_digital_stats_cache_key(date_range)
       "#{CACHE_NAMESPACE}:global_stats:#{cache_date_range(date_range[:gte], date_range[:lte])}"
     end
 
+    # Performs cache date range behavior.
+    #
+    # @param start_date [Object] argument supplied to the operation.
+    # @param end_date [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def cache_date_range(start_date = @start_date, end_date = @end_date)
       "#{start_date.to_date.iso8601}:#{end_date.to_date.iso8601}"
     end
 
+    # Performs build dashboard snapshot behavior.
+    #
+    # @return [Object] operation result.
     def build_dashboard_snapshot
       {
         topic_data: topic_data,
@@ -72,6 +113,10 @@ module DigitalDashboardServices
       }
     end
 
+    # Performs attach entry relations behavior.
+    #
+    # @param snapshot [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def attach_entry_relations(snapshot)
       snapshot.merge(
         topic_data: snapshot.fetch(:topic_data).merge(entries: @topic.list_entries),
@@ -79,15 +124,24 @@ module DigitalDashboardServices
       )
     end
 
+    # Performs entries behavior.
+    #
+    # @return [Object] operation result.
     def entries
       @entries ||= @topic.list_entries_scope
     end
 
     # Memoized topic data to avoid multiple loads
+    # Performs topic data behavior.
+    #
+    # @return [Object] operation result.
     def topic_data
       @topic_data_cache ||= load_topic_data
     end
 
+    # Performs load topic data behavior.
+    #
+    # @return [Object] operation result.
     def load_topic_data
       return empty_topic_data if @tag_names.empty?
 
@@ -104,6 +158,10 @@ module DigitalDashboardServices
       }
     end
 
+    # Performs calculate entry aggregations behavior.
+    #
+    # @param entries [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def calculate_entry_aggregations(entries)
       # Topic#list_entries uses EXISTS, so aggregate all entry metrics in one query.
       # Topic#list_entries uses EXISTS, so it returns each entry at most once.
@@ -159,6 +217,10 @@ module DigitalDashboardServices
       }
     end
 
+    # Performs calculate site data behavior.
+    #
+    # @param entries [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def calculate_site_data(entries)
       site_rows =
         fetch_cached_with_race_protection(site_data_cache_key, expires_in: CACHE_EXPIRATION) do
@@ -184,6 +246,9 @@ module DigitalDashboardServices
       }
     end
 
+    # Performs load chart data behavior.
+    #
+    # @return [Object] operation result.
     def load_chart_data
       # Use pre-aggregated daily stats for performance - single query
       topic_stats = @topic.topic_stat_dailies
@@ -204,6 +269,10 @@ module DigitalDashboardServices
       )
     end
 
+    # Performs build chart data from stats behavior.
+    #
+    # @param stats [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def build_chart_data_from_stats(stats)
       chart_entries_counts = {}
       chart_entries_sums = {}
@@ -237,6 +306,9 @@ module DigitalDashboardServices
       }
     end
 
+    # Performs calculate percentages behavior.
+    #
+    # @return [Object] operation result.
     def calculate_percentages
       entries_count = topic_data[:entries_count]
       entries_total_sum = topic_data[:entries_total_sum]
@@ -275,6 +347,13 @@ module DigitalDashboardServices
         )
     end
 
+    # Performs calculate polarity percentages behavior.
+    #
+    # @param entries_count [Object] argument supplied to the operation.
+    # @param positives [Object] argument supplied to the operation.
+    # @param negatives [Object] argument supplied to the operation.
+    # @param neutrals [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def calculate_polarity_percentages(entries_count, positives, negatives, neutrals)
       return {} if entries_count.zero?
 
@@ -285,6 +364,13 @@ module DigitalDashboardServices
       }
     end
 
+    # Performs calculate share of voice behavior.
+    #
+    # @param entries_count [Object] argument supplied to the operation.
+    # @param entries_total_sum [Object] argument supplied to the operation.
+    # @param all_entries_size [Object] argument supplied to the operation.
+    # @param all_entries_interactions [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def calculate_share_of_voice(entries_count, entries_total_sum, all_entries_size, all_entries_interactions)
       total_count = entries_count + all_entries_size
       total_interactions = entries_total_sum + all_entries_interactions
@@ -297,6 +383,9 @@ module DigitalDashboardServices
       }
     end
 
+    # Performs global digital stats behavior.
+    #
+    # @return [Object] operation result.
     def global_digital_stats
       date_range = @topic.default_date_range
       cache_key = global_digital_stats_cache_key(date_range)
@@ -315,6 +404,9 @@ module DigitalDashboardServices
       end
     end
 
+    # Performs load tags and word data behavior.
+    #
+    # @return [Object] operation result.
     def load_tags_and_word_data
       # Cache expensive text analysis
       word_data = load_text_analysis(entries)
@@ -323,17 +415,28 @@ module DigitalDashboardServices
       word_data.merge(tag_data).merge(report: @topic.reports.last, comments: [], comments_word_occurrences: [])
     end
 
+    # Performs load entity analysis behavior.
+    #
+    # @param entries [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def load_entity_analysis(entries)
       fetch_cached_with_race_protection(entity_analysis_cache_key, expires_in: CACHE_EXPIRATION) do
         build_entity_analysis(entries)
       end
     end
 
+    # Performs entity analysis cache key behavior.
+    #
+    # @return [Object] operation result.
     def entity_analysis_cache_key
       # :v2 — payload now filters to entities with mentions >= 2 (MIN_MENTIONS)
       "#{CACHE_NAMESPACE}:topic:#{@topic.id}:entity_analysis:v2:#{cache_date_range}"
     end
 
+    # Performs load text analysis behavior.
+    #
+    # @param entries [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def load_text_analysis(entries)
       text_data =
         fetch_cached_with_race_protection(
@@ -351,6 +454,10 @@ module DigitalDashboardServices
       }
     end
 
+    # Performs load tag analysis behavior.
+    #
+    # @param entries [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def load_tag_analysis(entries)
       # Optimized tag query with single join
       # Use distinct to avoid duplicate counts from entry_topics join
@@ -403,6 +510,9 @@ module DigitalDashboardServices
       }
     end
 
+    # Performs load temporal intelligence behavior.
+    #
+    # @return [Object] operation result.
     def load_temporal_intelligence
       optimal_time = safe_call { @topic.optimal_publishing_time }
       trend_velocity = safe_call { @topic.trend_velocity } || default_velocity
@@ -436,20 +546,38 @@ module DigitalDashboardServices
 
     # Helper methods
 
+    # Performs parse word list behavior.
+    #
+    # @param word_string [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def parse_word_list(word_string)
       word_string.present? ? word_string.split(',').map(&:strip) : []
     end
 
+    # Performs safe percentage behavior.
+    #
+    # @param numerator [Object] argument supplied to the operation.
+    # @param denominator [Object] argument supplied to the operation.
+    # @param decimals: 0 [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def safe_percentage(numerator, denominator, decimals: 0)
       return 0 if denominator.zero?
 
       (numerator.to_f / denominator * 100).round(decimals)
     end
 
+    # Performs safe division behavior.
+    #
+    # @param numerator [Object] argument supplied to the operation.
+    # @param denominator [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def safe_division(numerator, denominator)
       denominator.zero? ? 0 : numerator / denominator
     end
 
+    # Performs safe call behavior.
+    #
+    # @return [Object] operation result.
     def safe_call
       yield
     rescue StandardError => e
@@ -458,6 +586,9 @@ module DigitalDashboardServices
       nil
     end
 
+    # Performs default velocity behavior.
+    #
+    # @return [Object] operation result.
     def default_velocity
       { velocity_percent: 0, direction: 'stable' }
     end
@@ -465,6 +596,9 @@ module DigitalDashboardServices
     # ========================================
     # VIRAL CONTENT DETECTION
     # ========================================
+    # Performs detect viral content behavior.
+    #
+    # @return [Object] operation result.
     def detect_viral_content
       return [] if @tag_names.empty?
 
@@ -519,6 +653,10 @@ module DigitalDashboardServices
 
     # Calculate median from sorted array
     # More robust than mean for viral detection
+    # Performs calculate median behavior.
+    #
+    # @param sorted_values [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def calculate_median(sorted_values)
       return 0 if sorted_values.empty?
 
@@ -530,6 +668,9 @@ module DigitalDashboardServices
       end
     end
 
+    # Performs empty topic data behavior.
+    #
+    # @return [Object] operation result.
     def empty_topic_data
       {
         tag_list: [],

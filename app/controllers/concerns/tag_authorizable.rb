@@ -1,4 +1,8 @@
 # frozen_string_literal: true
+# File: Tag Authorizable
+#
+# Defines the tag authorizable implementation.
+#
 
 # TagAuthorizable Concern
 # Provides authorization logic for tag-based controllers
@@ -27,6 +31,9 @@ module TagAuthorizable
 
   # Main authorization method
   # Checks if current user can access the tag
+  # Performs authorize tag access! behavior.
+  #
+  # @return [Object] operation result.
   def authorize_tag_access!
     return if can_access_tag?
 
@@ -35,17 +42,26 @@ module TagAuthorizable
 
   # Check if user can access the tag
   # Tag is accessible if user has access to at least one topic that uses it
+  # Performs can access tag? behavior.
+  #
+  # @return [Object] operation result.
   def can_access_tag?
     tag_exists? && user_has_tag_access?
   end
 
   # Check if tag exists
+  # Performs tag exists? behavior.
+  #
+  # @return [Object] operation result.
   def tag_exists?
     @tag.present?
   end
 
   # Check if current user has access to at least one topic using this tag
   # User can access tag if ANY of their topics use this tag
+  # Performs user has tag access? behavior.
+  #
+  # @return [Object] operation result.
   def user_has_tag_access?
     return false unless @tag.present?
 
@@ -54,6 +70,9 @@ module TagAuthorizable
 
   # Handle unauthorized access
   # Override this method in controller for custom behavior
+  # Performs handle unauthorized tag access behavior.
+  #
+  # @return [Object] operation result.
   def handle_unauthorized_tag_access
     redirect_to root_path, alert: 'No tienes acceso a este tag.'
   end

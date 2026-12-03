@@ -1,5 +1,11 @@
 # frozen_string_literal: true
+# File: Application Job
+#
+# Defines the application job implementation.
+#
 
+# ApplicationJob provides application behavior for this part of Morfeo.
+#
 class ApplicationJob < ActiveJob::Base
   # Automatically retry jobs that encountered a deadlock
   # retry_on ActiveRecord::Deadlocked

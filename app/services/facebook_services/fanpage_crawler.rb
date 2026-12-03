@@ -1,21 +1,33 @@
 # frozen_string_literal: true
+# File: Fanpage Crawler
+#
+# Defines the fanpage crawler implementation.
+#
 
 require 'json'
 require 'open-uri'
 require 'uri'
 require 'cgi'
 
+# FacebookServices provides application behavior for this part of Morfeo.
+#
 module FacebookServices
+  # FanpageCrawler provides application behavior for this part of Morfeo.
+  #
   class FanpageCrawler < ApplicationService
     # Reaction types supported by Facebook
     REACTION_TYPES = %w[like love wow haha sad angry thankful].freeze
 
     # API Configuration
     API_VERSION = 'v22.0'
+    # API_BASE_URL stores configuration or implementation state.
+    #
     API_BASE_URL = 'https://graph.facebook.com'
 
     # Timeout settings (in seconds)
     TIMEOUT_SECONDS = 30        # Read timeout: how long to wait for response
+    # OPEN_TIMEOUT_SECONDS stores configuration or implementation state.
+    #
     OPEN_TIMEOUT_SECONDS = 10   # Connection timeout: how long to wait for connection
 
     # Pagination
@@ -23,6 +35,8 @@ module FacebookServices
 
     # Rate limiting
     DEFAULT_WAIT_TIME = 60 # Default wait time when rate limited (seconds)
+    # RATE_LIMIT_ERROR_CODES stores configuration or implementation state.
+    #
     RATE_LIMIT_ERROR_CODES = [4, 17, 32, 613].freeze
 
     # Authentication errors
@@ -30,14 +44,26 @@ module FacebookServices
 
     # Retry configuration
     MAX_RETRIES = 3             # Maximum number of retry attempts
+    # INITIAL_RETRY_DELAY stores configuration or implementation state.
+    #
     INITIAL_RETRY_DELAY = 2     # Initial delay in seconds (will increase exponentially)
+    # MAX_RETRY_DELAY stores configuration or implementation state.
+    #
     MAX_RETRY_DELAY = 60        # Maximum delay between retries
 
+    # Performs initialize behavior.
+    #
+    # @param page_uid [Object] argument supplied to the operation.
+    # @param cursor [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def initialize(page_uid, cursor = nil)
       @page_uid = page_uid
       @cursor = cursor
     end
 
+    # Performs call behavior.
+    #
+    # @return [Object] operation result.
     def call
       page = Page.find_by!(uid: @page_uid)
       data = call_api_with_retry(page.uid, @cursor)
@@ -56,6 +82,11 @@ module FacebookServices
 
     private
 
+    # Performs persist entry behavior.
+    #
+    # @param page [Object] argument supplied to the operation.
+    # @param post [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def persist_entry(page, post)
       facebook_entry = FacebookEntry.find_or_initialize_by(facebook_post_id: post['id'])
       is_new_entry = facebook_entry.new_record?
@@ -116,6 +147,10 @@ module FacebookServices
       nil
     end
 
+    # Performs link to entry behavior.
+    #
+    # @param facebook_entry [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def link_to_entry(facebook_entry)
       # Skip if already linked or no URL
       return if facebook_entry.entry_id.present?
@@ -144,6 +179,10 @@ module FacebookServices
       Rails.logger.error("[FacebookServices::FanpageCrawler] Error linking post #{facebook_entry.facebook_post_id}: #{e.message}")
     end
 
+    # Performs find entry by url behavior.
+    #
+    # @param url [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def find_entry_by_url(url)
       # Try different URL variations
       variations = normalize_url(url)
@@ -156,6 +195,10 @@ module FacebookServices
       nil
     end
 
+    # Performs normalize url behavior.
+    #
+    # @param url [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def normalize_url(url)
       return [] if url.blank?
 
@@ -186,6 +229,11 @@ module FacebookServices
       variations.compact.uniq
     end
 
+    # Performs tag entry behavior.
+    #
+    # @param facebook_entry [Object] argument supplied to the operation.
+    # @param is_new: false [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def tag_entry(facebook_entry, is_new: false)
       # Extract tags from Facebook post text
       result = WebExtractorServices::ExtractFacebookEntryTags.call(facebook_entry.id)
@@ -238,18 +286,30 @@ module FacebookServices
       Rails.logger.error("[FacebookServices::FanpageCrawler] Error tagging post #{facebook_entry.facebook_post_id}: #{e.message}")
     end
 
+    # Performs build reaction counts behavior.
+    #
+    # @param post [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def build_reaction_counts(post)
       REACTION_TYPES.each_with_object({}) do |type, acc|
         acc[:"reactions_#{type}_count"] = extract_total(post["reactions_#{type}"])
       end
     end
 
+    # Performs extract total behavior.
+    #
+    # @param node [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def extract_total(node)
       summary = node.is_a?(Hash) ? node['summary'] : nil
       value = summary ? summary['total_count'] : nil
       numeric_value(value)
     end
 
+    # Performs numeric value behavior.
+    #
+    # @param value [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def numeric_value(value)
       case value
       when String
@@ -261,6 +321,10 @@ module FacebookServices
       end
     end
 
+    # Performs parse timestamp behavior.
+    #
+    # @param value [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def parse_timestamp(value)
       return if value.blank?
 
@@ -269,6 +333,10 @@ module FacebookServices
       nil
     end
 
+    # Performs decode facebook url behavior.
+    #
+    # @param url [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def decode_facebook_url(url)
       return if url.blank?
 
@@ -284,6 +352,11 @@ module FacebookServices
     end
 
     # Wrapper method that handles retries with exponential backoff
+    # Performs call api with retry behavior.
+    #
+    # @param page_uid [Object] argument supplied to the operation.
+    # @param cursor [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def call_api_with_retry(page_uid, cursor = nil)
       attempt = 0
       last_error = nil
@@ -325,6 +398,11 @@ module FacebookServices
       end
     end
 
+    # Performs call api behavior.
+    #
+    # @param page_uid [Object] argument supplied to the operation.
+    # @param cursor [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def call_api(page_uid, cursor = nil)
       # Validate token is present
       token =
@@ -413,6 +491,10 @@ module FacebookServices
     end
 
     # Extract wait time from rate limit error
+    # Performs extract wait time behavior.
+    #
+    # @param error_data [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def extract_wait_time(error_data)
       # Try to extract wait time from error message (e.g., "Please retry your request in 60 seconds")
       message = error_data['error_user_msg'] || error_data['message'] || ''

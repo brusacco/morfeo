@@ -1,6 +1,14 @@
 # frozen_string_literal: true
+# File: Passwords Controller
+#
+# Defines the passwords controller implementation.
+#
 
+# Users provides application behavior for this part of Morfeo.
+#
 module Users
+  # PasswordsController provides application behavior for this part of Morfeo.
+  #
   class PasswordsController < Devise::PasswordsController
     # GET /resource/password/new
     # def new

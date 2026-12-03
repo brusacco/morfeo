@@ -1,0 +1,7 @@
+--markup markdown
+--protected
+--private
+--output-dir doc/yard
+app/**/*.rb
+lib/**/*.rb
+config/**/*.rb

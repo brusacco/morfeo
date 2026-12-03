@@ -1,4 +1,8 @@
 # frozen_string_literal: true
+# File: Facebook Entries
+#
+# Defines the facebook entries implementation.
+#
 
 ActiveAdmin.register FacebookEntry do
   menu parent: 'Entries Listing', label: 'Facebook Entries'

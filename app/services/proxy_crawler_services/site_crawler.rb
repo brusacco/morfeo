@@ -1,8 +1,19 @@
 # frozen_string_literal: true
+# File: Site Crawler
+#
+# Defines the site crawler implementation.
+#
 
+# ProxyCrawlerServices provides application behavior for this part of Morfeo.
+#
 module ProxyCrawlerServices
   # Crawls a single site using proxy: navigates to homepage, extracts links, processes articles
   class SiteCrawler < ApplicationService
+    # Performs initialize behavior.
+    #
+    # @param site [Object] argument supplied to the operation.
+    # @param proxy_client [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def initialize(site:, proxy_client:)
       @site = site
       @proxy_client = proxy_client
@@ -15,6 +26,9 @@ module ProxyCrawlerServices
       }
     end
 
+    # Performs call behavior.
+    #
+    # @return [Object] operation result.
     def call
       puts "Processing site: #{@site.name} (#{@site.url}) [ID: #{@site.id}]"
       puts "=" * 80
@@ -49,6 +63,9 @@ module ProxyCrawlerServices
 
     private
 
+    # Performs fetch homepage behavior.
+    #
+    # @return [Object] operation result.
     def fetch_homepage
       puts "\n🌐 Fetching homepage via proxy..."
       Rails.logger.info("Fetching homepage: #{@site.url}")
@@ -67,6 +84,10 @@ module ProxyCrawlerServices
       result
     end
 
+    # Performs extract article links behavior.
+    #
+    # @param doc [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def extract_article_links(doc)
       result = LinkExtractor.call(document: doc, site: @site)
 
@@ -84,6 +105,10 @@ module ProxyCrawlerServices
       links
     end
 
+    # Performs process articles behavior.
+    #
+    # @param links [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def process_articles(links)
       # Batch check: Find which URLs already exist in DB (MUCH faster)
       existing_urls = Entry.where(url: links).pluck(:url).to_set
@@ -115,6 +140,13 @@ module ProxyCrawlerServices
       @stats[:existing_entries] = existing_urls.size
     end
 
+    # Performs process single article behavior.
+    #
+    # @param link [Object] argument supplied to the operation.
+    # @param current [Object] argument supplied to the operation.
+    # @param total [Object] argument supplied to the operation.
+    # @param skip_exist_check: false [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def process_single_article(link, current, total, skip_exist_check: false)
       puts "   [#{current}/#{total}] #{link[0..80]}..."
 
@@ -151,6 +183,9 @@ module ProxyCrawlerServices
       Rails.logger.error("✗ Unexpected error: #{e.message}")
     end
 
+    # Performs log summary behavior.
+    #
+    # @return [Object] operation result.
     def log_summary
       puts "\n"
       puts "=" * 80

@@ -1,6 +1,16 @@
 # frozen_string_literal: true
+# File: Sentiment Helper
+#
+# Defines the sentiment helper implementation.
+#
 
+# SentimentHelper provides application behavior for this part of Morfeo.
+#
 module SentimentHelper
+  # Performs sentiment emoji behavior.
+  #
+  # @param score [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def sentiment_emoji(score)
     return '❓' if score.nil?
     
@@ -18,6 +28,10 @@ module SentimentHelper
     end
   end
   
+  # Performs sentiment score color behavior.
+  #
+  # @param score [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def sentiment_score_color(score)
     return 'text-gray-600' if score.nil?
     
@@ -35,6 +49,10 @@ module SentimentHelper
     end
   end
   
+  # Performs sentiment bg color behavior.
+  #
+  # @param score [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def sentiment_bg_color(score)
     return 'bg-gray-50' if score.nil?
     
@@ -52,6 +70,10 @@ module SentimentHelper
     end
   end
   
+  # Performs prepare sentiment pie data behavior.
+  #
+  # @param distribution [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def prepare_sentiment_pie_data(distribution)
     return {} if distribution.nil? || distribution.empty?
     
@@ -64,6 +86,10 @@ module SentimentHelper
     }
   end
   
+  # Performs prepare reaction breakdown behavior.
+  #
+  # @param breakdown [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def prepare_reaction_breakdown(breakdown)
     return {} if breakdown.nil? || breakdown.empty?
     
@@ -78,6 +104,10 @@ module SentimentHelper
     }
   end
   
+  # Performs sentiment trend icon behavior.
+  #
+  # @param direction [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def sentiment_trend_icon(direction)
     case direction
     when 'up'
@@ -89,6 +119,10 @@ module SentimentHelper
     end
   end
   
+  # Performs sentiment trend color behavior.
+  #
+  # @param direction [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def sentiment_trend_color(direction)
     case direction
     when 'up'

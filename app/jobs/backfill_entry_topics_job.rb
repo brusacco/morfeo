@@ -1,8 +1,20 @@
 # frozen_string_literal: true
+# File: Backfill Entry Topics Job
+#
+# Defines the backfill entry topics job implementation.
+#
 
+# BackfillEntryTopicsJob provides application behavior for this part of Morfeo.
+#
 class BackfillEntryTopicsJob < ApplicationJob
   queue_as :default
 
+  # Performs perform behavior.
+  #
+  # @param batch_size: 500 [Object] argument supplied to the operation.
+  # @param start_id: nil [Object] argument supplied to the operation.
+  # @param end_id: nil [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def perform(batch_size: 500, start_id: nil, end_id: nil)
     start_time = Time.current
     total_entries = Entry.count
@@ -87,6 +99,10 @@ class BackfillEntryTopicsJob < ApplicationJob
 
   private
 
+  # Performs sync entry tags behavior.
+  #
+  # @param entry [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def sync_entry_tags(entry)
     # Force reload tag_list from database
     entry.reload
@@ -105,6 +121,10 @@ class BackfillEntryTopicsJob < ApplicationJob
     end
   end
 
+  # Performs sync entry title tags behavior.
+  #
+  # @param entry [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def sync_entry_title_tags(entry)
     # Force reload title_tag_list from database
     entry.reload

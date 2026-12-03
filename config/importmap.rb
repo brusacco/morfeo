@@ -1,4 +1,8 @@
 # frozen_string_literal: true
+# File: Importmap
+#
+# Defines the importmap implementation.
+#
 
 # Pin npm packages by running ./bin/importmap
 

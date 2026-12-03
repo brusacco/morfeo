@@ -1,6 +1,13 @@
+# File: Templates Controller
+#
+# Defines the templates controller implementation.
+#
 class TemplatesController < ApplicationController
   before_action :authenticate_admin_user!
 
+  # Performs show behavior.
+  #
+  # @return [Object] operation result.
   def show
     @template = Template.find(params[:id])
     topic = @template.topic

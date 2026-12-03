@@ -1,5 +1,11 @@
 # frozen_string_literal: true
+# File: Page
+#
+# Defines the page implementation.
+#
 
+# Page provides application behavior for this part of Morfeo.
+#
 class Page < ApplicationRecord
   belongs_to :site
   has_many :facebook_entries, dependent: :destroy
@@ -12,6 +18,9 @@ class Page < ApplicationRecord
   private
 
   # Updates the page's attributes based on the Facebook data.
+  # Performs update attributes behavior.
+  #
+  # @return [Object] operation result.
   def update_attributes
     response = FacebookServices::UpdatePage.call(uid)
     update!(response.data) if response.success?
@@ -19,6 +28,9 @@ class Page < ApplicationRecord
   end
 
   # Updates the site's image based on the Facebook data.
+  # Performs update site image behavior.
+  #
+  # @return [Object] operation result.
   def update_site_image
     site.save_image(picture) if picture.present?
   end

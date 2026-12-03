@@ -1,13 +1,30 @@
 # frozen_string_literal: true
+# File: Url Crawler
+#
+# Defines the url crawler implementation.
+#
 
+# WebExtractorServices provides application behavior for this part of Morfeo.
+#
 module WebExtractorServices
+  # UrlCrawler provides application behavior for this part of Morfeo.
+  #
   class UrlCrawler < ApplicationService
+    # Performs initialize behavior.
+    #
+    # @param url [Object] argument supplied to the operation.
+    # @param site [Object] argument supplied to the operation.
+    # @param uid [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def initialize(url, site, uid = nil)
       @url = url
       @site = site
       @uid = uid
     end
 
+    # Performs call behavior.
+    #
+    # @return [Object] operation result.
     def call
       return handle_error('URL dont match') unless @url.match(@site.filter)
       return handle_error('URL alread exist') if Entry.exists?(url: @url)

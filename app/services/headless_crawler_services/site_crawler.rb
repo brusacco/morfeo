@@ -1,11 +1,26 @@
 # frozen_string_literal: true
+# File: Site Crawler
+#
+# Defines the site crawler implementation.
+#
 
+# HeadlessCrawlerServices provides application behavior for this part of Morfeo.
+#
 module HeadlessCrawlerServices
   # Crawls a single site: navigates to homepage, extracts links, processes articles
   class SiteCrawler < ApplicationService
+    # MAX_RETRIES stores configuration or implementation state.
+    #
     MAX_RETRIES = 3
+    # RETRY_DELAY stores configuration or implementation state.
+    #
     RETRY_DELAY = 5 # seconds
 
+    # Performs initialize behavior.
+    #
+    # @param site [Object] argument supplied to the operation.
+    # @param driver [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def initialize(site:, driver:)
       @site = site
       @driver = driver
@@ -18,6 +33,9 @@ module HeadlessCrawlerServices
       }
     end
 
+    # Performs call behavior.
+    #
+    # @return [Object] operation result.
     def call
       puts "Processing site: #{@site.name} (#{@site.url}) [ID: #{@site.id}]"
       puts "=" * 80
@@ -48,6 +66,9 @@ module HeadlessCrawlerServices
 
     private
 
+    # Performs navigate to homepage behavior.
+    #
+    # @return [Object] operation result.
     def navigate_to_homepage
       # Homepage doesn't need content_filter - only article pages use waitSelector
       BrowserManager.navigate_to(@driver, @site.url, retries: MAX_RETRIES, site: nil)
@@ -56,6 +77,9 @@ module HeadlessCrawlerServices
       raise
     end
 
+    # Performs extract article links behavior.
+    #
+    # @return [Object] operation result.
     def extract_article_links
       result = LinkExtractor.call(driver: @driver, site: @site)
       
@@ -73,6 +97,10 @@ module HeadlessCrawlerServices
       links
     end
 
+    # Performs process articles behavior.
+    #
+    # @param links [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def process_articles(links)
       # Batch check: Find which URLs already exist in DB (MUCH faster)
       existing_urls = Entry.where(url: links).pluck(:url).to_set
@@ -104,6 +132,13 @@ module HeadlessCrawlerServices
       @stats[:existing_entries] = existing_urls.size
     end
 
+    # Performs process single article behavior.
+    #
+    # @param link [Object] argument supplied to the operation.
+    # @param current [Object] argument supplied to the operation.
+    # @param total [Object] argument supplied to the operation.
+    # @param skip_exist_check: false [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def process_single_article(link, current, total, skip_exist_check: false)
       puts "   [#{current}/#{total}] #{link[0..80]}..."
       
@@ -140,6 +175,9 @@ module HeadlessCrawlerServices
       Rails.logger.error("✗ Unexpected error: #{e.message}")
     end
 
+    # Performs log summary behavior.
+    #
+    # @return [Object] operation result.
     def log_summary
       puts "\n"
       puts "=" * 80

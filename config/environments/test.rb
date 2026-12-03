@@ -1,4 +1,8 @@
 # frozen_string_literal: true
+# File: Test
+#
+# Defines the test implementation.
+#
 
 require 'active_support/core_ext/integer/time'
 

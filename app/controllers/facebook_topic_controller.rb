@@ -1,5 +1,11 @@
 # frozen_string_literal: true
+# File: Facebook Topic Controller
+#
+# Defines the facebook topic controller implementation.
+#
 
+# FacebookTopicController provides application behavior for this part of Morfeo.
+#
 class FacebookTopicController < ApplicationController
   include TopicAuthorizable
 
@@ -9,9 +15,17 @@ class FacebookTopicController < ApplicationController
 
   # Constants
   TOP_POSTS_SHOW_LIMIT = 20
+  # TOP_POSTS_PDF_LIMIT stores configuration or implementation state.
+  #
   TOP_POSTS_PDF_LIMIT = 10
+  # TAG_LIMIT stores configuration or implementation state.
+  #
   TAG_LIMIT = 20
+  # SITE_LIMIT stores configuration or implementation state.
+  #
   SITE_LIMIT = 12
+  # CACHE_DURATION stores configuration or implementation state.
+  #
   CACHE_DURATION = 30.minutes
 
   caches_action :pdf,
@@ -20,6 +34,9 @@ class FacebookTopicController < ApplicationController
                   { topic_id: c.params[:id], user_id: c.current_user.id, days_range: c.params[:days_range] }
                 }
 
+  # Performs show behavior.
+  #
+  # @return [Object] operation result.
   def show
     # Use service to load all data
     dashboard_data = FacebookDashboardServices::AggregatorService.call(
@@ -36,6 +53,9 @@ class FacebookTopicController < ApplicationController
     @viral_content = dashboard_data[:viral_content]
   end
 
+  # Performs entries data behavior.
+  #
+  # @return [Object] operation result.
   def entries_data
     # Validate topic exists (set by set_topic before_action)
     unless @topic
@@ -63,6 +83,9 @@ class FacebookTopicController < ApplicationController
            status: :internal_server_error
   end
 
+  # Performs pdf behavior.
+  #
+  # @return [Object] operation result.
   def pdf
     # Get days_range from params, default to 7 days if not provided or invalid
     @days_range = params[:days_range].presence&.to_i || DAYS_RANGE || 7
@@ -85,11 +108,17 @@ class FacebookTopicController < ApplicationController
 
   private
 
+  # Performs set topic behavior.
+  #
+  # @return [Object] operation result.
   def set_topic
     topic_id = params[:id] || params[:topic_id]
     @topic = Topic.find(topic_id)
   end
 
+  # Performs parse date param behavior.
+  #
+  # @return [Object] operation result.
   def parse_date_param
     Date.parse(params[:date]) if params[:date].present?
   rescue ArgumentError => e
@@ -98,6 +127,10 @@ class FacebookTopicController < ApplicationController
   end
 
   # Assignment methods for service data
+  # Performs assign facebook data behavior.
+  #
+  # @param data [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def assign_facebook_data(data)
     @tag_list = data[:tag_list]
     @entries = data[:entries]
@@ -116,6 +149,10 @@ class FacebookTopicController < ApplicationController
     @tag_interactions = data[:tag_interactions]
   end
 
+  # Performs assign pages data behavior.
+  #
+  # @param data [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def assign_pages_data(data)
     @pages_count = data[:pages_count]
     @pages_interactions = data[:pages_interactions]
@@ -124,6 +161,10 @@ class FacebookTopicController < ApplicationController
     @site_sums = data[:site_sums]
   end
 
+  # Performs assign temporal intelligence behavior.
+  #
+  # @param data [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def assign_temporal_intelligence(data)
     @temporal_summary = data[:temporal_summary]
     @optimal_time = data[:optimal_time]
@@ -135,6 +176,10 @@ class FacebookTopicController < ApplicationController
     @heatmap_data = data[:heatmap_data]
   end
 
+  # Performs assign sentiment analysis behavior.
+  #
+  # @param data [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def assign_sentiment_analysis(data)
     @sentiment_summary = data[:sentiment_summary]
     @sentiment_distribution = data[:sentiment_distribution]

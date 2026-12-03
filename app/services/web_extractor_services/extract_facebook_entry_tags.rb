@@ -1,12 +1,28 @@
 # frozen_string_literal: true
+# File: Extract Facebook Entry Tags
+#
+# Defines the extract facebook entry tags implementation.
+#
 
+# WebExtractorServices provides application behavior for this part of Morfeo.
+#
 module WebExtractorServices
+  # ExtractFacebookEntryTags provides application behavior for this part of Morfeo.
+  #
   class ExtractFacebookEntryTags < ApplicationService
+    # Performs initialize behavior.
+    #
+    # @param facebook_entry_id [Object] argument supplied to the operation.
+    # @param tag_id [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def initialize(facebook_entry_id, tag_id = nil)
       @facebook_entry_id = facebook_entry_id
       @tag_id = tag_id
     end
 
+    # Performs call behavior.
+    #
+    # @return [Object] operation result.
     def call
       facebook_entry = FacebookEntry.includes(:entry).find(@facebook_entry_id)
 
@@ -54,6 +70,11 @@ module WebExtractorServices
 
     private
 
+    # Performs tag match? behavior.
+    #
+    # @param content [Object] argument supplied to the operation.
+    # @param term [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def tag_match?(content, term)
       return false if term.blank?
 

@@ -1,10 +1,21 @@
 # frozen_string_literal: true
+# File: Application Controller
+#
+# Defines the application controller implementation.
+#
 
+# ApplicationController provides application behavior for this part of Morfeo.
+#
 class ApplicationController < ActionController::Base
   # Protect from CSRF attacks - CRITICAL for security and form submissions
   protect_from_forgery with: :exception
   
   before_action :set_paper_trail_whodunnit
+  # Performs word occurrences behavior.
+  #
+  # @param entries [Object] argument supplied to the operation.
+  # @param limit [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def word_occurrences(entries, limit = 50)
     word_occurrences = Hash.new(0)
 
@@ -26,6 +37,11 @@ class ApplicationController < ActionController::Base
                     .take(limit)
   end
 
+  # Performs bigram occurrences behavior.
+  #
+  # @param entries [Object] argument supplied to the operation.
+  # @param limit [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def bigram_occurrences(entries, limit = 50)
     occurrences = Hash.new(0)
 
@@ -51,12 +67,18 @@ class ApplicationController < ActionController::Base
 
   protected
 
+  # Performs user for paper trail behavior.
+  #
+  # @return [Object] operation result.
   def user_for_paper_trail
     admin_user_signed_in? ? current_admin_user.try(:id) : 'Unknown user'
   end
 
   private
 
+  # Performs user topics behavior.
+  #
+  # @return [Object] operation result.
   def user_topics
     relation =
       if user_signed_in?

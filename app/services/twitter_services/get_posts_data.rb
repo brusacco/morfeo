@@ -1,21 +1,36 @@
 # frozen_string_literal: true
+# File: Get Posts Data
+#
+# Defines the get posts data implementation.
+#
 
 require 'httparty'
 require 'json'
 require 'uri'
 
+# TwitterServices provides application behavior for this part of Morfeo.
+#
 module TwitterServices
+  # GetPostsData provides application behavior for this part of Morfeo.
+  #
   class GetPostsData < ApplicationService
     include HTTParty
 
     base_uri 'https://api.x.com'
 
+    # Performs initialize behavior.
+    #
+    # @param user_id [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def initialize(user_id)
       @user_id = user_id
       @bearer_token = 'AAAAAAAAAAAAAAAAAAAAANRILgAAAAAAnNwIzUejRCOuH5E6I8xnZz4puTs=1Zv7ttfk8LF81IUq16cHjhLTvJu4FA33AGWWjCpTnA'
       @guest_token = fetch_guest_token
     end
 
+    # Performs call behavior.
+    #
+    # @return [Object] operation result.
     def call
       return handle_error('Missing guest token') if @guest_token.nil?
 
@@ -45,6 +60,9 @@ module TwitterServices
 
     private
 
+    # Performs fetch guest token behavior.
+    #
+    # @return [Object] operation result.
     def fetch_guest_token
       response = self.class.post(
         '/1.1/guest/activate.json',
@@ -56,6 +74,9 @@ module TwitterServices
       nil
     end
 
+    # Performs variables behavior.
+    #
+    # @return [Object] operation result.
     def variables
       {
         userId: @user_id,
@@ -67,6 +88,9 @@ module TwitterServices
       }
     end
 
+    # Performs features behavior.
+    #
+    # @return [Object] operation result.
     def features
       {
         rweb_video_screen_enabled: false,

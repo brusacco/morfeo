@@ -1,4 +1,8 @@
 # frozen_string_literal: true
+# File: Routes
+#
+# Defines the routes implementation.
+#
 
 Rails.application.routes.draw do
   devise_for :users

@@ -1,4 +1,8 @@
 # frozen_string_literal: true
+# File: Chart Config
+#
+# Defines the chart config implementation.
+#
 
 # Chart configuration constants
 # Centralized configuration for all charts across the application

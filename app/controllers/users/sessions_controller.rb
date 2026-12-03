@@ -1,6 +1,14 @@
 # frozen_string_literal: true
+# File: Sessions Controller
+#
+# Defines the sessions controller implementation.
+#
 
+# Users provides application behavior for this part of Morfeo.
+#
 module Users
+  # SessionsController provides application behavior for this part of Morfeo.
+  #
   class SessionsController < Devise::SessionsController
     # before_action :configure_sign_in_params, only: [:create]
 

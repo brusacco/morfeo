@@ -61,6 +61,12 @@ Access requires an enabled topic and an assignment to the current user.
 
 # Documentation Ownership
 
+## YARD and RDoc
+
+Application, library, and configuration Ruby sources use YARD-compatible documentation blocks. Run `ruby scripts/document_ruby_yard.rb` for an idempotent baseline pass over declarations, then run `bundle exec yardoc` or `rake documentation:generate` to render HTML under `doc/yard`. The baseline pass covers files, classes, modules, constants, and method signatures; it does not replace domain-specific prose, which should describe real behavior, parameters, return values, cache keys, errors, and side effects.
+
+Keep YARD tags next to public and protected methods when the signature or contract is not obvious. Prefer `@param`, `@option`, `@return`, `@raise`, and `@yield` to describe executable behavior rather than restating the method name.
+
 ## Mandatory change workflow
 
 After every code or documentation change, before completing the task:

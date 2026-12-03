@@ -1,4 +1,8 @@
 # frozen_string_literal: true
+# File: Entity Mention
+#
+# Defines the entity mention implementation.
+#
 
 # A single entity detection inside a content item (Entry now; FacebookEntry,
 # TwitterPost, InstagramPost later — polymorphic `content`).

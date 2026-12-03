@@ -1,5 +1,11 @@
 # frozen_string_literal: true
+# File: Site
+#
+# Defines the site implementation.
+#
 
+# Site provides application behavior for this part of Morfeo.
+#
 class Site < ApplicationRecord
   has_many :newspaper, dependent: :destroy
 
@@ -16,11 +22,18 @@ class Site < ApplicationRecord
   scope :js_site, -> { where(is_js: true) }
   scope :entry_none, -> { enabled.where(entries_count: 0) }
 
+  # Performs save image behavior.
+  #
+  # @param url [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def save_image(url)
     response = HTTParty.get(url)
     update!(image64: Base64.strict_encode64(response.body))
   end
 
+  # Performs image behavior.
+  #
+  # @return [Object] operation result.
   def image
     if image64
       image_tag(

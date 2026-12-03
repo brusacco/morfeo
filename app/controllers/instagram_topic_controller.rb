@@ -1,5 +1,11 @@
 # frozen_string_literal: true
+# File: Instagram Topic Controller
+#
+# Defines the instagram topic controller implementation.
+#
 
+# InstagramTopicController provides application behavior for this part of Morfeo.
+#
 class InstagramTopicController < ApplicationController
   include TopicAuthorizable
 
@@ -9,9 +15,17 @@ class InstagramTopicController < ApplicationController
 
   # Constants
   TOP_POSTS_SHOW_LIMIT = 20
+  # TOP_POSTS_PDF_LIMIT stores configuration or implementation state.
+  #
   TOP_POSTS_PDF_LIMIT = 10
+  # TAG_LIMIT stores configuration or implementation state.
+  #
   TAG_LIMIT = 20
+  # SITE_LIMIT stores configuration or implementation state.
+  #
   SITE_LIMIT = 12
+  # CACHE_DURATION stores configuration or implementation state.
+  #
   CACHE_DURATION = 30.minutes
 
   caches_action :pdf,
@@ -20,6 +34,9 @@ class InstagramTopicController < ApplicationController
                   { topic_id: c.params[:id], user_id: c.current_user.id, days_range: c.params[:days_range] }
                 }
 
+  # Performs show behavior.
+  #
+  # @return [Object] operation result.
   def show
     # Use service to load all data
     dashboard_data = InstagramDashboardServices::AggregatorService.call(
@@ -35,6 +52,9 @@ class InstagramTopicController < ApplicationController
     @viral_content = dashboard_data[:viral_content]
   end
 
+  # Performs entries data behavior.
+  #
+  # @return [Object] operation result.
   def entries_data
     # Validate topic exists (set by set_topic before_action)
     unless @topic
@@ -62,6 +82,9 @@ class InstagramTopicController < ApplicationController
            status: :internal_server_error
   end
 
+  # Performs pdf behavior.
+  #
+  # @return [Object] operation result.
   def pdf
     # Get days_range from params, default to 7 days if not provided or invalid
     @days_range = params[:days_range].presence&.to_i || DAYS_RANGE || 7
@@ -83,11 +106,17 @@ class InstagramTopicController < ApplicationController
 
   private
 
+  # Performs set topic behavior.
+  #
+  # @return [Object] operation result.
   def set_topic
     topic_id = params[:id] || params[:topic_id]
     @topic = Topic.find(topic_id)
   end
 
+  # Performs parse date param behavior.
+  #
+  # @return [Object] operation result.
   def parse_date_param
     Date.parse(params[:date]) if params[:date].present?
   rescue ArgumentError => e
@@ -96,6 +125,10 @@ class InstagramTopicController < ApplicationController
   end
 
   # Assignment methods for service data
+  # Performs assign instagram data behavior.
+  #
+  # @param data [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def assign_instagram_data(data)
     @tag_list = data[:tag_list]
     @posts = data[:posts]
@@ -114,6 +147,10 @@ class InstagramTopicController < ApplicationController
     @tag_interactions = data[:tag_interactions]
   end
 
+  # Performs assign profiles data behavior.
+  #
+  # @param data [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def assign_profiles_data(data)
     @profiles_count = data[:profiles_count]
     @profiles_interactions = data[:profiles_interactions]
@@ -122,6 +159,10 @@ class InstagramTopicController < ApplicationController
     @site_sums = data[:site_sums]
   end
 
+  # Performs assign temporal intelligence behavior.
+  #
+  # @param data [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def assign_temporal_intelligence(data)
     @temporal_summary = data[:temporal_summary]
     @optimal_time = data[:optimal_time]

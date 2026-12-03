@@ -1,5 +1,11 @@
 # frozen_string_literal: true
+# File: Topic Controller
+#
+# Defines the topic controller implementation.
+#
 
+# TopicController provides application behavior for this part of Morfeo.
+#
 class TopicController < ApplicationController
   include TopicAuthorizable
 
@@ -13,6 +19,9 @@ class TopicController < ApplicationController
                   { topic_id: c.params[:id], user_id: c.current_user.id, days_range: c.params[:days_range] }
                 }
 
+  # Performs entries data behavior.
+  #
+  # @return [Object] operation result.
   def entries_data
     topic_id = params[:topic_id]
     date_filter = params[:date]
@@ -75,6 +84,10 @@ class TopicController < ApplicationController
            status: :internal_server_error
   end
 
+  # Performs parse date filter behavior.
+  #
+  # @param date_string [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def parse_date_filter(date_string)
     return Date.current if date_string.blank?
 
@@ -84,11 +97,18 @@ class TopicController < ApplicationController
     nil
   end
 
+  # Performs validate polarity behavior.
+  #
+  # @param polarity [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def validate_polarity(polarity)
     valid_polarities = %w[neutral positive negative 0 1 2]
     valid_polarities.include?(polarity) ? polarity : nil
   end
 
+  # Performs show behavior.
+  #
+  # @return [Object] operation result.
   def show
     # Use service to load all data
     dashboard_data = DigitalDashboardServices::AggregatorService.call(topic: @topic, days_range: DAYS_RANGE)
@@ -103,6 +123,9 @@ class TopicController < ApplicationController
     @viral_content = dashboard_data[:viral_content]
   end
 
+  # Performs comments behavior.
+  #
+  # @return [Object] operation result.
   def comments
     @tag_list = @topic.tags.map(&:name)
     @entries = @topic.list_entries
@@ -117,6 +140,9 @@ class TopicController < ApplicationController
     @tm = TextMood.new(language: 'es', normalize_score: true)
   end
 
+  # Performs pdf behavior.
+  #
+  # @return [Object] operation result.
   def pdf
     # Get days_range from params, default to 7 days if not provided or invalid
     @days_range = params[:days_range].presence&.to_i || DAYS_RANGE || 7
@@ -135,12 +161,18 @@ class TopicController < ApplicationController
     render layout: false
   end
 
+  # Performs history behavior.
+  #
+  # @return [Object] operation result.
   def history
     @reports = @topic.reports.where.not(report_text: nil).order(created_at: :desc).limit(20)
   end
 
   private
 
+  # Performs set topic behavior.
+  #
+  # @return [Object] operation result.
   def set_topic
     @topic = Topic.includes(:tags, :users).find(params[:id])
   end
@@ -149,6 +181,13 @@ class TopicController < ApplicationController
   class GroupProxy
     attr_reader :count_data, :sum_data, :id_data, :column
 
+    # Performs initialize behavior.
+    #
+    # @param count_data [Object] argument supplied to the operation.
+    # @param sum_data [Object] argument supplied to the operation.
+    # @param id_data [Object] argument supplied to the operation.
+    # @param column [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def initialize(count_data, sum_data, id_data, column)
       @count_data = count_data
       @sum_data = sum_data
@@ -156,16 +195,27 @@ class TopicController < ApplicationController
       @column = column
     end
 
+    # Performs count behavior.
+    #
+    # @return [Object] operation result.
     def count(*)
       column == 'sites.id' ? id_data : count_data
     end
 
+    # Performs sum behavior.
+    #
+    # @param _field [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def sum(_field)
       sum_data
     end
   end
 
   # Assignment methods for service data
+  # Performs assign topic data behavior.
+  #
+  # @param data [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def assign_topic_data(data)
     @tag_list = data[:tag_list]
     @entries = data[:entries]
@@ -189,20 +239,38 @@ class TopicController < ApplicationController
 
     @entries = Struct.new(:relation, :by_site_count, :by_site_sum, :by_site_id, :total_sum) do
       # Delegate most methods to the original relation
+      # Performs method missing behavior.
+      #
+      # @param method [Object] argument supplied to the operation.
+      # @param ... [Object] argument supplied to the operation.
+      # @return [Object] operation result.
       def method_missing(method, ...)
         relation.send(method, ...)
       end
 
+      # Performs respond to missing? behavior.
+      #
+      # @param method [Object] argument supplied to the operation.
+      # @param include_private [Object] argument supplied to the operation.
+      # @return [Object] operation result.
       def respond_to_missing?(method, include_private = false)
         relation.respond_to?(method, include_private) || super
       end
 
       # Override group to return pre-calculated data
+      # Performs group behavior.
+      #
+      # @param column [Object] argument supplied to the operation.
+      # @return [Object] operation result.
       def group(column)
         TopicController::GroupProxy.new(by_site_count, by_site_sum, by_site_id, column)
       end
 
       # Override sum to return pre-calculated total when called directly
+      # Performs sum behavior.
+      #
+      # @param field [Object] argument supplied to the operation.
+      # @return [Object] operation result.
       def sum(field = nil)
         if [:total_count, 'total_count'].include?(field)
           total_sum
@@ -213,6 +281,10 @@ class TopicController < ApplicationController
     end.new(entries_original, by_site_count, by_site_sum, by_site_id, total_sum)
   end
 
+  # Performs assign chart data behavior.
+  #
+  # @param data [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def assign_chart_data(data)
     @chart_entries_counts = data[:chart_entries_counts]
     @chart_entries_sums = data[:chart_entries_sums]
@@ -237,18 +309,33 @@ class TopicController < ApplicationController
     )
   end
 
+  # Performs create chart object behavior.
+  #
+  # @param count_data [Object] argument supplied to the operation.
+  # @param sum_data [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def create_chart_object(count_data, sum_data)
     Struct.new(:count_data, :sum_data) do
+      # Performs count behavior.
+      #
+      # @return [Object] operation result.
       def count(*)
         count_data
       end
 
+      # Performs sum behavior.
+      #
+      # @return [Object] operation result.
       def sum(*)
         sum_data
       end
     end.new(count_data, sum_data)
   end
 
+  # Performs assign percentages behavior.
+  #
+  # @param data [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def assign_percentages(data)
     @percentage_positives = data[:percentage_positives]
     @percentage_negatives = data[:percentage_negatives]
@@ -266,6 +353,10 @@ class TopicController < ApplicationController
     @all_entries_interactions = data[:all_entries_interactions]
   end
 
+  # Performs assign tags and words behavior.
+  #
+  # @param data [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def assign_tags_and_words(data)
     @word_occurrences = data[:word_occurrences]
     @bigram_occurrences = data[:bigram_occurrences]
@@ -281,6 +372,10 @@ class TopicController < ApplicationController
     @site_top_interactions = data[:site_top_interactions]
   end
 
+  # Performs assign temporal intelligence behavior.
+  #
+  # @param data [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def assign_temporal_intelligence(data)
     @temporal_summary = data[:temporal_summary]
     @optimal_time = data[:optimal_time]

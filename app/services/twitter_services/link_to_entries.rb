@@ -1,5 +1,11 @@
 # frozen_string_literal: true
+# File: Link To Entries
+#
+# Defines the link to entries implementation.
+#
 
+# TwitterServices provides application behavior for this part of Morfeo.
+#
 module TwitterServices
   # Links TwitterPosts to Entries by matching URLs
   #
@@ -13,10 +19,17 @@ module TwitterServices
   #   end
   #
   class LinkToEntries < ApplicationService
+    # Performs initialize behavior.
+    #
+    # @param scope: TwitterPost.where(entry_id: nil) [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def initialize(scope: TwitterPost.where(entry_id: nil))
       @scope = scope
     end
 
+    # Performs call behavior.
+    #
+    # @return [Object] operation result.
     def call
       linked_count = 0
       processed_count = 0

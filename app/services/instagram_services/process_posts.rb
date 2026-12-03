@@ -1,18 +1,32 @@
 # frozen_string_literal: true
+# File: Process Posts
+#
+# Defines the process posts implementation.
+#
 
 require 'httparty'
 require 'json'
 
+# InstagramServices provides application behavior for this part of Morfeo.
+#
 module InstagramServices
   # Service to process and save Instagram posts from API
   # Similar to TwitterServices::ProcessPosts
   class ProcessPosts < ApplicationService
+    # Performs initialize behavior.
+    #
+    # @param username [Object] argument supplied to the operation.
+    # @param update_existing: false [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def initialize(username, update_existing: false)
       @username = username
       @update_existing = update_existing
       @token = ENV['INFLUENCERS_TOKEN']
     end
 
+    # Performs call behavior.
+    #
+    # @return [Object] operation result.
     def call
       return handle_error('Missing INFLUENCERS_TOKEN') if @token.blank?
       return handle_error('Missing username') if @username.blank?
@@ -45,6 +59,12 @@ module InstagramServices
 
     private
 
+    # Performs persist post behavior.
+    #
+    # @param profile [Object] argument supplied to the operation.
+    # @param post_data [Object] argument supplied to the operation.
+    # @param update_existing [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def persist_post(profile, post_data, update_existing = false)
       shortcode = post_data['shortcode']
       return unless shortcode.present?
@@ -84,6 +104,10 @@ module InstagramServices
       nil
     end
 
+    # Performs link to entry behavior.
+    #
+    # @param instagram_post [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def link_to_entry(instagram_post)
       # Skip if already linked or no URL in caption
       return if instagram_post.entry_id.present?
@@ -113,6 +137,10 @@ module InstagramServices
       Rails.logger.error("[InstagramServices::ProcessPosts] Error linking post #{instagram_post.shortcode}: #{e.message}")
     end
 
+    # Performs tag post behavior.
+    #
+    # @param instagram_post [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def tag_post(instagram_post)
       # Use ExtractTags service for consistent tagging logic
       result = InstagramServices::ExtractTags.call(instagram_post.id)
@@ -128,6 +156,10 @@ module InstagramServices
       Rails.logger.error("[InstagramServices::ProcessPosts] Error tagging post #{instagram_post.shortcode}: #{e.message}")
     end
 
+    # Performs parse timestamp behavior.
+    #
+    # @param value [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def parse_timestamp(value)
       return if value.blank?
 

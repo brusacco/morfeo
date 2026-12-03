@@ -1,4 +1,8 @@
 # frozen_string_literal: true
+# File: Active Admin
+#
+# Defines the active admin implementation.
+#
 
 ActiveAdmin.setup do |config|
   # == Site Title

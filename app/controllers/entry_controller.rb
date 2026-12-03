@@ -1,24 +1,44 @@
 # frozen_string_literal: true
+# File: Entry Controller
+#
+# Defines the entry controller implementation.
+#
 
+# EntryController provides application behavior for this part of Morfeo.
+#
 class EntryController < ApplicationController
   before_action :authenticate_user!
 
   # Constants for limits and cache duration
   POPULAR_ENTRIES_LIMIT = 50
+  # COMMENTED_ENTRIES_LIMIT stores configuration or implementation state.
+  #
   COMMENTED_ENTRIES_LIMIT = 50
+  # TAG_LIMIT stores configuration or implementation state.
+  #
   TAG_LIMIT = 20
+  # SEARCH_LIMIT stores configuration or implementation state.
+  #
   SEARCH_LIMIT = 50
+  # CACHE_DURATION stores configuration or implementation state.
+  #
   CACHE_DURATION = 30.minutes
 
   caches_action :popular, expires_in: CACHE_DURATION, cache_path: proc { |c| { user_id: c.current_user.id } }
   caches_action :commented, expires_in: CACHE_DURATION, cache_path: proc { |c| { user_id: c.current_user.id } }
   caches_action :week, expires_in: CACHE_DURATION, cache_path: proc { |c| { user_id: c.current_user.id } }
 
+  # Performs show behavior.
+  #
+  # @return [Object] operation result.
   def show
     # Renders default template - no additional logic needed
     # Template: app/views/entry/show.html.erb
   end
 
+  # Performs popular behavior.
+  #
+  # @return [Object] operation result.
   def popular
     @entries = FacebookEntry.includes(
       :page,
@@ -87,6 +107,9 @@ class EntryController < ApplicationController
       end
   end
 
+  # Performs twitter behavior.
+  #
+  # @return [Object] operation result.
   def twitter
     @entries = Entry.enabled.includes(:site, :tags).a_day_ago.where.not(image_url: nil).order(tw_total: :desc)
     @entries_for_grouping = Entry.enabled.joins(:site).a_day_ago.where.not(image_url: nil)
@@ -105,6 +128,9 @@ class EntryController < ApplicationController
     @tags.each { |n| @tags_count[n.name] = n.count }
   end
 
+  # Performs commented behavior.
+  #
+  # @return [Object] operation result.
   def commented
     @entries = FacebookEntry.includes(
       :page,
@@ -174,12 +200,18 @@ class EntryController < ApplicationController
       end
   end
 
+  # Performs week behavior.
+  #
+  # @return [Object] operation result.
   def week
     @entries = Entry.enabled.includes(:site, :tags).a_week_ago.where.not(image_url: nil).order(published_at: :desc)
     @today = Time.zone.today
     @a_week_ago = @today - 7
   end
 
+  # Performs similar behavior.
+  #
+  # @return [Object] operation result.
   def similar
     @entry = Entry.find_by(url: params[:url])
     @entries = Entry.enabled.includes(:site, :tags).tagged_with(
@@ -189,6 +221,9 @@ class EntryController < ApplicationController
     render json: @entries
   end
 
+  # Performs search behavior.
+  #
+  # @return [Object] operation result.
   def search
     tag = params[:query]
     @entries = Entry.enabled.includes(:site, :tags).tagged_with(tag).order(published_at: :desc).limit(SEARCH_LIMIT)

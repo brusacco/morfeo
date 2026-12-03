@@ -1,8 +1,16 @@
 # frozen_string_literal: true
+# File: Twitter Post
+#
+# Defines the twitter post implementation.
+#
 
+# TwitterPost provides application behavior for this part of Morfeo.
+#
 class TwitterPost < ApplicationRecord
   include WithAnyTagIds
 
+  # TEXT_ANALYSIS_LIMIT stores configuration or implementation state.
+  #
   TEXT_ANALYSIS_LIMIT = 500
 
   belongs_to :twitter_profile
@@ -27,6 +35,9 @@ class TwitterPost < ApplicationRecord
           tag_names.present? ? tagged_with(tag_names, any: true) : all
         }
 
+  # Performs for topic behavior.
+  #
+  # @return [Object] operation result.
   def self.for_topic(
     topic,
     start_time: DAYS_RANGE.days.ago.beginning_of_day,
@@ -45,10 +56,20 @@ class TwitterPost < ApplicationRecord
     for_tags(tag_names).within_range(start_time, end_time).includes(twitter_profile: :site).recent
   end
 
+  # Performs grouped counts behavior.
+  #
+  # @param scope [Object] argument supplied to the operation.
+  # @param format: '%d/%m' [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def self.grouped_counts(scope = all, format: '%d/%m')
     scope.except(:includes).reorder(nil).group_by_day(:posted_at, format:).count(:id)
   end
 
+  # Performs grouped interactions behavior.
+  #
+  # @param scope [Object] argument supplied to the operation.
+  # @param format: '%d/%m' [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def self.grouped_interactions(scope = all, format: '%d/%m')
     scope.except(:includes).reorder(nil).group_by_day(
       :posted_at,
@@ -56,23 +77,47 @@ class TwitterPost < ApplicationRecord
     ).sum(Arel.sql('favorite_count + retweet_count + reply_count + quote_count'))
   end
 
+  # Performs total interactions behavior.
+  #
+  # @param scope [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def self.total_interactions(scope = all)
     relation = scope.except(:includes).reorder(nil)
     relation.sum(:favorite_count) + relation.sum(:retweet_count) + relation.sum(:reply_count) + relation.sum(:quote_count)
   end
 
+  # Performs total views behavior.
+  #
+  # @param scope [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def self.total_views(scope = all)
     scope.except(:includes).reorder(nil).sum(:views_count)
   end
 
+  # Performs word occurrences behavior.
+  #
+  # @param scope [Object] argument supplied to the operation.
+  # @param limit [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def self.word_occurrences(scope = all, limit = 100)
     text_occurrences(scope, word_limit: limit)[:word_occurrences]
   end
 
+  # Performs bigram occurrences behavior.
+  #
+  # @param scope [Object] argument supplied to the operation.
+  # @param limit [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def self.bigram_occurrences(scope = all, limit = 100)
     text_occurrences(scope, bigram_limit: limit)[:bigram_occurrences]
   end
 
+  # Performs text occurrences behavior.
+  #
+  # @param scope [Object] argument supplied to the operation.
+  # @param word_limit: 100 [Object] argument supplied to the operation.
+  # @param bigram_limit: 100 [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def self.text_occurrences(scope = all, word_limit: 100, bigram_limit: 100)
     word_occurrences = Hash.new(0)
     bigram_occurrences = Hash.new(0)
@@ -97,15 +142,24 @@ class TwitterPost < ApplicationRecord
     }
   end
 
+  # Performs total interactions behavior.
+  #
+  # @return [Object] operation result.
   def total_interactions
     favorite_count + retweet_count + reply_count + quote_count
   end
 
+  # Performs words behavior.
+  #
+  # @return [Object] operation result.
   def words
     tokens = text.to_s.downcase.scan(/[[:alpha:]]+/)
     tokens.reject { |word| word.length <= 2 || STOP_WORDS.include?(word) }
   end
 
+  # Performs bigrams behavior.
+  #
+  # @return [Object] operation result.
   def bigrams
     words_array = words
     words_array.each_cons(2).map do |word1, word2|
@@ -118,17 +172,26 @@ class TwitterPost < ApplicationRecord
     end.compact
   end
 
+  # Performs tweet url behavior.
+  #
+  # @return [Object] operation result.
   def tweet_url
     return unless twitter_profile&.username && tweet_id
 
     "https://twitter.com/#{twitter_profile.username}/status/#{tweet_id}"
   end
 
+  # Performs site behavior.
+  #
+  # @return [Object] operation result.
   def site
     twitter_profile&.site
   end
 
   # Get the post type for display
+  # Performs post type behavior.
+  #
+  # @return [Object] operation result.
   def post_type
     return 'Retweet' if is_retweet
     return 'Quote' if is_quote
@@ -140,6 +203,9 @@ class TwitterPost < ApplicationRecord
   end
 
   # Check if tweet has video
+  # Performs has video? behavior.
+  #
+  # @return [Object] operation result.
   def has_video?
     return false unless payload
 
@@ -156,6 +222,9 @@ class TwitterPost < ApplicationRecord
   end
 
   # Extract images from the tweet media
+  # Performs tweet images behavior.
+  #
+  # @return [Object] operation result.
   def tweet_images
     return [] unless payload
 
@@ -189,16 +258,25 @@ class TwitterPost < ApplicationRecord
   end
 
   # Get the first image from the tweet
+  # Performs primary image behavior.
+  #
+  # @return [Object] operation result.
   def primary_image
     tweet_images.first
   end
 
   # Check if tweet has images
+  # Performs has images? behavior.
+  #
+  # @return [Object] operation result.
   def has_images?
     tweet_images.any?
   end
 
   # Extract card image from link preview
+  # Performs card image behavior.
+  #
+  # @return [Object] operation result.
   def card_image
     return unless payload
 
@@ -212,6 +290,9 @@ class TwitterPost < ApplicationRecord
   end
 
   # Extract external URLs from the tweet (news articles, etc.)
+  # Performs external urls behavior.
+  #
+  # @return [Object] operation result.
   def external_urls
     return [] unless payload
 
@@ -230,16 +311,25 @@ class TwitterPost < ApplicationRecord
   end
 
   # Get the first external URL (most common case for news tweets)
+  # Performs primary url behavior.
+  #
+  # @return [Object] operation result.
   def primary_url
     external_urls.first
   end
 
   # Check if tweet has external URLs
+  # Performs has external url? behavior.
+  #
+  # @return [Object] operation result.
   def has_external_url?
     external_urls.any?
   end
 
   # Try to find a matching Entry based on the primary URL
+  # Performs find matching entry behavior.
+  #
+  # @return [Object] operation result.
   def find_matching_entry
     return unless has_external_url?
 
@@ -247,6 +337,9 @@ class TwitterPost < ApplicationRecord
   end
 
   # Link this tweet to an Entry if a match is found
+  # Performs link to entry! behavior.
+  #
+  # @return [Object] operation result.
   def link_to_entry!
     return false unless has_external_url?
 
@@ -259,6 +352,9 @@ class TwitterPost < ApplicationRecord
   private
 
   # Parse payload handling different formats
+  # Performs parse payload behavior.
+  #
+  # @return [Object] operation result.
   def parse_payload
     case payload
     when Hash
@@ -276,6 +372,10 @@ class TwitterPost < ApplicationRecord
   end
 
   # Extract image from Twitter card (link preview)
+  # Performs extract card image behavior.
+  #
+  # @param parsed_payload [Object] argument supplied to the operation.
+  # @return [Object] operation result.
   def extract_card_image(parsed_payload)
     # Check for card object in different possible locations
     card = parsed_payload['card'] || parsed_payload.dig('legacy', 'card') || parsed_payload.dig('tweet_card', 'legacy')

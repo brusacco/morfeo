@@ -1,11 +1,26 @@
 # frozen_string_literal: true
+# File: Update Profile
+#
+# Defines the update profile implementation.
+#
 
+# TwitterServices provides application behavior for this part of Morfeo.
+#
 module TwitterServices
+  # UpdateProfile provides application behavior for this part of Morfeo.
+  #
   class UpdateProfile < ApplicationService
+    # Performs initialize behavior.
+    #
+    # @param user_id [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def initialize(user_id)
       @user_id = user_id
     end
 
+    # Performs call behavior.
+    #
+    # @return [Object] operation result.
     def call
       # Try guest token first (faster, no rate limits)
       response = TwitterServices::GetProfileData.call(@user_id)
@@ -27,6 +42,10 @@ module TwitterServices
 
     private
 
+    # Performs extract profile data behavior.
+    #
+    # @param data [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def extract_profile_data(data)
       # Navigate the Twitter API response structure to get user data from timeline
       # The response structure is: data['user']['result']['timeline']['timeline']['instructions']
@@ -63,10 +82,16 @@ module TwitterServices
       }
     end
 
+    # Performs can use authenticated api? behavior.
+    #
+    # @return [Object] operation result.
     def can_use_authenticated_api?
       ENV['TWITTER_AUTH_TOKEN'].present? && ENV['TWITTER_CT0_TOKEN'].present?
     end
 
+    # Performs try authenticated api behavior.
+    #
+    # @return [Object] operation result.
     def try_authenticated_api
       response = TwitterServices::GetPostsDataAuth.call(@user_id, max_requests: 1)
       
@@ -83,6 +108,10 @@ module TwitterServices
       {}
     end
 
+    # Performs extract profile from authenticated response behavior.
+    #
+    # @param data [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def extract_profile_from_authenticated_response(data)
       # Authenticated API has 'data' wrapper: data['data']['user']['result']['timeline']...
       timeline = data.dig('data', 'user', 'result', 'timeline', 'timeline', 'instructions') || []

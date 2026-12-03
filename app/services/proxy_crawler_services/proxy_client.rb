@@ -1,15 +1,32 @@
 # frozen_string_literal: true
+# File: Proxy Client
+#
+# Defines the proxy client implementation.
+#
 
+# ProxyCrawlerServices provides application behavior for this part of Morfeo.
+#
 module ProxyCrawlerServices
   # Handles HTTP requests through scrape.do proxy service
   # Manages retries, timeouts, and error handling
   class ProxyClient
+    # MAX_RETRIES stores configuration or implementation state.
+    #
     MAX_RETRIES = 3
+    # BASE_DELAY stores configuration or implementation state.
+    #
     BASE_DELAY = 2 # seconds
+    # REQUEST_TIMEOUT stores configuration or implementation state.
+    #
     REQUEST_TIMEOUT = 90 # seconds (increased for JS rendering)
     
+    # ProxyRequestError provides application behavior for this part of Morfeo.
+    #
     class ProxyRequestError < StandardError; end
     
+    # Performs initialize behavior.
+    #
+    # @return [Object] operation result.
     def initialize
       @api_token = fetch_api_token
       validate_token!
@@ -75,6 +92,9 @@ module ProxyCrawlerServices
     
     private
     
+    # Performs fetch api token behavior.
+    #
+    # @return [Object] operation result.
     def fetch_api_token
       # Read from environment variable (recommended)
       token = ENV['SCRAPE_DO_API_TOKEN']
@@ -88,6 +108,9 @@ module ProxyCrawlerServices
       token
     end
     
+    # Performs validate token! behavior.
+    #
+    # @return [Object] operation result.
     def validate_token!
       return if @api_token.present?
       
@@ -95,6 +118,11 @@ module ProxyCrawlerServices
             "Scrape.do API token not found. Set SCRAPE_DO_API_TOKEN environment variable"
     end
     
+    # Performs build api url behavior.
+    #
+    # @param target_url [Object] argument supplied to the operation.
+    # @param wait_selector: nil [Object] argument supplied to the operation.
+    # @return [Object] operation result.
     def build_api_url(target_url, wait_selector: nil)
       # Build API URL with scrape.do's headless browser parameters
       # Documentation: https://www.scrape.do/docs/
